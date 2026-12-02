@@ -1,75 +1,113 @@
 raw_name,canonical_id,label,note
-"Масло подсолнечное ""Олейна"" рафинир. 0,9 л",siat-0036,1,brand + 0.9l bottle
-"Подсолнечное масло Zolotoe 1000 мл",siat-0036,1,ml unit
-"Kungaboqar moyi 1 litr",siat-0036,1,uz latin moyi
-"Кунгабоқар ёғи рафинадланган 1л",siat-0036,1,uz cyrillic
-"Масло подсолнечное нерафинированное 1 л",siat-0036,1,unrefined
-"Масло кунжутное 0,5 л",siat-0036,0,sesame vs sunflower
-"Масло оливковое Extra Virgin 1 л",siat-0036,0,olive vs sunflower
-"Масло кукурузное 1 л",siat-0036,0,corn vs sunflower
-"Paxta moyi 1 l",siat-035,1,uz latin moyi
-"Хлопковое масло рафинированное 1 литр",siat-035,1,
-"Масло сливочное Крестьянское 82% 180 г",siat-037,1,butter small pack
-"Sariyog' 82% 200 g",siat-037,1,
-"Сливочное масло 1 кг",siat-037,1,
-"Масло топлёное 500 г",siat-037,0,ghee vs butter
-"Маргарин столовый 250 г",siat-037,0,margarine vs butter
-"Сахар-песок белый 1 кг",siat-073,1,
-"Qand shakar 1 kg",siat-073,1,uz
-"Сахар рафинад кусковой 1 кг",siat-073,0,refined cubes vs granulated
-"Сахарозаменитель 200 таб",siat-073,0,sweetener
-"Мед цветочный 1 кг",siat-073,0,honey vs sugar
-"Рис длиннозёрный 1 кг",siat-001,1,
-"Guruch lazer 1 kg",siat-001,1,uz lazer variety
-"Рис Лазер 1кг",siat-001,1,
-"Рис басмати 1 кг",siat-001,1,
-"Гречка ядрица 1 кг",siat-001,0,buckwheat vs rice
-"Пшено 1 кг",siat-001,0,millet vs rice
-"Рис бурый 1 л",siat-001,0,unit mismatch
-"Яйца куриные столовые 10 шт",siat-034,1,
-"Tuxum C0 10 ta",siat-034,1,
-"Яйцо перепелиное 10 шт",siat-034,0,quail vs chicken
-"Яйца 1 кг",siat-034,0,unit mismatch
-"Мука в/с Алтын 2 кг",siat-011,1,2kg pack
-"Un oliy nav 1 kg",siat-011,1,
-"Мука пшеничная 2 сорт 1 кг",siat-011,0,grade mismatch
-"Мука 1 с. 1 кг",siat-0012,1,
-"Un 1-nav 1 kg",siat-0012,1,
-"Мука ржаная обдирная 1 кг",siat-011,0,rye vs wheat
-"Мука кукурузная 1 кг",siat-0012,0,corn flour
-"Молоко ультрапастеризованное 2.5% 1 л",siat-027,1,
-"Sut pasterizatsiya qilingan 1 l",siat-027,1,
-"Молоко сгущённое 380 г",siat-027,0,condensed milk
-"Молоко сухое 400 г",siat-027,0,powdered milk
-"Кефир 1% 1 л",siat-027,0,kefir vs milk
-"Картофель мытый 1 кг",siat-069,1,
-"Kartoshka yangi 1 kg",siat-069,1,
-"Картофель фри замороженный 1 кг",siat-069,0,frozen fries
-"Чипсы картофельные 150 г",siat-069,0,chips
-"Говядина лопатка 1 кг",siat-017,1,
-"Mol go'shti suyaksiz 1 kg",siat-017,1,
-"Говяжий фарш 1 кг",siat-017,1,minced beef
-"Баранина на кости 1 кг",siat-0020,1,
-"Qo'y go'shti 1 kg",siat-0020,1,
-"Свинина шейка 1 кг",siat-017,0,pork vs beef
-"Конина 1 кг",siat-0020,0,horse vs mutton
-"Курица охлаждённая тушка 1 кг",siat-022,1,
-"Куриные грудки филе 1 кг",siat-022,1,
-"Индейка бедро 1 кг",siat-022,0,turkey vs chicken
-"Лук репчатый жёлтый 1 кг",siat-066,1,
-"Piyoz sariq 1 kg",siat-066,1,
-"Лук зелёный пучок",siat-066,0,green onion bunch
-"Чеснок 1 кг",siat-065,1,
-"Sarimsoq piyoz 1 kg",siat-065,1,
-"Томаты 1 кг",siat-058,1,
-"Pomidor tepitsa 1 kg",siat-058,1,
-"Томатная паста 500 г",siat-058,0,tomato paste
-"Кетчуп 300 г",siat-058,0,ketchup
-"Морковь мытая 1 кг",siat-063,1,
-"Яблоки Семеренко 1 кг",siat-0040,1,
-"Olma Golden 1 kg",siat-0040,1,
-"Яблочный сок 1 л",siat-0040,0,apple juice
-"Груша 1 кг",siat-041,1,
-"Огурцы грунтовые 1 кг",siat-057,1,
-"Bodring 1 kg",siat-057,1,
-"Огурцы маринованные 720 г",siat-057,0,pickled
+"⚡️МУКА ПШЕНИЧНАЯ ВЫСШИЙ СОРТ Arzon, 2КГ",siat-011,1,S1 ru; caps + emoji + brand
+"⚡️Bugʻdoy uni oliy navli Arzon, 2kg",siat-011,1,S1 uz
+"Мука ""Макфа"" в/сорт 1000г",siat-011,1,S2 ru; abbrev v/sort
+Un Makfa oliy nav 1kg,siat-011,1,S2 uz
+👍Мука Turon пшеничная в/сорт 2кг,siat-011,1,S2 ru
+👍Bug'doy uni Turon oliy nav 2kg,siat-011,1,S2 uz
+"⚡️МУКА ПШЕНИЧНАЯ 1-СОРТ Arzon, 2КГ",siat-0012,1,S1 ru
+"⚡️Bugʻdoy uni 1-nav Arzon, 2kg",siat-0012,1,S1 uz
+"⚡️МУКА ПШЕНИЧНАЯ ВЫСШИЙ СОРТ Arzon, 2КГ",siat-0012,0,grade mismatch: v/s is not 1-sort
+"⚡️МУКА ПШЕНИЧНАЯ 1-СОРТ Arzon, 2КГ",siat-011,0,grade mismatch: 1-sort is not v/s
+"⚡️Bugʻdoy uni 1-nav Arzon, 2kg",siat-011,0,"grade mismatch, uz"
+Гречневая крупа 365 kun,siat-001,0,S1; buckwheat is not rice
+⚡️Yorma 365 kun grechixa 900g,siat-001,0,S1 uz; buckwheat
+Хлеб тостерный белый 365 kun 600г,siat-013,1,"S1 ru; wheat bread, grade not stated"
+Oq non 365 kun toster uchun 600g,siat-013,1,S1 uz
+⚡️Сахар 365 kun 5кг,siat-073,1,S1 ru; 5 kg pack
+⚡️Shakar 365 kun 5kg,siat-073,1,S1 uz
+⚡️Печенье сахарное с какао 365 kun 250г,siat-073,0,S1; sugar cookie is not sugar
+⚡️Печенье 365 kun сахарное ванил.250г,siat-073,0,S1; sugar cookie
+⚡️Pechenye shakar va kakaо. 365kun 250g,siat-073,0,S1 uz; cookie
+Масло подсолнечное Слобода 1л,siat-0036,1,C ru
+Kungaboqar yogʻi Sloboda 1L,siat-0036,1,C uz
+Масло подсолнечное Milter 1л,siat-0036,1,S2 ru
+Kungaboqar moyi Milter 1L,siat-0036,1,"S2 uz; moyi, not yogi"
+👍Масло Олейна подсолнечное 1л,siat-0036,1,S2 ru
+"👍Kungaboqar yog'i ""Oлейна"" 1L",siat-0036,1,S2 uz; latin+cyrillic brand
+Масло 365 kun подсолнечное 900мл,siat-0036,1,S1 ru; 900 ml
+⚡️Kungaboqar yog'i 365 kun 900ml,siat-0036,1,S1 uz
+Масло President сливочное 82% 200г,siat-037,1,C ru
+Sariyog' President 82% 200g,siat-037,1,C uz
+"Масло сливочное Из Корзинки 82,5%, 400г",siat-037,1,C ru
+"Sariyogʻ Iz Korzinki 82,5%, 400g",siat-037,1,C uz
+Слив. масло PRESIDENT 125г,siat-037,1,S2 ru; abbrev sliv.
+Sariyog' President 82% 125g,siat-037,1,S2 uz
+"Масло сливочное Lactel 82,5% 200г",siat-037,1,S2 ru
+"Слив. масло Musaffo 82,5% 200г",siat-037,1,S2 ru
+"Sariyog' Musaffo 82,5% 200g",siat-037,1,S2 uz
+Слив. масло PRESIDENT 125г,siat-0036,0,butter is not sunflower oil
+Масло подсолнечное Milter 1л,siat-037,0,sunflower oil is not butter
+Kungaboqar moyi Milter 1L,siat-037,0,uz; oil is not butter
+Масло подсолнечное Слобода 1л,siat-035,0,sunflower is not cotton oil
+Сыр КОМО полут. сливочный 200г,siat-037,0,C; cream cheese is not butter
+Сыр Pure Milky гауда 45% вес,siat-037,0,S2; cheese
+Alsafi_Сыр моцарелла 250г,siat-037,0,S2; cheese
+Pinar_Плавленый сыр Labne 200г,siat-037,0,S2; processed cheese
+⚡️Молоко Lactel_2% тетра 1л,siat-027,1,S1 ru; underscore noise
+⚡️Sut Lactel 2% tetra 1L,siat-027,1,S1 uz
+"⚡️Молоко Lactel_3,2% тетра 1л",siat-027,1,S1 ru
+⚡️Молоко Lactel_1% тетра 1л,siat-027,1,S1 ru
+Молоко Lactel 6% тетра 1л [12],siat-027,1,S2 ru; case-pack suffix
+👍Молоко Musaffo 2% 1л,siat-027,1,S2 ru
+👍Sut Musaffo 2% 1L,siat-027,1,S2 uz
+"👍Молоко Musaffo 3,2% 1л",siat-027,1,S2 ru
+Молоко KALLEH 3% 1000гр,siat-027,1,C ru; litre product priced in grams
+Sut Kalleh 3% 1kg,siat-027,1,C uz; kg for a litre product
+"Кокосовое молоко ALPRO с рисом 0,9% 1л",siat-027,0,C; coconut drink
+"Миндальное молоко ALPRO 1,1% 1л",siat-027,0,C; almond drink
+"Соевое молоко ALPRO вкус ванила 1,7% 1л",siat-027,0,C; soy drink
+Kokos suti Alpro guruchli 0.9% 1L,siat-027,0,C uz; coconut drink
+"Сгущенное молоко Алексеевское 8,5% 360г",siat-027,0,C; condensed
+Сгущенка Мари Молоко д/п 250г,siat-027,0,S1; condensed
+КОНФЕТЫ ПТИЧЬЕ МОЛОКО ШОКОЛАД ВЕС,siat-027,0,C; sweets named 'bird milk'
+Печенье ЛЮБЯТОВО топлёное молоко,siat-027,0,C; biscuits
+👍Кефир Musaffo 1% 900г,siat-027,0,S2; kefir
+"👍Кефир Био Musaffo 2,5% 900г",siat-027,0,S2; biokefir
+"👍Kefir Musaffo 2,5% 900g",siat-027,0,S2 uz; kefir
+"Йогурт ДДУ греческий 4,5% 330г",siat-027,0,S2; yoghurt
+^ЯЙЦА 365 КУН В УП. 10ШТ,siat-034,1,"C ru; caret prefix, all caps, abbrev v up."
+Tovuq tuxumi 365 kun 10 dona,siat-034,1,C uz
+Яйца 365kun 2й-сорт 30шт***,siat-034,1,"S1 ru; 30-pack vs canonical 10 pcs, asterisks"
+"⚡️Tuxum 365kun 2-nav 30 dona, qadoq",siat-034,1,S1 uz
+⚡️Майонез Milter дом.переп яйц.67% 190г,siat-034,0,S1; mayonnaise with quail egg
+Махеевъ_с переп.яйцом 800мл ведро[12],siat-034,0,C; mayonnaise
+Maxeyev bedana tuxumli chel. 800ml,siat-034,0,C uz; mayonnaise
+⚡️Картофель жёлтый фасован.365 kun 3кг,siat-069,1,S1 ru
+⚡️Kartoshka sariq tortilgan 365 kun 3kg,siat-069,1,S1 uz
+"Чипсы картофелные CHEERS краб, 210г",siat-069,0,C; crisps (typo in source)
+Чипсы карт. Lay's Сыр 70г,siat-069,0,S2; crisps
+"Chips kartoshka CHEERS qisqichbaqa,210g",siat-069,0,C uz; crisps
+"Помидоры розовые Теплица Узб, вес",siat-058,1,C ru; sold by weight
+"Pomidor pushti Issiqxona Oʻzb, kg",siat-058,1,C uz
+👍Томатная паста Ideal 430мл,siat-058,0,S2; tomato paste
+👍Tomat pastasi Ideal 430ml,siat-058,0,S2 uz; paste
+⚡️МАРИН. ОГУРЦЫ 6-9СМ 365 kun 1000МЛ,siat-057,0,"S1; pickled, and ml not kg"
+⚡️Марин Огурцы Деликатесные 365 kun 1л,siat-057,0,S1; pickled
+⚡️АССОРТИ ЧЕРРИ И ОГУРЦЫ 365 kun 1000МЛ,siat-057,0,S1; pickled assortment
+⚡️Bodring 365 kun 6-9 sm marinadlan.1L,siat-057,0,S1 uz; pickled
+Чипсы карт. Lay's Сметана и Лук 70г,siat-066,0,S2; onion-flavoured crisps
+Chips Cheers ko'k piyoz 210g,siat-066,0,C uz; spring-onion crisps
+"⚡️Куриное филе Arzon, вес",siat-022,1,"S1 ru; fillet, by weight"
+"⚡️Tovuq toʻshi Arzon, kg",siat-022,1,S1 uz
+Сосиски Asl Baraka куриные в/у 400±20г,siat-022,0,C; sausages
+Sosiska Asl Baraka tovuq v/q 400±20g,siat-022,0,C uz; sausages
+"Рулет куриный Слиток Из Корзинки, 350г",siat-022,0,C; deli roll
+⚡️Лапша быстро.приг.CG Foods курин.60г,siat-022,0,S1; instant noodles
+Hot lanch_куриная лапша 90гр[48],siat-022,0,S2; instant noodles
+Сосиски Samo Куриные в/у 400г±20г,siat-022,0,S1; sausages
+"Пельмени Vbs C говядиной треугольник, 500 г",siat-017,0,C; dumplings with beef
+Chuchvara VBS mol goʻsht.uchburchak 500g,siat-017,0,C uz; dumplings
+"Колбаса для завтрака Из Корзинки, 700г",siat-017,0,C; sausage
+Сельдь филе-кусоч.365 kun в масле 500г,siat-026,0,C; preserved herring in oil
+Seld lahmi burda. 365 kun moyda 500g,siat-026,0,C uz; preserve
+Сок Yan Яблоко 930мл,siat-0040,0,C; juice
+Сок TIP-TOP Яблоко 1л,siat-0040,0,S2; juice
+👍Сок Bliss Яблоко зелёное 1л,siat-0040,0,S2; juice
+"Sharbat Tip-Top Olma, 1L",siat-0040,0,S2 uz; juice
+Чистоль Яблоко 365 kun 400Г,siat-0040,0,C; cleaning product named 'apple'
+Ср. д/мытья посуды 365 KUN яблоко 500мл,siat-0040,0,S1; dish soap
+"Id. yuv.vositasi 365 kun olma 0,5L",siat-0040,0,S1 uz; dish soap
+"Йогурт Fruttis 8% выш,плом,груша 115гр",siat-041,0,C; pear-flavoured yoghurt
+Йогурт пить Lactel со вк.груши 1% 280г,siat-041,0,C; pear drink
+Yog. ich. Lactel nok ta'mli 1% 280g,siat-041,0,C uz; pear drink
