@@ -1,0 +1,217 @@
+{
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\backend\\__init__.py": {
+    "mtime": 1796193654.551406,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\backend\\app\\__init__.py": {
+    "mtime": 1796193654.5519252,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\backend\\app\\api\\__init__.py": {
+    "mtime": 1796193654.5528324,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\backend\\app\\collectors\\__init__.py": {
+    "mtime": 1796193654.552443,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\backend\\app\\collectors\\cbu.py": {
+    "mtime": 1796193684.5913515,
+    "ast_hash": "f0b9082c4765e526be4597f114236f16",
+    "semantic_hash": "f0b9082c4765e526be4597f114236f16"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\backend\\app\\collectors\\demo_stores.py": {
+    "mtime": 1796193787.4229517,
+    "ast_hash": "3a23f9741a691c9beb340ccc4a99e4aa",
+    "semantic_hash": "3a23f9741a691c9beb340ccc4a99e4aa"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\backend\\app\\collectors\\siat.py": {
+    "mtime": 1796193684.589352,
+    "ast_hash": "568c13c1e8d310b5a4333e283a58ae94",
+    "semantic_hash": "568c13c1e8d310b5a4333e283a58ae94"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\backend\\app\\core\\__init__.py": {
+    "mtime": 1796193654.5531747,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\backend\\app\\core\\config.py": {
+    "mtime": 1796193739.3855767,
+    "ast_hash": "421fdbbf68210877af368385d89e9d22",
+    "semantic_hash": "421fdbbf68210877af368385d89e9d22"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\backend\\app\\core\\db.py": {
+    "mtime": 1796193750.1997232,
+    "ast_hash": "e253ca58e41287ac2d3d85020604030f",
+    "semantic_hash": "e253ca58e41287ac2d3d85020604030f"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\backend\\app\\factor_info.py": {
+    "mtime": 1796194416.5893016,
+    "ast_hash": "bc4464a8b48233c1e64974e9f98e8934",
+    "semantic_hash": "bc4464a8b48233c1e64974e9f98e8934"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\backend\\app\\ingest.py": {
+    "mtime": 1796193865.713723,
+    "ast_hash": "bf0a44733f631c604f1da1ad59d425e7",
+    "semantic_hash": "bf0a44733f631c604f1da1ad59d425e7"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\backend\\app\\main.py": {
+    "mtime": 1796194574.7779863,
+    "ast_hash": "d66bd0e8ec3ad5cd50c5a30fdbedb3e4",
+    "semantic_hash": "d66bd0e8ec3ad5cd50c5a30fdbedb3e4"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\frontend\\src\\App.jsx": {
+    "mtime": 1796194875.9816072,
+    "ast_hash": "1a13108cb4ae5793b6762afd4c93ffc7",
+    "semantic_hash": "1a13108cb4ae5793b6762afd4c93ffc7"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\frontend\\src\\api.js": {
+    "mtime": 1796194850.8418598,
+    "ast_hash": "bb457cad3828d58536745035fa857447",
+    "semantic_hash": "bb457cad3828d58536745035fa857447"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\frontend\\src\\components\\ui.jsx": {
+    "mtime": 1796194868.4132214,
+    "ast_hash": "d7f16d61f27460ccc613628a22cd9700",
+    "semantic_hash": "d7f16d61f27460ccc613628a22cd9700"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\frontend\\src\\main.jsx": {
+    "mtime": 1796194850.8103557,
+    "ast_hash": "f9d715dd29245760ed95ce07da91bd0d",
+    "semantic_hash": "f9d715dd29245760ed95ce07da91bd0d"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\frontend\\src\\pages\\Monitoring.jsx": {
+    "mtime": 1796195107.060145,
+    "ast_hash": "a0010c570163657128deb77350a7eb94",
+    "semantic_hash": "a0010c570163657128deb77350a7eb94"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\frontend\\src\\pages\\Overview.jsx": {
+    "mtime": 1796195107.0671427,
+    "ast_hash": "3f8e13a0a4bd956e4f79ab00fe5e78e5",
+    "semantic_hash": "3f8e13a0a4bd956e4f79ab00fe5e78e5"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\frontend\\src\\pages\\Product.jsx": {
+    "mtime": 1796195107.073642,
+    "ast_hash": "963168adda5a89bebb10bf4ca3bfa94d",
+    "semantic_hash": "963168adda5a89bebb10bf4ca3bfa94d"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\frontend\\src\\pages\\Promo.jsx": {
+    "mtime": 1796195107.0876696,
+    "ast_hash": "c1305a865c7d45f5b1645a440380a454",
+    "semantic_hash": "c1305a865c7d45f5b1645a440380a454"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\frontend\\src\\pages\\Signals.jsx": {
+    "mtime": 1796195107.0951686,
+    "ast_hash": "874649dc6a0ac4e8a5ac35f9181ffa9b",
+    "semantic_hash": "874649dc6a0ac4e8a5ac35f9181ffa9b"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\frontend\\vite.config.js": {
+    "mtime": 1796194850.7112877,
+    "ast_hash": "e7b68916885adad6129feaaee949fcad",
+    "semantic_hash": "e7b68916885adad6129feaaee949fcad"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\ml\\__init__.py": {
+    "mtime": 1796193654.5535762,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\ml\\anomalies.py": {
+    "mtime": 1796194559.9579282,
+    "ast_hash": "4776aba16bb22fb828f3fd9d56b45c32",
+    "semantic_hash": "4776aba16bb22fb828f3fd9d56b45c32"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\ml\\eval_matching.py": {
+    "mtime": 1796193997.4702635,
+    "ast_hash": "3fcab2b088955740d27fe841e0e6ba62",
+    "semantic_hash": "3fcab2b088955740d27fe841e0e6ba62"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\ml\\eval_promo.py": {
+    "mtime": 1796194438.951079,
+    "ast_hash": "98ed3f4fb4bb23458c5e6cf93ec0edde",
+    "semantic_hash": "98ed3f4fb4bb23458c5e6cf93ec0edde"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\ml\\explain.py": {
+    "mtime": 1796194734.068236,
+    "ast_hash": "d477994b972e820e18a95cf3ac30d122",
+    "semantic_hash": "d477994b972e820e18a95cf3ac30d122"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\ml\\factors.py": {
+    "mtime": 1796194537.3912761,
+    "ast_hash": "d107c4ccd7527ac2dc02858acb6611ff",
+    "semantic_hash": "d107c4ccd7527ac2dc02858acb6611ff"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\ml\\forecast.py": {
+    "mtime": 1796194149.4112444,
+    "ast_hash": "371d987fa1670560625bda5e46a1a603",
+    "semantic_hash": "371d987fa1670560625bda5e46a1a603"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\ml\\index.py": {
+    "mtime": 1796195107.2227468,
+    "ast_hash": "48b648018e0260b32772e45143ef1967",
+    "semantic_hash": "48b648018e0260b32772e45143ef1967"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\ml\\matching.py": {
+    "mtime": 1796193837.2859333,
+    "ast_hash": "a80d691cb75bcbfecea8f2e45f1ef9dc",
+    "semantic_hash": "a80d691cb75bcbfecea8f2e45f1ef9dc"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\ml\\promo.py": {
+    "mtime": 1796194098.6255734,
+    "ast_hash": "68279a9689f910e83a769fd66e3d463a",
+    "semantic_hash": "68279a9689f910e83a769fd66e3d463a"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\ml\\series.py": {
+    "mtime": 1796194007.327819,
+    "ast_hash": "1f62985526f73ec499ad157d7fb28646",
+    "semantic_hash": "1f62985526f73ec499ad157d7fb28646"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\ml\\train.py": {
+    "mtime": 1796194164.954484,
+    "ast_hash": "b3eb09b523b7ac76648d92aee18cbf2b",
+    "semantic_hash": "b3eb09b523b7ac76648d92aee18cbf2b"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\tests\\__init__.py": {
+    "mtime": 1796194761.2128978,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\tests\\test_api.py": {
+    "mtime": 1796194758.4841363,
+    "ast_hash": "fd8705b2807945f7a3936b270c05a7e8",
+    "semantic_hash": "fd8705b2807945f7a3936b270c05a7e8"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\tests\\test_core.py": {
+    "mtime": 1796194753.1350121,
+    "ast_hash": "a286b5d2433038ce871b0caa6dd74696",
+    "semantic_hash": "a286b5d2433038ce871b0caa6dd74696"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\CLAUDE.md": {
+    "mtime": 1796195246.508524,
+    "ast_hash": "9a5b7953227bc9f9b1e2762f75599d3f",
+    "semantic_hash": "9a5b7953227bc9f9b1e2762f75599d3f"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\README.md": {
+    "mtime": 1796195209.197013,
+    "ast_hash": "96147cd5ffc7eb1a7a5003ca47a55f4c",
+    "semantic_hash": "96147cd5ffc7eb1a7a5003ca47a55f4c"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\TASKS.md": {
+    "mtime": 1796195236.2570808,
+    "ast_hash": "939b275549c611cc895acfd94efa4fe4",
+    "semantic_hash": "939b275549c611cc895acfd94efa4fe4"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\docs\\DATA.md": {
+    "mtime": 1796195198.2872043,
+    "ast_hash": "afe81580affc1d0a728b41abe87cdbaf",
+    "semantic_hash": "afe81580affc1d0a728b41abe87cdbaf"
+  },
+  "C:\\Users\\Oybek\\Desktop\\hackthon\\docs\\METHODOLOGY.md": {
+    "mtime": 1796195184.737152,
+    "ast_hash": "6faeb1436f5ea3bc5f6d55298ec610b1",
+    "semantic_hash": "6faeb1436f5ea3bc5f6d55298ec610b1"
+  }
+}

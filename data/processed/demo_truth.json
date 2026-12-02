@@ -1,0 +1,26 @@
+[
+  {
+    "store": "Магазин B",
+    "canonical_id": "siat-0036",
+    "type": "fake_promo_prehike",
+    "start": "2026-11-12"
+  },
+  {
+    "store": "Магазин C",
+    "canonical_id": "siat-073",
+    "type": "honest_promo",
+    "start": "2026-11-13"
+  },
+  {
+    "store": "Магазин D",
+    "canonical_id": "siat-001",
+    "type": "unexplained_spike",
+    "start": "2026-11-03"
+  },
+  {
+    "store": "Магазин A",
+    "canonical_id": "siat-034",
+    "type": "fake_promo_inflated_reference",
+    "start": "2026-11-19"
+  }
+]

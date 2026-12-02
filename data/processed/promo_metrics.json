@@ -1,0 +1,15 @@
+{
+  "data": "SYNTHETIC demo stores (is_demo=1)",
+  "fake_promo": {
+    "true": 2,
+    "detected": 2,
+    "false_alarms": [],
+    "honest_promos_cleared": 1,
+    "honest_total": 1
+  },
+  "store_spike": {
+    "true": 2,
+    "detected": 2,
+    "false_alarms": []
+  }
+}

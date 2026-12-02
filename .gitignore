@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+data/*.db
+data/*.db-*
+data/processed/train_log.txt
+frontend/node_modules/
+frontend/dist/
+.playwright-mcp/
+graphify-out/cache/
+*.log
+.DS_Store
+graphify-out/.graphify_*
+graphify-out/cost.json

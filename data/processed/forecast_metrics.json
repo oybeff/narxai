@@ -1,0 +1,112 @@
+{
+  "trained_at": "2026-12-02T12:06:37.938358",
+  "last_observation": "2026-10",
+  "iterations": 400,
+  "horizons": {
+    "1": {
+      "naive": {
+        "MAE_uzs": 786.1,
+        "WAPE": 0.0381,
+        "n": 3619
+      },
+      "snaive_drift": {
+        "MAE_uzs": 759.6,
+        "WAPE": 0.0369,
+        "n": 3619
+      },
+      "catboost": {
+        "MAE_uzs": 488.0,
+        "WAPE": 0.0237,
+        "n": 3619
+      },
+      "best": "catboost",
+      "origins": [
+        "2025-07",
+        "2025-10",
+        "2026-01",
+        "2026-04",
+        "2026-07",
+        "2026-09"
+      ]
+    },
+    "3": {
+      "naive": {
+        "MAE_uzs": 2306.6,
+        "WAPE": 0.1102,
+        "n": 3007
+      },
+      "snaive_drift": {
+        "MAE_uzs": 2089.7,
+        "WAPE": 0.0998,
+        "n": 3007
+      },
+      "catboost": {
+        "MAE_uzs": 1146.0,
+        "WAPE": 0.0547,
+        "n": 3007
+      },
+      "best": "catboost",
+      "origins": [
+        "2025-07",
+        "2025-10",
+        "2026-01",
+        "2026-04",
+        "2026-07",
+        "2026-09"
+      ]
+    },
+    "6": {
+      "naive": {
+        "MAE_uzs": 4135.6,
+        "WAPE": 0.1933,
+        "n": 2392
+      },
+      "snaive_drift": {
+        "MAE_uzs": 3146.4,
+        "WAPE": 0.147,
+        "n": 2392
+      },
+      "catboost": {
+        "MAE_uzs": 2011.2,
+        "WAPE": 0.094,
+        "n": 2392
+      },
+      "best": "catboost",
+      "origins": [
+        "2025-07",
+        "2025-10",
+        "2026-01",
+        "2026-04",
+        "2026-07",
+        "2026-09"
+      ]
+    },
+    "12": {
+      "naive": {
+        "MAE_uzs": 2280.9,
+        "WAPE": 0.1145,
+        "n": 1224
+      },
+      "snaive_drift": {
+        "MAE_uzs": 4700.7,
+        "WAPE": 0.2361,
+        "n": 1224
+      },
+      "catboost": {
+        "MAE_uzs": 2773.5,
+        "WAPE": 0.1393,
+        "n": 1224
+      },
+      "best": "naive",
+      "origins": [
+        "2025-07",
+        "2025-10",
+        "2026-01",
+        "2026-04",
+        "2026-07",
+        "2026-09"
+      ]
+    }
+  },
+  "note": "WAPE on price level, rolling-origin backtest, all products x regions; train rows only with target date <= origin (no leakage)."
+}

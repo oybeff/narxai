@@ -1,0 +1,61 @@
+raw_name,canonical_id,label,note
+Масло подсолнечное рафинированное 1л,siat-0036,1,
+Kungaboqar yog'i 1 l,siat-0036,1,uz latin
+МАСЛО ПОДСОЛН. 1 Л,siat-0036,1,abbrev
+Подсолнечное масло 1 литр,siat-0036,1,
+Кунгабоқар ёғи 1 л,siat-0036,1,uz cyrillic
+Масло подсолнечное 1л,siat-037,0,butter vs sunflower
+Масло сливочное 72% 200 г,siat-0036,0,
+Масло хлопковое 1 л,siat-0036,0,cotton vs sunflower
+Paxta yog'i 1 litr,siat-035,1,
+Масло хлопковое 1л,siat-035,1,
+Масло сливочное 1 кг,siat-037,1,
+Sariyog' 1 kg,siat-037,1,
+Сахар песок 1кг,siat-073,1,
+Shakar 1 kg,siat-073,1,
+САХАР-ПЕСОК 1 КГ,siat-073,1,
+Сахар белый кристаллический 1 кг,siat-073,1,
+Сахарная пудра 1 л,siat-073,0,unit mismatch
+Рис девзира 1 кг,siat-001,1,
+Guruch devzira 1kg,siat-001,1,
+РИС ДЕВЗИРА 1КГ,siat-001,1,
+Рис 1 кг,siat-001,1,
+Рис 1 л,siat-001,0,unit mismatch
+Яйца куриные С1 10 шт,siat-034,1,
+Tuxum 10 dona,siat-034,1,
+ЯЙЦО КУР. 10ШТ,siat-034,1,
+Яйца отборные десяток,siat-034,1,
+Яйца 1 кг,siat-034,0,unit mismatch
+Мука пшеничная высший сорт 1 кг,siat-011,1,
+Oliy navli un 1 kg,siat-011,1,
+МУКА В/С 1КГ,siat-011,1,
+Мука высшего сорта 1кг,siat-011,1,
+Мука пшеничная первого сорта 1 кг,siat-011,0,grade mismatch
+Мука первого сорта 1 кг,siat-0012,1,
+Мука высшего сорта 1 кг,siat-0012,0,grade mismatch
+Молоко 3.2% 1 л,siat-027,1,
+Sut 1 litr,siat-027,1,
+МОЛОКО 3.2% 1Л,siat-027,1,
+Молоко пастеризованное 1 литр,siat-027,1,
+Молоко 1 кг,siat-027,0,unit mismatch
+Картофель 1 кг,siat-069,1,
+Kartoshka 1 kg,siat-069,1,
+КАРТОФЕЛЬ МОЛОДОЙ КГ,siat-069,1,
+Картошка 1 кг,siat-069,1,
+Говядина мякоть 1 кг,siat-017,1,
+Mol go'shti 1 kg,siat-017,1,
+ГОВЯДИНА Б/К 1КГ,siat-017,1,
+Говядина 1 кг,siat-0020,0,beef vs mutton
+Баранина 1 кг,siat-017,0,mutton vs beef
+Qo'y go'shti 1 kg,siat-0020,1,
+Курица целая 1 кг,siat-022,1,
+Tovuq go'shti 1 kg,siat-022,1,
+Курица 1 кг,siat-017,0,chicken vs beef
+Лук репчатый 1 кг,siat-066,1,
+Piyoz 1 kg,siat-066,1,
+Морковь 1 кг,siat-063,1,
+Sabzi 1 kg,siat-063,1,
+Морковь 1 кг,siat-066,0,carrot vs onion
+Помидоры 1 кг,siat-058,1,
+Pomidor 1 kg,siat-058,1,
+Огурцы 1 кг,siat-058,0,cucumber vs tomato
