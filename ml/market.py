@@ -30,6 +30,7 @@ SUPPLY_EPS = 2.0  # %: changes within ±2% are "без изменений"
 RISE_FLAG_PCT = 20.0
 
 PRODUCTION_REGIONS = {"город Ташкент": "г. Ташкент"}
+CITY_REGIONS = {"г. Ташкент"}
 
 
 def _r(x, n=1):
@@ -172,6 +173,72 @@ def supply_overview(production: pd.DataFrame, panel: pd.DataFrame, names: dict[s
     order = {"supply_shock": 0, "demand_growth": 1, "price_only": 2, "volume_only": 3, "stable": 4,
              "demand_drop": 5, "oversupply": 6}
     return sorted(rows, key=lambda r: (not r["invest_signal"], order.get(r["state"], 9), -(r["price_chg_pct"] or 0)))
+
+
+def regional_supply(production: pd.DataFrame, panel: pd.DataFrame, product_id: str, year: int | None = None) -> dict:
+    """Where is MORE / LESS produced, next to the price there (one product, one year, 14 regions).
+
+    Sales volumes by region are not published anywhere (SIAT, NarxStat), so OUTPUT is the volume
+    measure. Price = calendar-year mean of SIAT monthly prices in the region (full 12 months only).
+    Check: the sum of the regions is reconciled with the republic total (reconciliation_gap_pct).
+    Flags (hypotheses for a specialist, never conclusions):
+      deficit_high_price   output share below the median region AND price >= 5% above the republic
+      surplus_high_price   output share in the top third AND price >= 5% above the republic
+                           (produced locally but still expensive: exports / logistics / market power?)
+    """
+    prod = production[production["product_id"] == product_id].copy()
+    if prod.empty:
+        return {"product_id": product_id, "status": "no_production_data", "regions": []}
+    prod["region"] = prod["region"].replace(PRODUCTION_REGIONS)
+    measure, unit = str(prod["label"].iloc[0]), str(prod["unit"].iloc[0])
+    reg = prod[prod["region"] != NATIONAL]
+    years_ok = reg.groupby("year")["region"].nunique()
+    years_ok = sorted(years_ok[years_ok >= 0.7 * years_ok.max()].index)  # a year with most regions reported
+    if not years_ok:
+        return {"product_id": product_id, "status": "no_regional_data", "regions": []}
+    year = int(year) if year and year in years_ok else int(years_ok[-1])
+    cur = reg[reg["year"] == year].set_index("region")["value"].astype(float)
+    prev = reg[reg["year"] == year - 1].set_index("region")["value"].astype(float)
+    nat_row = prod[(prod["region"] == NATIONAL) & (prod["year"] == year)]["value"]
+    total = float(nat_row.iloc[0]) if len(nat_row) else float(cur.sum())
+    gap = (cur.sum() / total - 1) * 100 if total else None
+
+    p = panel[(panel["product_id"] == product_id) & (panel["period"].dt.year == year)]
+    full = p.groupby("region")["price"].agg(["mean", "size"])
+    price = full[full["size"] == 12]["mean"]
+    nat_price = price.get(NATIONAL)
+    share = cur / total * 100 if total else cur * np.nan
+    rural = share.drop(labels=list(CITY_REGIONS), errors="ignore")
+    med_share = float(rural.median())
+    top_third = float(rural.quantile(2 / 3))
+    rows = []
+    for r, v in cur.sort_values(ascending=False).items():
+        pr = price.get(r)
+        vs_nat = (pr / nat_price - 1) * 100 if pr is not None and nat_price else None
+        flag = None
+        if r in CITY_REGIONS:
+            flag = "city"  # a city does not farm: low output there is expected, not a signal
+        elif vs_nat is not None and vs_nat >= 5:
+            if share[r] < med_share:
+                flag = "deficit_high_price"
+            elif share[r] >= top_third:
+                flag = "surplus_high_price"
+        rows.append({"region": r, "output": _r(v, 1), "share_pct": _r(share[r], 1),
+                     "output_chg_pct": _r((v / prev[r] - 1) * 100) if r in prev.index and prev[r] else None,
+                     "price_avg": _r(pr, 0), "price_vs_republic_pct": _r(vs_nat), "flag": flag})
+    for i, row in enumerate(rows, 1):
+        row["rank_output"] = i
+    labels = {"city": "город: производства почти нет, товар ввозится — не сигнал",
+              "deficit_high_price": "мало производят и дороже республики — требует проверки",
+              "surplus_high_price": "производят много, но дороже республики — требует проверки"}
+    return {"product_id": product_id, "year": year, "years_available": [int(y) for y in years_ok],
+            "measure": measure, "unit": unit, "republic_output": _r(total, 1),
+            "republic_price_avg": _r(nat_price, 0), "regions_sum": _r(float(cur.sum()), 1),
+            "reconciliation_gap_pct": _r(gap, 2), "n_regions": int(len(cur)),
+            "top": rows[0]["region"] if rows else None, "bottom": rows[-1]["region"] if rows else None,
+            "flag_labels": labels, "regions": rows,
+            "price_note": None if len(price) else f"нет полных 12 месяцев цен за {year}",
+            "note": "Продажи по регионам не публикуются; объём = производство (SIAT). Цена — средняя за год (SIAT, месячные)."}
 
 
 # ---------------------------------------------------------------- 5. product inflation + CPI check

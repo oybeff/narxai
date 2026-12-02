@@ -82,6 +82,15 @@ def supply(product_id: str, region: str = mk.NATIONAL):
     return _main()._clean({"name": name, **out, "disclaimer": DISCLAIMER})
 
 
+@router.get("/market/supply/regions")
+def supply_regions(product_id: str, year: int | None = None):
+    """Where more / less is produced (output by region, share, y/y) next to the regional price."""
+    name = _product(product_id)
+    out = mk.regional_supply(_production(), _main().panel(), product_id, year)
+    return _main()._clean({"name": name, "source": "SIAT: производство по регионам (год) и цены (месяц → средняя за год)",
+                           "frequency": "annual", **out, "disclaimer": DISCLAIMER})
+
+
 @router.get("/market/supply/overview")
 def supply_overview():
     """Latest year per product: market state; persistent shortage on top (where investment is needed)."""

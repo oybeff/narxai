@@ -110,3 +110,14 @@
 `/api/index` теперь отдаёт `basket_source` (живой запрос или встроенная копия). Месячные `price_jump`
 из `/api/anomalies` получили поля эпизода: `reversal_of`, `peak_period`, `peak_price`, `pre_peak_price`,
 `peak_change_pct`, `note` — когда месяц отменяет скачок предыдущего, аномалия — месяц-пик.
+
+### Где производят больше / меньше (`GET /api/market/supply/regions?product_id=&year=`)
+
+Продажи по регионам не публикуются, объём = **производство** SIAT (год, 14 регионов). Ответ:
+`{name, year, years_available[], measure, unit, republic_output, republic_price_avg, regions_sum,
+reconciliation_gap_pct, top, bottom, flag_labels{}, regions:[{region, output, share_pct, output_chg_pct,
+price_avg, price_vs_republic_pct, flag, rank_output}], note, disclaimer}`.
+`reconciliation_gap_pct` — сверка суммы регионов с итогом республики. `flag`: `deficit_high_price`
+(доля ниже медианы и цена ≥ +5% к республике), `surplus_high_price` (верхняя треть по объёму и цена ≥ +5%),
+`city` (Ташкент-город, не сигнал), `null`. `measure` говорит, что именно измерено (для хлеба и муки —
+производство пшеницы, для мяса — скот на убой в живом весе).

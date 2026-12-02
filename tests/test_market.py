@@ -93,3 +93,19 @@ def test_market_endpoints(url):
 
 def test_unknown_product_404():
     assert client.get("/api/market/supply?product_id=nope").status_code == 404
+
+
+def test_regional_supply_reconciles_and_flags():
+    import pandas as pd
+    from ml import market as mk
+    regs = ["A", "B", "C", "D", "г. Ташкент"]
+    out = [500, 300, 150, 50, 0]
+    prod = pd.DataFrame({"product_id": "x", "label": "X (производство)", "unit": "тыс. т", "year": 2025,
+                         "region": regs + [mk.NATIONAL], "value": out + [sum(out)]})
+    per = pd.date_range("2025-01-01", periods=12, freq="MS")
+    price = {"A": 100, "B": 100, "C": 100, "D": 120, "г. Ташкент": 130, mk.NATIONAL: 100}
+    panel = pd.DataFrame([{"product_id": "x", "region": r, "period": t, "price": v} for r, v in price.items() for t in per])
+    d = mk.regional_supply(prod, panel, "x")
+    assert d["reconciliation_gap_pct"] == 0 and d["top"] == "A"
+    flags = {r["region"]: r["flag"] for r in d["regions"]}
+    assert flags["D"] == "deficit_high_price" and flags["г. Ташкент"] == "city" and flags["A"] is None

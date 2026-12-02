@@ -46,9 +46,14 @@ def log(msg: str) -> None:
         f.write(line + "\n")
 
 
+# the watcher runs under pythonw (no console); without this flag every git / npm / taskkill call
+# pops up a console window on the desktop for a moment (git fetch runs every minute)
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
 def run(cmd: list[str], cwd: Path, check: bool = True) -> subprocess.CompletedProcess:
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace", shell=(cmd[0] == NPM and os.name == "nt"))
+                       errors="replace", shell=(cmd[0] == NPM and os.name == "nt"), creationflags=NO_WINDOW)
     if check and p.returncode != 0:
         raise RuntimeError(f"{' '.join(cmd)} failed:\n{p.stdout[-2000:]}\n{p.stderr[-2000:]}")
     return p
@@ -123,7 +128,7 @@ def restart() -> None:
     out = open(DEV / "data" / "processed" / "server.log", "a", encoding="utf-8")
     server = subprocess.Popen(
         [str(PY), "-m", "uvicorn", "backend.app.main:app", "--host", "127.0.0.1", "--port", str(PORT)],
-        cwd=DEPLOY, env=env, stdout=out, stderr=subprocess.STDOUT)
+        cwd=DEPLOY, env=env, stdout=out, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
     log(f"server pid {server.pid} " + ("healthy" if healthy() else "NOT healthy, see server.log"))
 
 
