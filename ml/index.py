@@ -8,52 +8,50 @@ from __future__ import annotations
 
 import pandas as pd
 
-# Default basket: the 28 food items observed in every month in all 15 regions since 2022-01.
-# q = s * 1 000 000 / p(2022-01), where s is the official expenditure share below, so the
-# formula below evaluates as a Young index on official weights (see docs/METHODOLOGY.md §6).
-# s = group weight (stat.uz SIAT dataset 1287 "ИПЦ, динамика удельных весов", year 2020)
-# split equally inside the group, then renormalised over the seven groups (38.007% of all
-# consumer spending). Group weights, 2020: bread/cereals 6.857, meat+fish 10.235, dairy 3.446,
-# eggs 0.851, oils+fats 2.969, fruit+vegetables 7.728, sugar/tea/confectionery 5.921.
+# Default basket: the OFFICIAL consumer basket of the National Statistics Committee,
+# published at https://narx.stat.uz/data -> GET /api/basket (product code + monthly quantity;
+# names and units from GET /api/products). Read 2026-12-02, data dated 2026-11-25.
+# q = the official monthly quantity per product, used as published. Every one of the 29
+# official positions maps 1:1 to a SIAT product; three are left out because the SIAT regional
+# series have gaps and the TZ forbids imputing a missing month (see docs/METHODOLOGY.md §6):
+# siat-026 fish, siat-049 grapes, siat-059 aubergine -- together 8.4% of official food spend.
+# The remaining 26 are observed in every month in all 15 regions, so the base period is
+# 2022-01 and coverage is 1.000 everywhere.
 DEFAULT_BASKET: dict[str, float] = {
-    # bread and cereals — 4.51% each
-    "siat-011": 7.980,    # мука пшеничная высшего сорта
-    "siat-0012": 10.418,  # мука пшеничная первого сорта
-    "siat-001": 4.829,    # рис
-    "siat-013": 13.589,   # хлеб пшеничный из муки 1-го сорта
-    # meat — 8.98% each (fish siat-026 excluded: not observed in Самаркандская область)
-    "siat-017": 1.412,    # говядина
-    "siat-0020": 1.342,   # баранина
-    "siat-022": 3.748,    # мясо птицы
-    # dairy — 9.07%
-    "siat-027": 17.389,   # молоко свежее, л
-    # eggs — 2.24%
-    "siat-034": 2.210,    # яйца, 10 шт
-    # oils and fats — 2.60% each
-    "siat-0036": 1.366,   # масло подсолнечное, л
-    "siat-035": 1.563,    # масло хлопковое, л
-    "siat-037": 0.538,    # масло сливочное
-    # fruit and vegetables — 1.36% each (grapes, melon, eggplant, pumpkin excluded:
-    # seasonal gaps in most regions, and the ТЗ forbids imputing a missing month)
-    "siat-069": 2.974,    # картофель
-    "siat-066": 6.381,    # лук репчатый
-    "siat-063": 6.144,    # морковь
-    "siat-058": 0.976,    # помидоры
-    "siat-057": 0.883,    # огурцы
-    "siat-055": 3.053,    # капуста
-    "siat-0060": 0.784,   # перец болгарский
-    "siat-065": 0.520,    # чеснок
-    "siat-0070": 1.048,   # фасоль
-    "siat-071": 0.809,    # горох
-    "siat-0072": 1.075,   # маш
-    "siat-0040": 1.253,   # яблоки
-    "siat-041": 0.606,    # груши
-    "siat-053": 0.407,    # кишмиш
-    "siat-039": 0.698,    # лимоны
-    # sugar, tea, confectionery and other foods — 15.58%, carried by sugar alone.
-    # We have no tea or confectionery prices, so sugar stands in for the whole group:
-    # the single largest approximation in this basket. See docs/METHODOLOGY.md §6.
-    "siat-073": 17.249,   # сахар песок
+    # grain and bread
+    "siat-001": 1.2243,   # Guruch / рис, kg
+    "siat-011": 0.4341,   # Oliy navli bug'doy uni / мука в/с, kg
+    "siat-0012": 0.4341,  # Birinchi navli bug'doy uni / мука 1 сорта, kg
+    "siat-013": 2.8779,   # 1-navli bug'doy unidan non / хлеб, kg
+    # meat
+    "siat-017": 1.3474,   # Mol go'shti / говядина, kg
+    "siat-0020": 0.4575,  # Qo'y go'shti / баранина, kg
+    "siat-022": 1.8705,   # Tovuq go'shti / мясо птицы, kg
+    # dairy and eggs
+    "siat-027": 3.9447,   # Yangi sog'ilgan sut / молоко, l
+    "siat-034": 2.7000,   # Tuxum / яйца, 10 pcs
+    # oils and fats
+    "siat-035": 0.7745,   # Paxta yog'i / масло хлопковое, l
+    "siat-0036": 0.7745,  # Kungaboqar yog'i / масло подсолнечное, l
+    "siat-037": 0.7712,   # Sariyog' / масло сливочное, kg
+    # fruit
+    "siat-039": 0.1487,   # Limon / лимоны, kg
+    "siat-0040": 2.9193,  # Olma / яблоки, kg
+    "siat-041": 1.4254,   # Nok / груши, kg
+    # vegetables
+    "siat-055": 1.4869,   # Karam / капуста, kg
+    "siat-057": 0.8109,   # Bodring / огурцы, kg
+    "siat-058": 1.4598,   # Pomidor / помидоры, kg
+    "siat-0060": 0.5086,  # Bulg'or qalampiri / перец болгарский, kg
+    "siat-063": 1.2640,   # Sabzi / морковь, kg
+    "siat-066": 1.0749,   # Piyoz / лук, kg
+    "siat-069": 4.0327,   # Kartoshka / картофель, kg
+    # pulses
+    "siat-0070": 0.1391,  # Loviya / фасоль, kg
+    "siat-071": 0.1391,   # No'xat / горох, kg
+    "siat-0072": 0.1669,  # Mosh / маш, kg
+    # sugar
+    "siat-073": 0.5890,   # Shakar / сахар, kg
 }
 
 
