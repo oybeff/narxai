@@ -1,0 +1,152 @@
+{
+  "n": 74,
+  "tp": 40,
+  "fp": 5,
+  "fn": 5,
+  "tn": 24,
+  "precision": 0.889,
+  "recall": 0.889,
+  "f1": 0.889,
+  "errors": [
+    {
+      "raw": "Кунгабоқар ёғи рафинадланган 1л",
+      "canonical_id": "siat-0036",
+      "label": 1,
+      "got": {
+        "canonical_id": "siat-0036",
+        "score": 80.0,
+        "status": "review",
+        "reason": "best alias 'kungaboqar moyi'",
+        "candidate": "siat-0036",
+        "unit_class": "volume",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "Сахар рафинад кусковой 1 кг",
+      "canonical_id": "siat-073",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-073",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'saxar'",
+        "candidate": "siat-073",
+        "unit_class": "mass",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "Яйцо перепелиное 10 шт",
+      "canonical_id": "siat-034",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-034",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'yaytso'",
+        "candidate": "siat-034",
+        "unit_class": "count",
+        "qty_base": 10.0
+      }
+    },
+    {
+      "raw": "Мука 1 с. 1 кг",
+      "canonical_id": "siat-0012",
+      "label": 1,
+      "got": {
+        "canonical_id": null,
+        "score": 66.7,
+        "status": "none",
+        "reason": "best alias 'muka pshenichnaya visshego sorta'",
+        "candidate": "siat-011",
+        "unit_class": "mass",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "Картофель фри замороженный 1 кг",
+      "canonical_id": "siat-069",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-069",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'kartofel'",
+        "candidate": "siat-069",
+        "unit_class": "mass",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "Говяжий фарш 1 кг",
+      "canonical_id": "siat-017",
+      "label": 1,
+      "got": {
+        "canonical_id": null,
+        "score": 60.9,
+        "status": "none",
+        "reason": "best alias 'govyadina'",
+        "candidate": "siat-017",
+        "unit_class": "mass",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "Куриные грудки филе 1 кг",
+      "canonical_id": "siat-022",
+      "label": 1,
+      "got": {
+        "canonical_id": null,
+        "score": 66.66666666666666,
+        "status": "none",
+        "reason": "unit mismatch: mass vs pcs",
+        "candidate": "siat-034",
+        "unit_class": "mass",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "Лук зелёный пучок",
+      "canonical_id": "siat-066",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-066",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'luk'",
+        "candidate": "siat-066",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "Груша 1 кг",
+      "canonical_id": "siat-041",
+      "label": 1,
+      "got": {
+        "canonical_id": "siat-041",
+        "score": 83.3,
+        "status": "review",
+        "reason": "best alias 'grushi'",
+        "candidate": "siat-041",
+        "unit_class": "mass",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "Огурцы маринованные 720 г",
+      "canonical_id": "siat-057",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-057",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'ogurtsi'",
+        "candidate": "siat-057",
+        "unit_class": "mass",
+        "qty_base": 720.0
+      }
+    }
+  ]
+}
