@@ -84,6 +84,9 @@ def main() -> None:
     gen = stats["first_try"] + stats["after_retry"] + stats["failed"]
     res = {
         "model": ex.OLLAMA_MODEL, "measured_at": time.strftime("%Y-%m-%d %H:%M"), **stats,
+        # share of ALL explanations that end up validated (cached ones passed the check earlier)
+        "validated_share_total": round((stats["cached"] + stats["first_try"] + stats["after_retry"]) / stats["total"], 3)
+        if stats["total"] else None,
         "pass_rate_first_try": round(stats["first_try"] / gen, 3) if gen else None,
         "pass_rate_with_retry": round((stats["first_try"] + stats["after_retry"]) / gen, 3) if gen else None,
         "latency_p50_s": round(float(np.percentile(lat, 50)), 2) if lat else None,

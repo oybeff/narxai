@@ -134,3 +134,11 @@ def test_validator_accepts_share_as_percent_and_rounding():
     text = "Факторы объясняют 96,1% движения цены. Необъяснённая часть около 24 п.п., общий рост 6.19% за год."
     assert validate(text, facts) == []
     assert validate(text.replace("24 п.п.", "38 п.п."), facts)  # invented number is still caught
+
+
+def test_validator_reads_thousands_with_any_space():
+    from ml.explain import validate
+    facts = {"min_30d_price": 14130.0, "price": 28850.0, "change_pct": 34.7}
+    for sp in (" ", " ", " "):
+        text = f"Минимальная цена за 30 дней 14{sp}130 сум, сейчас 28{sp}850 сум: рост на 34.7% требует проверки."
+        assert validate(text, facts) == [], sp

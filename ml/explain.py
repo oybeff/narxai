@@ -141,6 +141,8 @@ def validate(text: str, facts: dict) -> list[str]:
     known = _fact_numbers(facts)
     bad = []
     # dates (12.11.2026, 2026-11-12, 2026-11) -> separate parts so they are not read as decimals
+    # thousands groups with any space ("14 130", narrow no-break space too) are one number
+    text = re.sub(r"(?<=\d)[\s\u00a0\u202f\u2009](?=\d{3}(?!\d))", "", text)
     scan = DATE_RE.sub(lambda m: " ; ".join(re.findall(r"[0-9]+", m.group())), text)
     for m in NUM_RE.finditer(scan):
         n = _to_num(m.group().strip())
