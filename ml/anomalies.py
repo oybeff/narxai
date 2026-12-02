@@ -6,6 +6,14 @@
 
 Every signal carries evidence (numbers + source) and is phrased as "требует проверки",
 never as a violation.
+
+Fixes after the manual review of real signals (docs/SIGNAL_REVIEW.md, J4):
+* a frozen price is not a jump: no price_jump when |change| < MIN_CHANGE_PCT, and the MAD has a
+  floor (MAD_FLOOR in log points) so a near-constant history does not blow z up (bread at 5 000 sum
+  for 17 months had z = -10);
+* a spike and its correction are one episode: when this month undoes a spike of the previous one or
+  two months, the signal says so (reversal_of / peak_period / peak_price) instead of presenting the
+  return to normal as the anomaly (pumpkin, Karakalpakstan, June peak -> July -59%).
 """
 from __future__ import annotations
 
@@ -20,8 +28,37 @@ def _mad(x: np.ndarray) -> float:
     return float(np.median(np.abs(x - med)) * 1.4826)
 
 
+MIN_CHANGE_PCT = 0.5   # |month-on-month change| below this is never a "jump"
+MAD_FLOOR = 0.01       # 1 log point: minimum spread of the history of changes
+
+
+def _reversal(lp: pd.Series, t: pd.Timestamp) -> dict | None:
+    """Does the move at t undo a spike that peaked at t-1 or t-2? lp = log prices (monthly)."""
+    d_t = lp.get(t) - lp.get(t - pd.DateOffset(months=1)) if (t - pd.DateOffset(months=1)) in lp.index else np.nan
+    if not np.isfinite(d_t):
+        return None
+    for k in (1, 2):
+        peak = t - pd.DateOffset(months=k)
+        base = peak - pd.DateOffset(months=1)
+        if peak not in lp.index or base not in lp.index:
+            continue
+        rise = lp[peak] - lp[base]                    # the spike
+        if not (np.isfinite(rise) and abs(rise) >= np.log(1.15) and np.sign(rise) != np.sign(d_t)):
+            continue
+        left = lp[t] - lp[base]                      # what is left of the spike now
+        if left * np.sign(rise) <= abs(rise) / 2:  # at least half of the spike is gone (or overshot)
+            return {"reversal_of": peak.strftime("%Y-%m"), "peak_period": peak.strftime("%Y-%m"),
+                    "peak_price": round(float(np.exp(lp[peak])), 1),
+                    "pre_peak_price": round(float(np.exp(lp[base])), 1),
+                    "peak_change_pct": round(float(np.exp(rise) - 1) * 100, 2),
+                    "note": "Эпизод: резкий скачок в {} и возврат к прежнему уровню; аномалия — месяц-пик, "
+                            "а не возврат".format(peak.strftime("%Y-%m"))}
+    return None
+
+
 def price_jumps(prices_wide: pd.DataFrame, threshold: float, since: pd.Timestamp, min_hist: int = 24) -> list[dict]:
-    r = np.log(prices_wide.where(prices_wide > 0)).diff()
+    lpw = np.log(prices_wide.where(prices_wide > 0))
+    r = lpw.diff()
     out = []
     for pid in r.columns:
         s = r[pid]
@@ -30,9 +67,13 @@ def price_jumps(prices_wide: pd.DataFrame, threshold: float, since: pd.Timestamp
             hist = adj[adj.index < t].to_numpy()[-120:]
             if len(hist) < min_hist:
                 continue
-            mad = _mad(hist) or 1e-9
+            change_pct = (np.exp(s[t]) - 1) * 100
+            if abs(change_pct) < MIN_CHANGE_PCT:
+                continue  # the price did not move: not a jump, whatever the seasonal norm says
+            mad = max(_mad(hist), MAD_FLOOR)
             z = (adj[t] - np.median(hist)) / mad
             if abs(z) >= threshold:
+                rev = _reversal(lpw[pid].dropna(), t)
                 out.append({
                     "type": "price_jump", "product_id": pid, "period": t.strftime("%Y-%m"),
                     "z": round(float(z), 2), "direction": "up" if z > 0 else "down",
@@ -41,6 +82,7 @@ def price_jumps(prices_wide: pd.DataFrame, threshold: float, since: pd.Timestamp
                     "price": round(float(prices_wide.loc[t, pid]), 1),
                     "prev_price": round(float(prices_wide[pid].shift(1).loc[t]), 1),
                     "hist_months": int(len(hist)),
+                    **(rev or {}),
                 })
     return out
 

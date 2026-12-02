@@ -33,8 +33,39 @@ def _region_returns(p: pd.DataFrame) -> dict[str, pd.DataFrame]:
     return out
 
 
-def make_features(panel: pd.DataFrame, fac: pd.DataFrame) -> pd.DataFrame:
-    """panel: product_id, region, period, price  (monthly). Adds features + future targets."""
+WEEKLY_COLS = ["wk_ret_1w", "wk_ret_4w", "wk_end_vs_mean", "wk_gap"]
+
+
+def weekly_month_features(weekly: pd.DataFrame) -> dict[tuple[str, str], pd.DataFrame]:
+    """NarxStat weekly prices -> per (product, region) monthly features, using ONLY weeks dated inside
+    month t for month t (the same information date as the SIAT monthly value: no look-ahead).
+
+      wk_ret_1w       last week's log change (as of the last week of month t)
+      wk_ret_4w       log change over the last 4 weeks
+      wk_end_vs_mean  last week of t vs the mean of t's weeks: SIAT is a monthly average, the end-of-month
+                      level says where the next month starts
+      wk_gap          mean of t's weeks vs the SIAT price of t (two official sources drifting apart)
+    """
+    out = {}
+    w = weekly.copy()
+    w["t"] = pd.to_datetime(w["observed_at"])
+    for (pid, reg), g in w.groupby(["product_id", "region"], sort=False):
+        s = g.set_index("t")["price"].sort_index()
+        s = s[~s.index.duplicated()]
+        ls = np.log(s.where(s > 0))
+        f = pd.DataFrame({"wk_ret_1w": (ls - ls.shift(1)).resample("MS").last(),
+                          "wk_ret_4w": (ls - ls.shift(4)).resample("MS").last(),
+                          "wk_last": ls.resample("MS").last(),
+                          "wk_mean": np.log(s.resample("MS").mean())})
+        f["wk_end_vs_mean"] = f["wk_last"] - f["wk_mean"]
+        out[(pid, reg)] = f
+    return out
+
+
+def make_features(panel: pd.DataFrame, fac: pd.DataFrame, weekly: pd.DataFrame | None = None) -> pd.DataFrame:
+    """panel: product_id, region, period, price  (monthly). Adds features + future targets.
+    weekly (optional): NarxStat rows product_id (= SIAT canonical id), region, observed_at, price."""
+    wk = weekly_month_features(weekly) if weekly is not None and len(weekly) else {}
     p = panel[["product_id", "region", "period", "price"]].copy()
     p = p[p["price"] > 0].sort_values(["product_id", "region", "period"])
     reg_returns = _region_returns(p)
@@ -59,6 +90,15 @@ def make_features(panel: pd.DataFrame, fac: pd.DataFrame) -> pd.DataFrame:
         f["market_l1"] = market.shift(1)
         f["market_l2"] = market.shift(2)
         f["market_3m"] = market.rolling(3).sum()
+        wf = wk.get((pid, reg))
+        if wf is not None:
+            wf = wf.reindex(f.index)
+            for c in ("wk_ret_1w", "wk_ret_4w", "wk_end_vs_mean"):
+                f[c] = wf[c]
+            f["wk_gap"] = wf["wk_mean"] - lp
+        else:
+            for c in WEEKLY_COLS:
+                f[c] = np.nan
         for h in HORIZONS:
             f[f"y_h{h}"] = lp.shift(-h) - lp
             # last year's move over the same future window: log p[t+h-12] - log p[t-12]
@@ -78,6 +118,12 @@ def make_features(panel: pd.DataFrame, fac: pd.DataFrame) -> pd.DataFrame:
     return X.reset_index(names="period")
 
 
+# NarxStat weekly features (CatBoost treats NaN = series without weekly data). Used only where the
+# A/B backtest (python -m ml.eval_weekly) shows a gain: h=1 WAPE 2.37% -> 2.17%, h=12 12.68% -> 12.33%;
+# at h=3 (5.47% -> 5.79%) and h=6 (9.40% -> 9.96%) they hurt, so they are off there.
+WEEKLY_HORIZONS = {1, 12}
+
+
 def feature_cols(h: int) -> list[str]:
     """Market and CPI features are used only at h=12: they help there (WAPE 12.07% -> 11.74%)
     and hurt the short horizons slightly (h=1 2.42% -> 2.48%). See docs/METHODOLOGY.md."""
@@ -85,6 +131,8 @@ def feature_cols(h: int) -> list[str]:
                            f"seas_h{h}", "month", "usd_3m", "usd_12m"]
     if h >= LONG_HORIZON:
         cols += ["market", "market_l1", "market_l2", "market_3m", "cpi_l1", "cpi_3m", "cpi_12m"]
+    if h in WEEKLY_HORIZONS:
+        cols += WEEKLY_COLS
     return cols
 
 

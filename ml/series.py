@@ -31,3 +31,15 @@ def factors(con) -> pd.DataFrame:
 def wide(panel: pd.DataFrame) -> pd.DataFrame:
     """period x product price matrix for a single region."""
     return panel.pivot_table(index="period", columns="product_id", values="price").sort_index().asfreq("MS")
+
+
+def weekly_panel(con, region: str | None = None) -> pd.DataFrame:
+    """NarxStat weekly prices: product_id (= SIAT canonical id), region, observed_at, price.
+    Kept separate from the monthly SIAT panel (different frequency, ТЗ)."""
+    sql = ("SELECT canonical_id AS product_id, region, observed_at, price_uzs AS price FROM prices "
+           "WHERE source_id='narxstat' AND frequency='weekly'")
+    params: tuple = ()
+    if region:
+        sql += " AND region=?"
+        params = (region,)
+    return db.read_df(con, sql, params)

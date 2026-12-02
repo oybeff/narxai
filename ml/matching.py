@@ -129,35 +129,102 @@ def build_canon(products: list[dict]) -> list[Canon]:
     return out
 
 
+@lru_cache(maxsize=1)
+def _vocab() -> frozenset:
+    """Every token of every alias (for the Uzbek possessive-suffix fold below)."""
+    d = _dictionary()
+    toks = set()
+    for names in d["aliases"].values():
+        for n in names:
+            toks.update(normalize(n).split())
+    return frozenset(toks)
+
+
+def _fold_suffix(q: str, vocab: frozenset) -> str:
+    """Uzbek possessive / izofa suffix: 'tuxumi' -> 'tuxum', 'uni' -> 'un', 'sharbati' -> 'sharbat'
+    — only when the bare stem is a known alias word, so ordinary words are never cut."""
+    out = []
+    for t in q.split():
+        if t not in vocab:
+            for suf in ("si", "i"):
+                if t.endswith(suf) and len(t) - len(suf) >= 2 and t[: -len(suf)] in vocab:
+                    t = t[: -len(suf)]
+                    break
+        out.append(t)
+    return " ".join(out)
+
+
+def _blocked(raw_clean: str, q_tokens: set[str], c: Canon, alias: str) -> str | None:
+    """Category guards (J1 defects): different product type, raw vs processed good."""
+    d = _dictionary()
+    for mk in d.get("other_product_markers", []):
+        hit = re.search(r"(?<![\w'])" + re.escape(mk), raw_clean) or re.search(r"(?<![\w'])" + re.escape(translit(mk)), translit(raw_clean))
+        if hit and translit(mk) not in alias:
+            return f"different product: '{mk}'"
+    for w in d.get("processed_forms", {}).get(c.canonical_id, []):
+        tw = translit(w)
+        if tw in q_tokens and tw not in alias.split():
+            return f"processed form '{w}' is not the raw product {c.name_ru}"
+    return None
+
+
 def match(raw: str, canon: list[Canon]) -> MatchResult:
-    q = normalize(raw)
+    q = _fold_suffix(normalize(raw), _vocab())
     ucls, qty = extract_unit(raw)
     g = grade(raw)
     if not q:
         return MatchResult(None, 0.0, "none", "empty name after normalization")
-    best: tuple[float, Canon | None, str] = (0.0, None, "")
+    raw_clean = _clean(raw)
+    q_tokens = set(q.split())
+    scored: list[tuple[float, Canon, str]] = []
     for c in canon:
+        best_c: tuple[float, str] = (0.0, "")
         for a in c.aliases_norm:
             sc = max(fuzz.token_set_ratio(q, a), fuzz.ratio(q, a))
             # a query that only shares a generic head word ("масло") must not score high
             if fuzz.token_set_ratio(q, a) == 100 and len(a.split()) > len(q.split()) and len(q.split()) == 1:
                 sc = min(sc, 80.0)
-            if sc > best[0]:
-                best = (sc, c, a)
-    score, c, alias = best
-    if c is None:
+            if sc > best_c[0]:
+                best_c = (sc, a)
+        if best_c[0] > 0:
+            scored.append((best_c[0], c, best_c[1]))
+    if not scored:
         return MatchResult(None, 0.0, "none", "no candidates")
-    # hard guards — never merge incompatible goods
-    if ucls and CANON_UNIT_CLASS.get(c.unit) != ucls:
-        return MatchResult(None, score, "none", f"unit mismatch: {ucls} vs {c.unit}", c.canonical_id, ucls, qty)
-    cg = grade(c.name_ru)
-    if cg and g and cg != g:
-        return MatchResult(None, score, "none", f"grade mismatch: {g} vs {cg}", c.canonical_id, ucls, qty)
-    if cg and not g and score < 100:
-        score = min(score, REVIEW + 5)  # grade unknown -> human check
-    status = "match" if score >= ACCEPT else "review" if score >= REVIEW else "none"
-    return MatchResult(c.canonical_id if status != "none" else None, round(score, 1), status,
-                       f"best alias '{alias}'", c.canonical_id, ucls, qty)
+    scored.sort(key=lambda x: -x[0])
+    first_reject: MatchResult | None = None
+    mass_ok = set(_dictionary().get("mass_as_volume", []))
+    for score, c, alias in scored:
+        if score < REVIEW:
+            break
+        why = _blocked(raw_clean, q_tokens, c, alias)
+        if why:
+            first_reject = first_reject or MatchResult(None, score, "none", why, c.canonical_id, ucls, qty)
+            continue
+        # hard guards — never merge incompatible goods; a compatible lower candidate may still match
+        cu = CANON_UNIT_CLASS.get(c.unit)
+        if ucls and cu != ucls and not (ucls == "mass" and cu == "volume" and c.canonical_id in mass_ok):
+            first_reject = first_reject or MatchResult(None, score, "none", f"unit mismatch: {ucls} vs {c.unit}",
+                                                       c.canonical_id, ucls, qty)
+            continue
+        cg = grade(c.name_ru)
+        if cg and g and cg != g:
+            first_reject = first_reject or MatchResult(None, score, "none", f"grade mismatch: {g} vs {cg}",
+                                                       c.canonical_id, ucls, qty)
+            continue
+        if cg and not g and score < 100:
+            score = min(score, REVIEW + 5)  # grade unknown -> human check
+        status = "match" if score >= ACCEPT else "review" if score >= REVIEW else "none"
+        if ucls == "mass" and cu == "volume":  # milk sold by weight (~1 g per ml): only with a fat %
+            ucls = "volume"            # printed, otherwise "milk 1 kg" may be powder -> human check
+            if not re.search(r"\d+(?:[.,]\d+)?\s*%", raw):
+                score = min(score, REVIEW + 5)
+                status = "review"
+        return MatchResult(c.canonical_id if status != "none" else None, round(score, 1), status,
+                           f"best alias '{alias}'", c.canonical_id, ucls, qty)
+    if first_reject:
+        return first_reject
+    score, c, alias = scored[0]
+    return MatchResult(None, round(score, 1), "none", f"best alias '{alias}' below threshold", c.canonical_id, ucls, qty)
 
 
 def evaluate(pairs: list[tuple[str, str, int]], canon: list[Canon]) -> dict:
