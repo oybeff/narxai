@@ -232,6 +232,9 @@ def export_signal(signal_id: str, format: str = Query("html", pattern="^(csv|htm
         c = _detail(signal_id, con)
         if format == "csv":
             return _export_csv(c)
-        facts = {k: v for k, v in c["signal"].items() if k not in ("id", "name", "source")}
-        explanation = ex.explain(c["signal"]["type"], facts, con)["text"]
+        # same facts as the card on the Signals page (+ news) -> the pre-computed, validated text is reused
+        from backend.app.main import _enrich  # lazy: main.py imports this router
+
+        out = c["signal"]
+        explanation = ex.explain(out["type"], _enrich(out["type"], out, con), con)["text"]
     return Response(content=_export_html(c, explanation), media_type="text/html")
