@@ -37,6 +37,7 @@ from backend.app.api.imports import router as import_router  # noqa: E402
 
 app.include_router(import_router)
 from backend.app.api.signals import router as signals_router  # noqa: E402
+from backend.app.signals_store import signal_id  # noqa: E402
 
 app.include_router(signals_router)
 
@@ -293,6 +294,7 @@ def get_anomalies(region: str = NATIONAL_REGION, months: int = Query(12, ge=1, l
         s["name"] = _pname(s["product_id"])
         s["source"] = "SIAT monthly"
         s["severity"] = "high" if abs(s.get("z", 0)) >= 6 else "medium"
+        s["id"] = signal_id(s["type"], s["product_id"], s.get("region"), s["period"])  # same id as /api/signals
     out.sort(key=lambda s: (s["period"], abs(s.get("z", 0))), reverse=True)
     return _clean({"region": region, "since": since.strftime("%Y-%m"),
                    "thresholds": {"mad_z": MAD_Z_THRESHOLD, "unexplained_z": UNEXPLAINED_Z_THRESHOLD},
@@ -338,9 +340,11 @@ def get_promo():
     checks = []
     for (store, cid), g in d.groupby(["store", "canonical_id"]):
         for c in pr.analyze_promos(g):
-            checks.append({**c, "store": store, "canonical_id": cid, "name": _pname(cid),
+            checks.append({**c, "id": signal_id("promo_check", cid, store, c["promo_start"][:7]),
+                           "store": store, "canonical_id": cid, "name": _pname(cid),
                            "name_raw": g["name_raw"].iloc[0], "is_demo": bool(g["is_demo"].max())})
-    spikes = [{**s, "name": _pname(s["canonical_id"]), "is_demo": True} for s in pr.store_spikes(d)]
+    spikes = [{**s, "id": signal_id("store_spike", s["canonical_id"], s["store"], s["date"][:7]),
+               "name": _pname(s["canonical_id"]), "is_demo": True} for s in pr.store_spikes(d)]
     return _clean({"status": "ok", "is_demo": bool(d["is_demo"].max()),
                    "rule": "Скидка считается от минимальной цены за 30 дней до акции (EU Omnibus 2019/2161, ст. 6a)",
                    "promo_checks": sorted(checks, key=lambda c: {"fake": 0, "suspicious": 1, "ok": 2}[c["verdict"]]),

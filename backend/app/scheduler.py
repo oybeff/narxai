@@ -87,9 +87,13 @@ def run_import(reason: str = "manual") -> dict:
             finally:
                 sys.argv = argv
         _reset_api_caches()
+        from backend.app.signals_store import rebuild_signals
+
+        with db.session() as con:  # signal cards (/api/signals, export) follow the new data
+            rebuilt = rebuild_signals(con)
         res = {"status": "ok" if not errors else "partial", "reason": reason, "errors": errors,
                "last_observation_before": before, "last_observation_after": after,
-               "new_month": new_month, "retrained": retrained, "seconds": round(time.time() - t0, 1)}
+               "new_month": new_month, "retrained": retrained, "signals": rebuilt, "seconds": round(time.time() - t0, 1)}
     except Exception as e:
         res = {"status": "error", "reason": reason, "error": f"{type(e).__name__}: {e}"}
     finally:

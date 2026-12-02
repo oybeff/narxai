@@ -100,3 +100,16 @@ def test_get_signal_detail_or_404(client, rebuilt):
     assert body["id"] == sid
     assert "price_history" in body and "factor_decomposition" in body
     assert "не является выводом о нарушении" in body["disclaimer"]
+
+
+def test_anomaly_cards_carry_export_id():
+    """Cards on the Signals page get the same id as /api/signals, so export links work."""
+    from fastapi.testclient import TestClient
+
+    from backend.app.main import app
+    from backend.app.signals_store import signal_id
+
+    c = TestClient(app)
+    s = c.get("/api/anomalies").json()["signals"][0]
+    assert s["id"] == signal_id(s["type"], s["product_id"], s.get("region"), s["period"])
+    assert c.get(f"/api/signals/{s['id']}").status_code == 200

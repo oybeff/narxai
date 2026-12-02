@@ -52,7 +52,7 @@ LABELS = {
 }
 RULES_RU = {"omnibus_gap": "скидка посчитана не от минимальной цены за 30 дней",
             "pre_promo_hike": "цену подняли перед акцией", "inflated_reference": "зачёркнутая цена не применялась"}
-SKIP = {"type", "is_demo", "product_id", "canonical_id", "source", "severity", "hist_months", "n_regions",
+SKIP = {"id", "type", "is_demo", "product_id", "canonical_id", "source", "severity", "hist_months", "n_regions",
         "first_flagged", "months_flagged", "factors_pp", "direction"}
 
 
@@ -78,6 +78,7 @@ KIND_HINT = {
 
 
 def _key(kind: str, facts: dict) -> str:
+    facts = {k: v for k, v in facts.items() if k != "id"}  # the card id is not a fact: same facts -> same cached text
     return hashlib.sha256(f"{OLLAMA_MODEL}|{kind}|{json.dumps(facts, sort_keys=True, ensure_ascii=False)}".encode()).hexdigest()
 
 
