@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { get, NATIONAL, fmt, pct } from '../api.js'
 import { Explain, PageHead, Section, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
+import { Corridor, Supply } from '../components/market.jsx'
 import { useT } from '../i18n/index.jsx'
 
 const FACTOR_COLOR = {
@@ -186,6 +187,9 @@ export default function Product() {
           }}
         </Status>
       </Section>
+
+      <Corridor pid={pid} />
+      <Supply pid={pid} />
     </>
   )
 }

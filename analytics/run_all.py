@@ -14,6 +14,7 @@ STEPS = [
     ("Price-rise signals and their test", ["analytics/anomaly/model.py"]),
     ("Market tables: index, corridor, production, inflation, world, week", ["analytics/market/build.py"]),
     ("Check of five signals", ["analytics/review/build.py"]),
+    ("Data for the website", ["analytics/site/export.py"]),
     ("Sealed forecast: hash and new weeks", ["analytics/seal/forecast.py", "--verify", "data/raw/narxstat_dataset.json"]),
 ]
 

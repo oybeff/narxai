@@ -52,6 +52,10 @@ def supply(m: pd.DataFrame) -> pd.DataFrame:
     t = o.merge(p[["canonical_id", "year", "price", "price_chg", "relative_price_chg"]], on=["canonical_id", "year"], how="left")
     t = t.sort_values(["canonical_id", "year"])
     t["output_chg"] = (t.groupby("canonical_id")["output"].pct_change() * 100).where(t.groupby("canonical_id")["year"].diff() == 1)
+    # output more than 2.5 times higher or lower than a year before is a change of unit or definition, not a harvest
+    ratio = t["output"] / t.groupby("canonical_id")["output"].shift(1)
+    t["output_break"] = ((ratio > 2.5) | (ratio < 0.4)).astype(int)
+    t.loc[t["output_break"] == 1, "output_chg"] = np.nan
     t["tight"] = ((t["output_chg"] < 0) & (t["relative_price_chg"] > 0)).astype(int)
     t["tight_years"] = t.groupby("canonical_id")["tight"].transform(lambda s: s.groupby((s == 0).cumsum()).cumsum())
     both = t[t["relative_price_chg"].notna() & t["output_chg"].notna()].groupby("canonical_id")["year"].max()
