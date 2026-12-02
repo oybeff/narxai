@@ -8,7 +8,10 @@ const DIRECTION = { up: 'может толкать цену вверх', down: '
 /** Hypotheses from news for an unexplained rise. Never presented as a cause. */
 function News({ s }) {
   const st = useApi(
-    () => get('/news/for-signal', { product_id: s.product_id, region: s.region === NATIONAL ? '' : s.region, period: s.period }),
+    () => get('/news/for-signal', {
+      product_id: s.product_id, region: s.region === NATIONAL ? '' : s.region, period: s.period,
+      direction: s.direction || ((s.unexplained_pct ?? 0) < 0 ? 'down' : 'up'),
+    }),
     [s.product_id, s.region, s.period],
   )
   if (st.loading) return null
@@ -30,7 +33,7 @@ function News({ s }) {
                 {n.title}
               </a>
               <p className="text-muted">
-                {n.source}, {n.published_at}. {n.scope === 'macro' ? 'Общая новость экономики' : `Относится к товару: ${s.name}`}
+                {n.source}, {n.published_at}. {n.relation === 'макро' ? 'Общая новость экономики' : n.relation === 'обзор цен' ? 'Общий обзор цен' : `Относится к товару: ${s.name}`}
                 {n.direction ? `; ${DIRECTION[n.direction] || n.direction}` : ''}
                 {n.mechanism ? ` (${n.mechanism})` : ''}.{n.verified ? ' Событие из списка экономиста.' : ''}
               </p>
