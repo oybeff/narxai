@@ -41,12 +41,12 @@ def list_news(product_id: str | None = None, date_from: str | None = None, date_
 
 
 @router.get("/for-signal")
-def news_for_signal(product_id: str, period: str, region: str | None = None):
+def news_for_signal(product_id: str, period: str, region: str | None = None, direction: str = "up"):
     """Hypotheses for a signal: product news + macro news around the month of the move (period = YYYY-MM)."""
     with db.session() as con:
-        items = nw.for_signal(con, product_id, period)
+        items = nw.for_signal(con, product_id, period, direction=direction)
     return {"product_id": product_id, "period": period[:7], "region": region,
-            "window": "за 75 дней до начала месяца и до 31 дня после", "disclaimer": DISCLAIMER,
+            "window": "за 75 дней до начала месяца и до 31 дня после", "direction": direction, "disclaimer": DISCLAIMER,
             "count": len(items), "items": items,
             "no_news_note": None if items else
             "В новостях не найдено объяснения. Если рост не объясняется и факторами, это усиливает сигнал для проверки."}

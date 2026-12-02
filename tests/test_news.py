@@ -47,3 +47,23 @@ def test_for_signal_window_product_and_macro():
     items = nw.for_signal(con, "siat-017", "2026-06")
     assert [i["relation"] for i in items] == ["товар", "макро"]
     assert items[0]["score"] > items[1]["score"]
+
+
+def test_for_signal_ranking_rules():
+    con = _db([
+        ("2026-05-20", ["siat-017"], "product", "qwen3:14b"),                        # specific -> top
+        ("2026-05-20", [f"siat-{i:03d}" for i in range(17, 40)], "product", "qwen3:14b"),  # price review
+        ("2026-05-10", [], "macro", "qwen3:14b"),
+        ("2026-05-11", [], "macro", "qwen3:14b"),
+        ("2026-05-12", [], "macro", "qwen3:14b"),                                     # 3rd macro -> capped
+    ])
+    con.execute("UPDATE news SET title='Курс рубля упал' WHERE id='2'")              # foreign macro -> dropped
+    con.execute("UPDATE news SET title='Тарифы в Узбекистане' WHERE id='3'")
+    con.execute("UPDATE news SET title='Цены на бензин в Ташкенте' WHERE id='4'")
+    items = nw.for_signal(con, "siat-017", "2026-06")
+    assert [i["relation"] for i in items] == ["товар", "обзор цен", "макро"]
+    assert all("рубл" not in i["title"] for i in items)
+    # news pointing the other way cannot explain the move
+    con.execute("UPDATE news SET direction='down' WHERE id='0'")
+    assert all(i["title"] != "t0" for i in nw.for_signal(con, "siat-017", "2026-06"))
+    assert nw.for_signal(con, "siat-017", "2026-06", direction="down")[0]["title"] == "t0"

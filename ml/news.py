@@ -269,11 +269,26 @@ def run(use_llm: bool = True, since: str = "2024-01-01") -> dict:
 
 
 # ------------------------------------------------------------------ link to signals
-def for_signal(con, product_id: str, period: str, before_days: int = 75, after_days: int = 31, limit: int = 8) -> list[dict]:
+FOREIGN_MARKERS = ("рубл", "росси", "казахстан", "тенге", "киргиз", "кыргыз", "украин", "сша", "европ")
+UZ_MARKERS = ("узбек", "ўзбек", "o'zbek", "uzbek", "ташкент")
+
+
+def _is_local(title: str) -> bool:
+    """Macro news must be about Uzbekistan: a story on the rouble or Kazakh prices does not explain prices here."""
+    t = (title or "").lower()
+    return not any(m in t for m in FOREIGN_MARKERS) or any(m in t for m in UZ_MARKERS)
+
+
+def for_signal(con, product_id: str, period: str, before_days: int = 75, after_days: int = 31, limit: int = 8,
+               direction: str = "up", max_macro: int = 2) -> list[dict]:
     """News that could explain a price move of `product_id` in month `period` (YYYY-MM).
 
     Window: from `before_days` before the month start to `after_days` after it.
-    Score = confidence x time weight (news before the move weigh more) x (1.0 product / 0.6 macro).
+    Score = confidence x time weight x specificity x direction match.
+      specificity: news about this product (<=3 goods) 1.0, a short list 0.8, a general price review 0.55,
+                   Uzbek macro news (LLM-classified only) 0.5; foreign macro news is dropped.
+      direction:   same as the move 1.0, unclear 0.7, opposite -> dropped (it cannot explain the move).
+    At most `max_macro` general items (macro + price reviews), near-duplicate titles removed, so product news is not crowded out.
     """
     start = datetime.strptime(period[:7] + "-01", "%Y-%m-%d")
     lo, hi = (start - timedelta(days=before_days)).date().isoformat(), (start + timedelta(days=after_days)).date().isoformat()
@@ -281,24 +296,47 @@ def for_signal(con, product_id: str, period: str, before_days: int = 75, after_d
         rows = con.execute("SELECT * FROM news WHERE relevant=1 AND published_at BETWEEN ? AND ?", (lo, hi)).fetchall()
     except Exception:
         return []
+    opposite = {"up": "down", "down": "up"}.get(direction)
     out = []
     for r in rows:
         prods = json.loads(r["products"] or "[]")
         if product_id in prods:
-            kind = 1.0
+            n = len(prods)
+            kind, relation = (1.0, "товар") if n <= 3 else (0.8, "товар") if n <= 8 else (0.55, "обзор цен")
+            if relation == "обзор цен" and not _is_local(r["title"]):
+                continue
         elif r["scope"] == "macro" and r["engine"] != "keywords":  # keyword 'macro' is too noisy
-            kind = 0.6
+            if not _is_local(r["title"]):
+                continue
+            kind, relation = 0.5, "макро"
         else:
             continue
+        nd = r["direction"] or "unclear"
+        if opposite and nd == opposite:
+            continue
+        dm = 1.0 if nd == direction else 0.7
         d = (datetime.fromisoformat(r["published_at"]) - start).days
         tw = 1.0 if -45 <= d <= 15 else 0.7 if d < -45 else 0.5
         out.append({"title": r["title"], "url": r["url"], "source": r["source"], "published_at": r["published_at"],
-                    "scope": r["scope"], "direction": r["direction"], "mechanism": r["mechanism"],
-                    "relation": "товар" if kind == 1.0 else "макро", "days_from_month_start": d,
-                    "score": round((r["confidence"] or 0.5) * tw * kind, 3), "engine": r["engine"],
+                    "scope": r["scope"], "direction": nd, "mechanism": r["mechanism"],
+                    "relation": relation, "days_from_month_start": d,
+                    "score": round((r["confidence"] or 0.5) * tw * kind * dm, 3), "engine": r["engine"],
                     "verified": r["origin"] == "manual"})
     out.sort(key=lambda x: -x["score"])
-    return out[:limit]
+    res, seen, macro = [], set(), 0
+    for it in out:
+        key = re.sub(r"\W+", "", it["title"].lower())[:40]
+        if key in seen:
+            continue
+        if it["relation"] != "товар":  # general news (macro or price reviews) share one cap
+            if macro >= max_macro:
+                continue
+            macro += 1
+        seen.add(key)
+        res.append(it)
+        if len(res) >= limit:
+            break
+    return res
 
 
 if __name__ == "__main__":

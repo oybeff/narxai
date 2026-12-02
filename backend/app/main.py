@@ -389,7 +389,8 @@ def _enrich(kind: str, facts: dict, con) -> dict:
     if kind in ("unexplained", "price_jump", "regional_outlier") and facts.get("product_id") and facts.get("period"):
         from ml.news import for_signal
 
-        hyp = for_signal(con, facts["product_id"], facts["period"], limit=3)
+        move = facts.get("direction") or ("down" if (facts.get("unexplained_pct") or 0) < 0 else "up")
+        hyp = for_signal(con, facts["product_id"], facts["period"], limit=3, direction=move)
         facts["news_hypotheses"] = [f"{h['published_at']}, {h['source']}: {h['title']}"
                                     + (f" (механизм: {h['mechanism']})" if h.get("mechanism") else "") for h in hyp]
         facts["news_hypotheses"] = facts["news_hypotheses"] or ["подходящих новостей за период не найдено"]
