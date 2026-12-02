@@ -1,10 +1,23 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell } from 'recharts'
 import { get, NATIONAL, fmt, pct } from '../api.js'
 import { PageHead, Section, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
 
+function useNarrow(px = 640) {
+  const q = `(max-width: ${px}px)`
+  const [n, setN] = useState(() => window.matchMedia(q).matches)
+  useEffect(() => {
+    const m = window.matchMedia(q)
+    const f = () => setN(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [q])
+  return n
+}
+
 export default function Overview() {
+  const narrow = useNarrow()
   const [region, setRegion] = useState(NATIONAL)
   const regions = useApi(() => get('/regions'), [])
   const index = useApi(() => get('/index', { region }), [region])
@@ -46,7 +59,7 @@ export default function Overview() {
             <dl className="grid content-start gap-5">
               <div>
                 <dt className="text-sm text-muted">Индекс на {d.last.period}</dt>
-                <dd className="text-4xl font-semibold">{fmt(d.last.index, 1)}</dd>
+                <dd className="text-3xl font-semibold md:text-4xl">{fmt(d.last.index, 1)}</dd>
                 <dd className="text-sm text-muted">база {d.base_period} = 100</dd>
               </div>
               <div>
@@ -71,7 +84,7 @@ export default function Overview() {
                 <ResponsiveContainer>
                   <BarChart data={d} layout="vertical" margin={{ left: 8, right: 24 }}>
                     <XAxis type="number" tick={{ fontSize: 12, fill: '#5B6878' }} unit="%" />
-                    <YAxis type="category" dataKey="region" width={170} tick={{ fontSize: 12, fill: '#14202E' }} />
+                    <YAxis type="category" dataKey="region" width={narrow ? 104 : 170} tick={{ fontSize: narrow ? 11 : 12, fill: '#14202E' }} interval={0} />
                     <Tooltip formatter={(v) => [pct(v), 'Рост корзины']} />
                     <Bar isAnimationActive={false} dataKey="change_pct" radius={[0, 3, 3, 0]}>
                       {d.map((r) => (

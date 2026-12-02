@@ -3,6 +3,60 @@ import { Link } from 'react-router-dom'
 import { get, NATIONAL, fmt, pct } from '../api.js'
 import { Explain, PageHead, Select, Status, useApi } from '../components/ui.jsx'
 
+const DIRECTION = { up: 'может толкать цену вверх', down: 'может толкать цену вниз', unclear: 'направление влияния неясно' }
+
+/** Hypotheses from news for an unexplained rise. Never presented as a cause. */
+function News({ s }) {
+  const st = useApi(
+    () => get('/news/for-signal', { product_id: s.product_id, region: s.region === NATIONAL ? '' : s.region, period: s.period }),
+    [s.product_id, s.region, s.period],
+  )
+  if (st.loading) return null
+  // old server without the news module: say nothing rather than break the card
+  if (st.error || st.data?.status === 'unavailable') return null
+  const d = st.data
+  return (
+    <div className="mt-3 border-t border-line pt-3">
+      <h4 className="text-sm font-semibold">Возможные причины</h4>
+      {d.count === 0 ? (
+        <p className="mt-1 text-sm text-muted">
+          {d.no_news_note || 'Новостей по этому товару рядом с датой роста не найдено.'}
+        </p>
+      ) : (
+        <ul className="mt-2 space-y-2 text-sm">
+          {d.items.map((n) => (
+            <li key={n.url || n.title}>
+              <a className="font-medium text-cobalt underline underline-offset-4" href={n.url} target="_blank" rel="noreferrer">
+                {n.title}
+              </a>
+              <p className="text-muted">
+                {n.source}, {n.published_at}. {n.scope === 'macro' ? 'Общая новость экономики' : `Относится к товару: ${s.name}`}
+                {n.direction ? `; ${DIRECTION[n.direction] || n.direction}` : ''}
+                {n.mechanism ? ` (${n.mechanism})` : ''}.{n.verified ? ' Событие из списка экономиста.' : ''}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-2 text-xs text-muted">Новости — гипотезы для проверки, а не доказанная причина.</p>
+    </div>
+  )
+}
+
+/** Download links. They need a signal id from the backend (task H2); until then nothing is shown. */
+function Export({ s }) {
+  if (!s.id) return null
+  const base = `/api/signals/${encodeURIComponent(s.id)}/export`
+  return (
+    <span className="flex items-center gap-3">
+      <a className="text-cobalt underline underline-offset-4" href={`${base}?format=html`} target="_blank" rel="noreferrer">
+        Скачать карточку (печать в PDF)
+      </a>
+      <a className="text-cobalt underline underline-offset-4" href={`${base}?format=csv`}>CSV</a>
+    </span>
+  )
+}
+
 const TYPE = {
   unexplained: ['Рост без объясняющих факторов', '#D9A21B'],
   price_jump: ['Резкое изменение против истории', '#1F4E8C'],
@@ -67,7 +121,7 @@ export default function Signals() {
                   return (
                     <li key={`${s.type}-${s.product_id}-${s.region}`} className="border-l-4 bg-white py-4 pr-4 pl-5" style={{ borderColor: color }}>
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="text-[17px] font-semibold">
+                        <h3 className="min-w-0 break-words text-[17px] font-semibold">
                           {s.name}, {s.region}
                         </h3>
                         <span className="text-sm text-muted">
@@ -83,7 +137,9 @@ export default function Signals() {
                           to={`/product?pid=${s.product_id}&region=${encodeURIComponent(s.region)}`}>
                           Разбор факторов и история
                         </Link>
+                        <Export s={s} />
                       </div>
+                      {s.type === 'unexplained' && <News s={s} />}
                       <Explain kind={s.type} facts={s} />
                     </li>
                   )

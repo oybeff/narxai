@@ -1,7 +1,96 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { get, fmt, pct } from '../api.js'
-import { PageHead, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { get, NATIONAL, fmt, pct } from '../api.js'
+import { PageHead, Section, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
+
+const COLORS = ['#14202E', '#1F4E8C', '#2A8C82', '#D9A21B', '#A8323E']
+const MAX = 5
+const TASHKENT = 'г. Ташкент'
+
+function monthsAgo(n) {
+  const d = new Date()
+  d.setMonth(d.getMonth() - n)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`
+}
+
+/** Price of one product in 3-5 chosen regions over 24 months. */
+function RegionTrend({ pid, unit, rows, allRegions }) {
+  const [picked, setPicked] = useState([])
+  // defaults per product: the country, the capital and the most expensive region
+  useEffect(() => {
+    const top = rows.find((r) => r.region !== NATIONAL && r.region !== TASHKENT)?.region
+    setPicked([NATIONAL, TASHKENT, top].filter(Boolean))
+  }, [pid, rows])
+
+  const key = picked.join('|')
+  const series = useApi(
+    () => Promise.all(picked.map((region) => get('/prices', { product_id: pid, region, date_from: monthsAgo(24) }))),
+    [pid, key],
+  )
+  const data = useMemo(() => {
+    if (!series.data) return []
+    const byPeriod = new Map()
+    series.data.forEach((s, i) =>
+      s.series.forEach((pt) => byPeriod.set(pt.period, { ...byPeriod.get(pt.period), period: pt.period, [picked[i]]: pt.price })),
+    )
+    return [...byPeriod.values()].sort((a, b) => a.period.localeCompare(b.period))
+  }, [series.data, picked])
+
+  const toggle = (region) =>
+    setPicked((p) => (p.includes(region) ? p.filter((r) => r !== region) : p.length < MAX ? [...p, region] : p))
+
+  return (
+    <Section title="Динамика за 24 месяца" note={`выберите от 1 до ${MAX} регионов`} className="mb-10">
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Регионы на графике">
+        {allRegions.map((r) => {
+          const i = picked.indexOf(r)
+          const on = i >= 0
+          const full = !on && picked.length >= MAX
+          return (
+            <button
+              key={r}
+              type="button"
+              aria-pressed={on}
+              disabled={full}
+              onClick={() => toggle(r)}
+              className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm disabled:opacity-40 ${
+                on ? 'border-ink bg-white font-medium text-ink' : 'border-line text-muted hover:border-muted'
+              }`}
+            >
+              {on && <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: COLORS[i] }} />}
+              {r}
+            </button>
+          )
+        })}
+      </div>
+      {!picked.length ? (
+        <p className="py-8 text-muted">Выберите хотя бы один регион, чтобы увидеть график.</p>
+      ) : (
+        <Status state={series} empty={() => !data.length}>
+          {() => (
+            <>
+              <div className="h-72">
+                <ResponsiveContainer>
+                  <LineChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
+                    <CartesianGrid stroke="#DCE2E9" vertical={false} />
+                    <XAxis dataKey="period" tick={{ fontSize: 12, fill: '#5B6878' }} minTickGap={40} />
+                    <YAxis tick={{ fontSize: 12, fill: '#5B6878' }} width={64} domain={['auto', 'auto']} tickFormatter={(v) => fmt(v)} />
+                    <Tooltip formatter={(v, n) => [`${fmt(v)} сум`, n]} />
+                    {picked.map((r, i) => (
+                      <Line key={r} isAnimationActive={false} dataKey={r} stroke={COLORS[i]} strokeWidth={2} dot={false} connectNulls />
+                    ))}
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+              <SourceLine source="SIAT, дехканские рынки" period={data.at(-1)?.period} unit={unit} />
+            </>
+          )}
+        </Status>
+      )}
+    </Section>
+  )
+}
 
 export default function Monitoring() {
   const products = useApi(() => get('/products'), [])
@@ -27,6 +116,7 @@ export default function Monitoring() {
             <p className="mb-4 text-muted">
               {d.name}, {d.period}. Средняя по республике: <b className="text-ink">{fmt(d.national_price)} {unit}</b>
             </p>
+            <RegionTrend pid={pid} unit={unit} rows={d.regions} allRegions={[NATIONAL, ...d.regions.map((r) => r.region).filter((r) => r !== NATIONAL)]} />
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-left text-[15px]">
                 <thead className="border-b border-line text-sm text-muted">
