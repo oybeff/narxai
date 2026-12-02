@@ -126,3 +126,11 @@ def test_validate_rejects_invented_numbers_currency_and_legal_claims():
     assert any("валюта" in i for i in validate("Цена по акции 27 330 рублей, это заметно выше обычной цены в магазине.", FACTS))
     assert any("наруш" in i for i in validate("Магазин нарушил закон о рекламе, заявив скидку 20% при реальной −2,7%.", FACTS))
     assert validate("Это не является нарушением само по себе, но скидка 20% при реальной −2,7% требует проверки.", FACTS) == []
+
+
+def test_validator_accepts_share_as_percent_and_rounding():
+    from ml.explain import validate
+    facts = {"explained_share": 0.961, "contributions": [{"pp": 23.81}], "total_change_pct": 6.19}
+    text = "Факторы объясняют 96,1% движения цены. Необъяснённая часть около 24 п.п., общий рост 6.19% за год."
+    assert validate(text, facts) == []
+    assert validate(text.replace("24 п.п.", "38 п.п."), facts)  # invented number is still caught

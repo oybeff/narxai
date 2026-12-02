@@ -147,7 +147,10 @@ def decompose(fr: FitResult, months: int = 12, end: pd.Timestamp | None = None) 
         "from": w.index[0].strftime("%Y-%m"), "to": w.index[-1].strftime("%Y-%m"), "months": len(w),
         "total_change_pct": round(total_pct, 2), "contributions": contribs,
         "explained_share": round(explained_share, 3),
-        "model_fit_r2_oos": _r2(f),
+        "model_fit_r2_oos": (r2 := _r2(f)),
+        # per-product fit: below 0.3 the split into factors is only indicative (pooled R2 is in /api/factors)
+        "reliability": "обычная" if r2 >= 0.3 else
+        "низкая: для этого товара модель объясняет цену плохо, разложение ориентировочное",
     }
 
 

@@ -118,6 +118,8 @@ def _fact_numbers(facts) -> list[float]:
             return
         if isinstance(v, (int, float)):
             out.append(float(v))
+            if isinstance(v, float) and 0 < abs(v) < 1:  # shares are written as percent: 0.961 -> 96.1
+                out.append(round(v * 100, 1))
         elif isinstance(v, str):
             out.extend(n for n in (_to_num(m.group()) for m in NUM_RE.finditer(v)) if n is not None)
             out.extend(float(x) for x in re.findall(r"\d+", v))  # dates: 2026-11-19 -> 2026, 11, 19
@@ -144,7 +146,8 @@ def validate(text: str, facts: dict) -> list[str]:
         n = _to_num(m.group().strip())
         if n is None or abs(n) in ALWAYS_OK:
             continue
-        if not any(abs(abs(n) - abs(k)) <= max(0.051, 0.005 * abs(k)) for k in known):
+        tol = (lambda k: 0.5) if float(n).is_integer() else (lambda k: max(0.051, 0.005 * abs(k)))  # "24" for 23.81 is rounding
+        if not any(abs(abs(n) - abs(k)) <= tol(k) for k in known):
             bad.append(m.group().strip())
     if bad:
         issues.append("числа, которых нет в фактах: " + ", ".join(sorted(set(bad))[:5]))
@@ -298,5 +301,6 @@ def template(kind: str, f: dict) -> str:
                 "Проверить поставщиков, логистику и концентрацию продавцов на рынке.")
     if kind == "decomposition":
         c = ", ".join(f"{x['label']}: {x['pp']:+} п.п." for x in f.get("contributions", []))
-        return f"Цена изменилась на {f.get('total_change_pct')}% за {f.get('months')} мес. Вклад факторов: {c}."
+        warn = " Надёжность разложения низкая: для этого товара модель объясняет цену плохо."             if str(f.get("reliability", "")).startswith("низкая") else ""
+        return f"Цена изменилась на {f.get('total_change_pct')}% за {f.get('months')} мес. Вклад факторов: {c}.{warn}"
     return "Подробное объяснение недоступно (LLM офлайн). Смотрите числа в карточке сигнала."
