@@ -56,15 +56,66 @@ SKIP = {"id", "type", "is_demo", "product_id", "canonical_id", "source", "severi
         "first_flagged", "months_flagged", "factors_pp", "direction"}
 
 
-def humanize(facts: dict) -> dict:
+def humanize(facts: dict, lang: str = "ru") -> dict:
+    labels, rules = (LABELS_UZ, RULES_UZ) if lang == "uz" else (LABELS, RULES_RU)
     out = {}
     for k, v in facts.items():
         if k in SKIP or v is None:
             continue
         if k == "rules":
-            v = [RULES_RU.get(r, r) for r in v]
-        out[LABELS.get(k, k)] = v
+            v = [rules.get(r, r) for r in v]
+        if k == "contributions" and lang == "uz" and isinstance(v, list):
+            v = [{**x, "label": FACTOR_UZ.get(x.get("factor"), x.get("label"))} for x in v]
+        out[labels.get(k, k)] = v
     return out
+
+SYSTEM_UZ = (
+    "Siz O'zbekiston Raqobatni rivojlantirish va iste'molchilar huquqlarini himoya qilish qo'mitasining tahlilchisisiz. "
+    "O'zbek tilida (lotin yozuvida) qisqa (4-6 gap), mutaxassis uchun sodda tilda tushuntiring. "
+    "FAQAT JSON dagi faktlar va raqamlardan foydalaning. Ma'lumotlarda yo'q sabablarni o'ylab topmang; "
+    "tashqi sabablarni (yangiliklar, ob-havo, tariflar) faqat tekshirish uchun gipoteza sifatida ayting. "
+    "Hech qachon qonun buzilgan deb da'vo qilmang: bu xulosa emas, tekshirish uchun signal. "
+    "Barcha narxlar o'zbek so'mida (so'm, UZS); faktlarda bo'lmasa, rubl yoki dollar yozmang. "
+    "Foizlarni aynan faktlardan oling, qayta hisoblamang. "
+    "Agar faktlarda «yangilik-gipotezalar» bo'lsa, eng mos 1-2 tasini sana va manba bilan tekshirish uchun "
+    "mumkin bo'lgan sabab sifatida ayting va bu isbotlangan sabab emas, gipoteza ekanini aniq yozing. "
+    "Oxirida bitta gap bilan: mutaxassis birinchi navbatda nimani tekshirishi kerak. "
+    "JSON ni, kalitlarni va jingalak qavslarni takrorlamang: faqat oddiy matn, 4-6 to'liq gap yozing."
+)
+LABELS_UZ = {
+    "verdict": "detektor xulosasi", "rules": "ishlagan qoidalar", "store": "do'kon", "name": "mahsulot",
+    "name_raw": "do'kondagi nomi", "promo_start": "aksiya boshlanishi", "promo_end": "aksiya tugashi",
+    "promo_price": "aksiya narxi, so'm", "crossed_price": "chizilgan «eski» narx, so'm",
+    "claimed_discount_pct": "e'lon qilingan chegirma, %",
+    "ref30_min_price": "aksiyadan oldingi 30 kundagi eng past narx, so'm",
+    "real_discount_30_pct": "30 kunlik eng past narxdan haqiqiy chegirma, %",
+    "baseline_price": "aksiyadan 31–90 kun oldingi odatiy narx (mediana), so'm",
+    "real_discount_vs_baseline_pct": "odatiy narxdan haqiqiy chegirma, %",
+    "pre_promo_hike_pct": "aksiyadan oldingi 45 kunda odatiy narxning ko'tarilishi, %",
+    "max_charged_30d": "30 kunda haqiqatda olingan eng yuqori narx, so'm",
+    "change_pct": "narx o'zgarishi, %", "expected_pct": "omillar bo'yicha kutilgan o'zgarish, %",
+    "unexplained_pct": "izohlanmagan qism, %", "z": "og'ish kuchi (robust z)",
+    "period": "oy", "region": "hudud", "price": "narx, so'm", "prev_price": "bir oy oldingi narx, so'm",
+    "seasonal_norm_pct": "odatiy mavsumiy o'zgarish, %", "regions_median": "hududlar medianasi, so'm",
+    "premium_pct": "hududlar medianasiga ustama, %", "usual_premium_pct": "shu hududning odatiy ustamasi, %",
+    "excess_premium_pct": "odatiy ustamadan oshishi, %",
+    "peers_median_change_pct": "boshqa do'konlardagi o'zgarish, %",
+    "price_before": "oldingi narx, so'm", "price_after": "keyingi narx, so'm", "window_days": "oyna, kun",
+    "total_change_pct": "umumiy o'zgarish, %", "contributions": "omillar hissasi (f.p.)",
+    "news_hypotheses": "yangilik-gipotezalar (isbot emas)",
+}
+RULES_UZ = {"omnibus_gap": "chegirma 30 kunlik eng past narxdan hisoblanmagan",
+            "pre_promo_hike": "aksiyadan oldin narx ko'tarilgan",
+            "inflated_reference": "chizilgan narx qo'llanilmagan"}
+KIND_HINT_UZ = {
+    "promo_check": "Bu do'kondagi aksiya/chegirmani 30 kunlik eng past narx qoidasi bo'yicha tekshirish (YeI Omnibus 2019/2161 standarti).",
+    "store_spike": "Bu bitta do'konda narxning keskin o'sishi, boshqa do'konlarda bunday bo'lmagan.",
+    "unexplained": "Bu dollar kursi, umumiy inflyatsiya va mavsumiylik bilan izohlanmaydigan narx o'sishi.",
+    "price_jump": "Bu mahsulotning o'z tarixiga nisbatan (mavsumni hisobga olib) g'ayrioddiy keskin narx o'zgarishi.",
+    "regional_outlier": "Bu boshqa hududlar medianasidan ancha yuqori bo'lgan hududdagi narx.",
+    "decomposition": "Bu davr mobaynidagi narx o'sishini omillarga ajratish.",
+    "forecast": "Bu narx prognozi va ssenariylar.",
+}
 
 KIND_HINT = {
     "promo_check": "Это проверка акции/скидки в магазине по правилу минимальной цены за 30 дней (стандарт ЕС Omnibus 2019/2161).",
@@ -77,9 +128,10 @@ KIND_HINT = {
 }
 
 
-def _key(kind: str, facts: dict) -> str:
+def _key(kind: str, facts: dict, lang: str = "ru") -> str:
     facts = {k: v for k, v in facts.items() if k != "id"}  # the card id is not a fact: same facts -> same cached text
-    return hashlib.sha256(f"{OLLAMA_MODEL}|{kind}|{json.dumps(facts, sort_keys=True, ensure_ascii=False)}".encode()).hexdigest()
+    lk = "" if lang == "ru" else f"{lang}|"  # Russian keys unchanged, so the precomputed cache stays valid
+    return hashlib.sha256(f"{OLLAMA_MODEL}|{lk}{kind}|{json.dumps(facts, sort_keys=True, ensure_ascii=False)}".encode()).hexdigest()
 
 
 def llm_status() -> dict:
@@ -98,6 +150,13 @@ FORBIDDEN = [
     (re.compile(r"(?<!не )(является|это)\s+нарушени|нарушил[аио]?\b|виновн|незаконн", re.I),
      "утверждение о нарушении закона"),
     (re.compile(r"[一-鿿]"), "иероглифы в ответе"),
+]
+FORBIDDEN_UZ = [
+    (re.compile(r"rubl|рубл|\$", re.I), "valyuta so'm emas"),
+    (re.compile(r"qonun(ni)?\s+buz(ilgan|gan|di)\b(?!\s+deb\s+bo'lmaydi)|qonunbuzarlik\s+(hisoblanadi|sodir)|aybdor|noqonuniy", re.I),
+     "qonun buzilgani haqida da'vo"),
+    (re.compile(r"[一-鿿]"), "javobda ierogliflar"),
+    (re.compile(r"[а-яё]{4,}", re.I), "javob o'zbek lotin yozuvida emas"),
 ]
 DATE_RE = re.compile(r"[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{2,4}|[0-9]{4}-[0-9]{2}(?:-[0-9]{2})?")
 ALWAYS_OK = {0, 1, 2, 3, 4, 5, 6, 7, 10, 12, 30, 31, 45, 75, 90, 100}  # rule constants, counts
@@ -134,11 +193,12 @@ def _fact_numbers(facts) -> list[float]:
     return out
 
 
-def validate(text: str, facts: dict) -> list[str]:
+def validate(text: str, facts: dict, lang: str = "ru") -> list[str]:
     """Problems in an LLM answer: numbers not present in facts, wrong currency, legal claims."""
-    issues = [msg for rx, msg in FORBIDDEN if rx.search(text)]
-    if "доллар" in text.lower() and "usd" not in json.dumps(facts, ensure_ascii=False).lower():
-        issues.append("валюта не сум")
+    uz = lang == "uz"
+    issues = [msg for rx, msg in (FORBIDDEN_UZ if uz else FORBIDDEN) if rx.search(text)]
+    if re.search("dollar" if uz else "доллар", text, re.I) and "usd" not in json.dumps(facts, ensure_ascii=False).lower():
+        issues.append("valyuta so'm emas" if uz else "валюта не сум")
     known = _fact_numbers(facts)
     bad = []
     # dates (12.11.2026, 2026-11-12, 2026-11) -> separate parts so they are not read as decimals
@@ -153,19 +213,39 @@ def validate(text: str, facts: dict) -> list[str]:
         if not any(abs(abs(n) - abs(k)) <= tol(k) for k in known):
             bad.append(m.group().strip())
     if bad:
-        issues.append("числа, которых нет в фактах: " + ", ".join(sorted(set(bad))[:5]))
-    if len(text) < 80:
-        issues.append("слишком короткий ответ")
+        issues.append(("faktlarda yo'q raqamlar: " if uz else "числа, которых нет в фактах: ")
+                      + ", ".join(sorted(set(bad))[:5]))
+    if len(text) < 80 or (uz and len(re.findall(r"[.!?](\s|$)", text)) < 3):
+        issues.append("juda qisqa javob (kamida 4 gap kerak)" if uz else "слишком короткий ответ")
+    if re.search(r'[{}]|"\s*:', text):
+        issues.append("javobda JSON" if uz else "в ответе JSON")
     return issues
 
 
-def _messages(kind: str, facts: dict, feedback: list[str] | None = None) -> list[dict]:
-    prompt = f"{KIND_HINT.get(kind, '')}\nФакты (JSON):\n{json.dumps(humanize(facts), ensure_ascii=False, indent=1)}"
+def _messages(kind: str, facts: dict, feedback: list[str] | None = None, lang: str = "ru") -> list[dict]:
+    body = json.dumps(humanize(facts, lang), ensure_ascii=False, indent=1)
+    if lang == "uz":
+        msgs = [{"role": "system", "content": SYSTEM_UZ},
+                {"role": "user", "content": f"{KIND_HINT_UZ.get(kind, '')}\nFaktlar (JSON):\n{body}"}]
+        if feedback:
+            msgs.append({"role": "user", "content": "Oldingi javob tekshiruvdan o'tmadi: " + "; ".join(feedback)
+                         + ". Faqat faktlardagi raqamlar va so'm valyutasi bilan, qonun buzilgani haqida xulosasiz, "
+                           "o'zbek lotin yozuvida qayta yozing."})
+        return msgs
+    prompt = f"{KIND_HINT.get(kind, '')}\nФакты (JSON):\n{body}"
     msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
     if feedback:
         msgs.append({"role": "user", "content": "Предыдущий ответ отклонён проверкой: " + "; ".join(feedback)
                      + ". Перепиши, используя только числа из фактов, валюту сум и без вывода о нарушении."})
     return msgs
+
+
+def _clean(text: str) -> str:
+    """Drop <think> blocks and an echoed facts JSON / code fence the model sometimes prints first."""
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+    text = re.sub(r"^```\w*\s*\{.*?\}\s*```\s*", "", text, flags=re.S)
+    text = re.sub(r"^\{[^{}]*\}\s*", "", text, flags=re.S)
+    return text.strip()
 
 
 def _chat(msgs: list[dict], stream: bool = False):
@@ -175,7 +255,7 @@ def _chat(msgs: list[dict], stream: bool = False):
     if not stream:
         r = httpx.post(f"{OLLAMA_URL}/api/chat", timeout=LLM_TIMEOUT, json=body)
         r.raise_for_status()
-        return re.sub(r"<think>.*?</think>", "", r.json()["message"]["content"], flags=re.S).strip()
+        return _clean(r.json()["message"]["content"])
     return httpx.stream("POST", f"{OLLAMA_URL}/api/chat", timeout=LLM_TIMEOUT, json=body)
 
 
@@ -192,39 +272,42 @@ def _cache_put(con, key, text):
         con.commit()
 
 
-def explain(kind: str, facts: dict, con=None) -> dict:
-    """Generate -> validate -> one retry with feedback -> template fallback. Only validated text is cached."""
-    key = _key(kind, facts)
+def explain(kind: str, facts: dict, con=None, lang: str = "ru") -> dict:
+    """Generate -> validate -> one retry with feedback -> template fallback. Only validated text is cached.
+    lang: "ru" (default) or "uz" (Uzbek Latin): prompt, evidence labels, guard and template follow it."""
+    lang = "uz" if lang == "uz" else "ru"
+    key = _key(kind, facts, lang)
     row = _cache_get(con, key)
     if row:
         return {"text": row["text"], "engine": row["model"], "cached": True, "checks": "passed"}
     t0 = time.perf_counter()
     try:
-        text = _chat(_messages(kind, facts))
-        issues = validate(text, facts)
+        text = _chat(_messages(kind, facts, lang=lang))
+        issues = validate(text, facts, lang)
         attempts = 1
         if issues:
-            text = _chat(_messages(kind, facts, issues))
-            issues = validate(text, facts)
+            text = _chat(_messages(kind, facts, issues, lang))
+            issues = validate(text, facts, lang)
             attempts = 2
     except Exception as e:
-        return {"text": template(kind, facts), "engine": "template", "cached": False, "llm_error": type(e).__name__}
+        return {"text": template(kind, facts, lang), "engine": "template", "cached": False, "llm_error": type(e).__name__}
     latency = round(time.perf_counter() - t0, 2)
     if issues:
-        return {"text": template(kind, facts), "engine": "template", "cached": False, "checks": "failed",
+        return {"text": template(kind, facts, lang), "engine": "template", "cached": False, "checks": "failed",
                 "issues": issues, "attempts": attempts, "latency_s": latency}
     _cache_put(con, key, text)
     return {"text": text, "engine": OLLAMA_MODEL, "cached": False, "checks": "passed", "attempts": attempts,
             "latency_s": latency}
 
 
-def explain_stream(kind: str, facts: dict, con=None):
+def explain_stream(kind: str, facts: dict, con=None, lang: str = "ru"):
     """NDJSON events for the UI: {"delta": "..."} while typing, then {"done": true, ...}.
 
     If the streamed text fails validation, the final event carries "replace" with a validated
     retry (or the template), so the UI swaps it in — users never keep an unchecked answer.
     """
-    key = _key(kind, facts)
+    lang = "uz" if lang == "uz" else "ru"
+    key = _key(kind, facts, lang)
     row = _cache_get(con, key)
     if row:
         yield json.dumps({"delta": row["text"]}, ensure_ascii=False) + "\n"
@@ -234,7 +317,7 @@ def explain_stream(kind: str, facts: dict, con=None):
     parts: list[str] = []
     first = None
     try:
-        with _chat(_messages(kind, facts), stream=True) as r:
+        with _chat(_messages(kind, facts, lang=lang), stream=True) as r:
             r.raise_for_status()
             for line in r.iter_lines():
                 if not line:
@@ -248,11 +331,11 @@ def explain_stream(kind: str, facts: dict, con=None):
                 if d.get("done"):
                     break
     except Exception as e:
-        yield json.dumps({"done": True, "engine": "template", "replace": template(kind, facts),
+        yield json.dumps({"done": True, "engine": "template", "replace": template(kind, facts, lang),
                           "llm_error": type(e).__name__}, ensure_ascii=False) + "\n"
         return
-    text = re.sub(r"<think>.*?</think>", "", "".join(parts), flags=re.S).strip()
-    issues = validate(text, facts)
+    text = _clean("".join(parts))
+    issues = validate(text, facts, lang)
     meta = {"done": True, "engine": OLLAMA_MODEL, "first_token_s": first,
             "latency_s": round(time.perf_counter() - t0, 2)}
     if not issues:
@@ -260,15 +343,15 @@ def explain_stream(kind: str, facts: dict, con=None):
         yield json.dumps({**meta, "checks": "passed"}) + "\n"
         return
     try:
-        fixed = _chat(_messages(kind, facts, issues))
-        if not validate(fixed, facts):
+        fixed = _chat(_messages(kind, facts, issues, lang))
+        if not validate(fixed, facts, lang):
             _cache_put(con, key, fixed)
             yield json.dumps({**meta, "checks": "passed_after_retry", "replace": fixed}, ensure_ascii=False) + "\n"
             return
     except Exception:
         pass
     yield json.dumps({**meta, "engine": "template", "checks": "failed", "issues": issues,
-                      "replace": template(kind, facts)}, ensure_ascii=False) + "\n"
+                      "replace": template(kind, facts, lang)}, ensure_ascii=False) + "\n"
 
 
 def warm_up() -> bool:
@@ -281,8 +364,10 @@ def warm_up() -> bool:
         return False
 
 
-def template(kind: str, f: dict) -> str:
+def template(kind: str, f: dict, lang: str = "ru") -> str:
     """Deterministic fallback — same facts, no LLM."""
+    if lang == "uz":
+        return _template_uz(kind, f)
     if kind == "promo_check":
         parts = [f"Заявленная скидка {f.get('claimed_discount_pct')}%, но от минимальной цены за 30 дней "
                  f"({f.get('ref30_min_price')} сум) реальная скидка {f.get('real_discount_30_pct')}%."]
@@ -307,3 +392,36 @@ def template(kind: str, f: dict) -> str:
         warn = " Надёжность разложения низкая: для этого товара модель объясняет цену плохо."             if str(f.get("reliability", "")).startswith("низкая") else ""
         return f"Цена изменилась на {f.get('total_change_pct')}% за {f.get('months')} мес. Вклад факторов: {c}.{warn}"
     return "Подробное объяснение недоступно (LLM офлайн). Смотрите числа в карточке сигнала."
+
+
+FACTOR_UZ = {"trend": "Mahsulotning o'z trendi", "usd": "USD/UZS kursi (MB)", "market": "Oziq-ovqat narxlarining umumiy o'sishi",
+             "season": "Mavsumiylik", "unexplained": "Omillar bilan izohlanmagan"}
+
+
+def _template_uz(kind: str, f: dict) -> str:
+    if kind == "promo_check":
+        parts = [f"E'lon qilingan chegirma {f.get('claimed_discount_pct')}%, lekin 30 kunlik eng past narxdan "
+                 f"({f.get('ref30_min_price')} so'm) haqiqiy chegirma {f.get('real_discount_30_pct')}%."]
+        if f.get("pre_promo_hike_pct") is not None and "pre_promo_hike" in f.get("rules", []):
+            parts.append(f"Aksiyadan oldingi 45 kunda odatiy narx {f.get('baseline_price')} so'm darajasidan "
+                         f"{f['pre_promo_hike_pct']}% ga ko'tarilgan.")
+        if "inflated_reference" in f.get("rules", []):
+            parts.append(f"Chizilgan {f.get('crossed_price')} so'm narx oldingi 30 kunda qo'llanilmagan "
+                         f"(eng yuqorisi {f.get('max_charged_30d')} so'm bo'lgan).")
+        parts.append("Signal narx yorliqlari va cheklarni tekshirishni talab qiladi; bu qonun buzilgani haqida xulosa emas.")
+        return " ".join(parts)
+    if kind == "store_spike":
+        return (f"Narx {f.get('window_days')} kunda {f.get('change_pct')}% ga oshdi "
+                f"({f.get('price_before')} → {f.get('price_after')} so'm), boshqa do'konlarda o'zgarish medianasi "
+                f"{f.get('peers_median_change_pct')}%. O'sish raqobatchilarda takrorlanmagan — xarid narxlari va "
+                "asoslarini tekshirish kerak.")
+    if kind == "unexplained":
+        return (f"Narx bir oyda {f.get('change_pct')}% ga oshdi, kurs, umumiy inflyatsiya va mavsum esa "
+                f"{f.get('expected_pct')}% ni izohlaydi. Izohlanmagan qism {f.get('unexplained_pct')}% (z={f.get('z')}). "
+                "Yetkazib beruvchilar, logistika va bozordagi sotuvchilar konsentratsiyasini tekshirish kerak.")
+    if kind == "decomposition":
+        c = ", ".join(f"{FACTOR_UZ.get(x.get('factor'), x['label'])}: {x['pp']:+} f.p." for x in f.get("contributions", []))
+        warn = (" Ajratish ishonchliligi past: bu mahsulot uchun model narxni yomon izohlaydi."
+                if str(f.get("reliability", "")).startswith("низкая") else "")
+        return f"Narx {f.get('months')} oyda {f.get('total_change_pct')}% ga o'zgardi. Omillar hissasi: {c}.{warn}"
+    return "Batafsil izoh mavjud emas (LLM oflayn). Signal kartasidagi raqamlarni ko'ring."

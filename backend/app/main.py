@@ -388,6 +388,7 @@ def get_metrics():
 class ExplainIn(BaseModel):
     kind: str
     facts: dict
+    lang: str = "ru"  # "ru" | "uz" (Uzbek Latin)
 
 
 def _enrich(kind: str, facts: dict, con) -> dict:
@@ -408,7 +409,7 @@ def _enrich(kind: str, facts: dict, con) -> dict:
 def post_explain(body: ExplainIn):
     with db.session() as con:
         facts = _enrich(body.kind, body.facts, con)
-        res = ex.explain(body.kind, facts, con)
+        res = ex.explain(body.kind, facts, con, lang=body.lang)
         res["news_hypotheses"] = facts.get("news_hypotheses")
         return res
 
@@ -422,7 +423,7 @@ def post_explain_stream(body: ExplainIn):
             facts = _enrich(body.kind, body.facts, con)
             if facts.get("news_hypotheses"):
                 yield json.dumps({"news_hypotheses": facts["news_hypotheses"]}, ensure_ascii=False) + "\n"
-            yield from ex.explain_stream(body.kind, facts, con)
+            yield from ex.explain_stream(body.kind, facts, con, lang=body.lang)
         finally:
             con.close()
     return StreamingResponse(gen(), media_type="application/x-ndjson")
