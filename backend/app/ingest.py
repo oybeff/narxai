@@ -12,6 +12,7 @@ from datetime import date, datetime, timezone
 from backend.app.collectors import cbu, demo_stores, siat
 from backend.app.core import db
 from backend.app.core.config import NATIONAL_REGION, PROCESSED_DIR, RAW_DIR
+from backend.app.signals_store import rebuild_signals
 from ml import matching
 
 
@@ -110,6 +111,8 @@ def main() -> None:
         if not a.no_demo:
             print("Demo stores:")
             import_demo(con)
+        print("Signals:")
+        print(f"  rebuilt {rebuild_signals(con)} rows")
     print("done")
 
 

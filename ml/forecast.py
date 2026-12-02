@@ -20,6 +20,7 @@ import pandas as pd
 
 HORIZONS = [1, 3, 6, 12]
 CAT_FEATURES = ["product_id", "region"]
+MIN_HISTORY = 24  # months; agrees with ml.factors.MIN_TRAIN
 
 
 def make_features(panel: pd.DataFrame, fac: pd.DataFrame) -> pd.DataFrame:
@@ -35,6 +36,7 @@ def make_features(panel: pd.DataFrame, fac: pd.DataFrame) -> pd.DataFrame:
         r = lp.diff()
         f = pd.DataFrame(index=g.index)
         f["product_id"], f["region"], f["price"] = g["product_id"], g["region"], g["price"]
+        f["n_obs"] = g["price"].notna().cumsum()
         for k in (1, 2, 3, 6, 12):
             f[f"ret_l{k}"] = lp - lp.shift(k)
         f["vol12"] = r.rolling(12, min_periods=6).std()
@@ -104,8 +106,14 @@ def backtest(X: pd.DataFrame, origins: list[pd.Timestamp], iterations: int = 400
 
 
 def forecast_all(X: pd.DataFrame, metrics: dict, errors: dict, iterations: int = 400) -> pd.DataFrame:
-    """Final forecast from the last observed month of every series, horizons 1..12 (log-interpolated)."""
-    last = X.dropna(subset=["ret_l1"]).sort_values("period").groupby(["product_id", "region"]).tail(1)
+    """Final forecast from the last observed month of every series, horizons 1..12 (log-interpolated).
+
+    Series with < MIN_HISTORY observed months are skipped: no forecast row -> GET /api/forecast
+    reports status=unavailable with a reason, instead of a prediction built on too little history.
+    """
+    last = X.dropna(subset=["ret_l1"])
+    last = last[last["n_obs"] >= MIN_HISTORY]
+    last = last.sort_values("period").groupby(["product_id", "region"]).tail(1)
     preds = {0: np.zeros(len(last))}
     q = {}
     for h in HORIZONS:

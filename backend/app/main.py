@@ -36,6 +36,9 @@ app.include_router(news_router)
 from backend.app.api.imports import router as import_router  # noqa: E402
 
 app.include_router(import_router)
+from backend.app.api.signals import router as signals_router  # noqa: E402
+
+app.include_router(signals_router)
 
 
 # ---------------------------------------------------------------- data cache
