@@ -1,12 +1,13 @@
+import { lazy, Suspense } from 'react'
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { get } from './api.js'
 import { useApi } from './components/ui.jsx'
-import Overview from './pages/Overview.jsx'
-import Monitoring from './pages/Monitoring.jsx'
-import Product from './pages/Product.jsx'
-import Signals from './pages/Signals.jsx'
-import Promo from './pages/Promo.jsx'
-import Sources from './pages/Sources.jsx'
+const Overview = lazy(() => import('./pages/Overview.jsx'))
+const Monitoring = lazy(() => import('./pages/Monitoring.jsx'))
+const Product = lazy(() => import('./pages/Product.jsx'))
+const Signals = lazy(() => import('./pages/Signals.jsx'))
+const Promo = lazy(() => import('./pages/Promo.jsx'))
+const Sources = lazy(() => import('./pages/Sources.jsx'))
 
 const NAV = [
   ['/', 'Обзор'],
@@ -56,6 +57,7 @@ export default function App() {
         </div>
       </aside>
       <main className="mx-auto w-full max-w-[1180px] px-4 py-6 md:px-10 md:py-8">
+        <Suspense fallback={<p className="py-10 text-muted">Загружаем страницу…</p>}>
         <Routes>
           <Route path="/" element={<Overview />} />
           <Route path="/monitoring" element={<Monitoring />} />
@@ -64,6 +66,7 @@ export default function App() {
           <Route path="/promo" element={<Promo />} />
           <Route path="/sources" element={<Sources />} />
         </Routes>
+        </Suspense>
       </main>
     </div>
   )

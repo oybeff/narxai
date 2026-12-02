@@ -101,7 +101,7 @@ export default function Sources() {
               <div>
                 <dt className="text-muted">Последнее наблюдение</dt>
                 <dd className="text-lg font-semibold">{h.last_observation || 'нет данных'}</dd>
-                <dd className="text-muted">{h.frequency}, {h.currency}</dd>
+                <dd className="text-muted">SIAT, ежемесячно, {h.currency === 'UZS' ? 'сум (UZS)' : h.currency}</dd>
               </div>
               <div>
                 <dt className="text-muted">Наблюдений SIAT</dt>
