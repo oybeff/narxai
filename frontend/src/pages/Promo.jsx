@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { get, fmt, pct } from '../api.js'
-import { DemoBadge, Explain, PageHead, Section, Status, Verdict, useApi } from '../components/ui.jsx'
+import { DemoBadge, Explain, Export, PageHead, Section, Status, Verdict, useApi } from '../components/ui.jsx'
 
 const RULE = {
   omnibus_gap: 'Скидка посчитана не от минимальной цены за 30 дней',
@@ -77,6 +77,7 @@ function PromoCard({ c }) {
           </p>
         </>
       )}
+      <Export s={c} />
       <Explain kind="promo_check" facts={c} />
     </li>
   )
@@ -108,6 +109,7 @@ export default function Promo() {
                   <li key={`${s.store}-${s.canonical_id}`} className="bg-white p-4 text-[15px]">
                     <b>{s.name}</b>, {s.store}, {s.date}: {fmt(s.price_before)} → <b>{fmt(s.price_after)} сум</b> ({pct(s.change_pct)} за {s.window_days} дней).
                     У других магазинов {pct(s.peers_median_change_pct)}, медиана {fmt(s.peers_price_median)} сум.
+                    <div className="mt-2"><Export s={s} /></div>
                     <Explain kind="store_spike" facts={s} />
                   </li>
                 ))}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { get, NATIONAL, fmt, pct } from '../api.js'
-import { Explain, PageHead, Select, Status, useApi } from '../components/ui.jsx'
+import { Explain, Export, PageHead, Select, Status, useApi } from '../components/ui.jsx'
 
 const DIRECTION = { up: 'может толкать цену вверх', down: 'может толкать цену вниз', unclear: 'направление влияния неясно' }
 
@@ -47,19 +47,6 @@ function News({ s }) {
 }
 
 /** Download links. They need a signal id from the backend (task H2); until then nothing is shown. */
-function Export({ s }) {
-  if (!s.id) return null
-  const base = `/api/signals/${encodeURIComponent(s.id)}/export`
-  return (
-    <span className="flex items-center gap-3">
-      <a className="text-cobalt underline underline-offset-4" href={`${base}?format=html`} target="_blank" rel="noreferrer">
-        Скачать карточку (печать в PDF)
-      </a>
-      <a className="text-cobalt underline underline-offset-4" href={`${base}?format=csv`}>CSV</a>
-    </span>
-  )
-}
-
 const TYPE = {
   unexplained: ['Рост без объясняющих факторов', '#D9A21B'],
   price_jump: ['Резкое изменение против истории', '#1F4E8C'],

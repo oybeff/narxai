@@ -164,3 +164,16 @@ export function Explain({ kind, facts }) {
     </div>
   )
 }
+
+export function Export({ s }) {
+  if (!s.id) return null
+  const base = `/api/signals/${encodeURIComponent(s.id)}/export`
+  return (
+    <span className="flex items-center gap-3">
+      <a className="text-cobalt underline underline-offset-4" href={`${base}?format=html`} target="_blank" rel="noreferrer">
+        Скачать карточку (печать в PDF)
+      </a>
+      <a className="text-cobalt underline underline-offset-4" href={`${base}?format=csv`}>CSV</a>
+    </span>
+  )
+}
