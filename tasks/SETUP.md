@@ -14,7 +14,7 @@
 
 ## 2. Репозиторий
 ```bash
-git clone https://github.com/oybeff/hackthon.git narxai
+git clone https://github.com/oybeff/narxai.git narxai
 cd narxai
 python -m venv .venv
 .venv\Scripts\activate
