@@ -1,0 +1,73 @@
+{
+  "file": "sealed_2026-11-25_v2.csv",
+  "sha256": "58f4f5398e8f1fa96c96056e4d17cfd794a56365ecdbdb5416c5ccb3457fddfe",
+  "sealed_at_utc": "2026-12-02T21:47:35+00:00",
+  "last_observed_week": "2026-11-25",
+  "narxstat_snapshot_sha256": "3cddf1663d95d2bce8dca69ef180d61bf30e9836d76b2f3d393e2933911964f4",
+  "rows": 1380,
+  "unusual_series": 12,
+  "replaces": "v1: its intervals came from calm weeks and were too narrow for series in an extreme move; v1 is kept next to this file. Replaced before any new week was loaded.",
+  "backtest_2026": {
+    "1w": {
+      "wape_naive": 0.9,
+      "wape_seasonal_naive": 1.32,
+      "wape_model": 0.76,
+      "interval_target": 0.9,
+      "interval_coverage_2026": 0.89,
+      "coverage_usual": 0.89,
+      "coverage_unusual": 0.824,
+      "coverage_unusual_without_rule": 0.627,
+      "n_unusual_test": 51,
+      "n_unusual_calibration": 223,
+      "unusual_multiplier_calibration": 2.1,
+      "n_test": 15870,
+      "unusual_multiplier_sealed": 2.25
+    },
+    "2w": {
+      "wape_naive": 1.6,
+      "wape_seasonal_naive": 2.21,
+      "wape_model": 1.31,
+      "interval_target": 0.9,
+      "interval_coverage_2026": 0.89,
+      "coverage_usual": 0.89,
+      "coverage_unusual": 0.889,
+      "coverage_unusual_without_rule": 0.8,
+      "n_unusual_test": 45,
+      "n_unusual_calibration": 223,
+      "unusual_multiplier_calibration": 1.88,
+      "n_test": 15525,
+      "unusual_multiplier_sealed": 2.0
+    },
+    "3w": {
+      "wape_naive": 2.24,
+      "wape_seasonal_naive": 2.96,
+      "wape_model": 1.82,
+      "interval_target": 0.9,
+      "interval_coverage_2026": 0.887,
+      "coverage_usual": 0.887,
+      "coverage_unusual": 0.911,
+      "coverage_unusual_without_rule": 0.756,
+      "n_unusual_test": 45,
+      "n_unusual_calibration": 223,
+      "unusual_multiplier_calibration": 1.61,
+      "n_test": 15180,
+      "unusual_multiplier_sealed": 1.67
+    },
+    "4w": {
+      "wape_naive": 2.85,
+      "wape_seasonal_naive": 3.67,
+      "wape_model": 2.22,
+      "interval_target": 0.9,
+      "interval_coverage_2026": 0.887,
+      "coverage_usual": 0.886,
+      "coverage_unusual": 0.955,
+      "coverage_unusual_without_rule": 0.886,
+      "n_unusual_test": 44,
+      "n_unusual_calibration": 223,
+      "unusual_multiplier_calibration": 1.56,
+      "n_test": 14835,
+      "unusual_multiplier_sealed": 1.59
+    }
+  },
+  "note": "Pre-registered before the next NarxStat week was loaded. A miss is reported as a miss."
+}
