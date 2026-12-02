@@ -54,7 +54,7 @@ def _severity_from_z(z: float | None) -> str:
     return "high" if z is not None and abs(z) >= 6 else "medium"
 
 
-def _collapse_episodes(rows: list[dict]) -> list[dict]:
+def collapse_episodes(rows: list[dict]) -> list[dict]:
     """One card per (type, product_id, region): keep the latest month, count flagged months.
 
     Mirrors the episode logic in backend.app.main.get_anomalies exactly (not duplicated there).
@@ -90,7 +90,7 @@ def _price_signals(panel: pd.DataFrame, fac: pd.DataFrame, names: dict[str, str]
             rows.append({**s, "region": region})
         if region == NATIONAL_REGION:
             rows += an.regional_outliers(panel, MAD_Z_THRESHOLD, since, NATIONAL_REGION)
-        out += _collapse_episodes(rows)
+        out += collapse_episodes(rows)
     for s in out:
         s["name"] = names.get(s["product_id"], s["product_id"])
         s["source"] = "SIAT monthly"
