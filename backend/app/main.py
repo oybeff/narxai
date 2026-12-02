@@ -40,6 +40,9 @@ from backend.app.api.signals import router as signals_router  # noqa: E402
 from backend.app.signals_store import signal_id  # noqa: E402
 
 app.include_router(signals_router)
+from backend.app.api.market import router as market_router  # noqa: E402
+
+app.include_router(market_router)
 
 
 # ---------------------------------------------------------------- data cache

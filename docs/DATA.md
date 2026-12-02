@@ -70,3 +70,24 @@
  "no_news_note": null}
 ```
 `verified: true` — событие из ручного списка экономиста (`data/news/events_manual.csv`). Если `count = 0`, показывать `no_news_note`: отсутствие новостей при необъяснённом росте **усиливает** сигнал.
+
+## Market API (идеи менторов, `backend/app/api/market.py`)
+
+Все цены в сумах, если поле не `usd`. В каждом ответе есть `source` и `frequency`; сигналы несут `disclaimer`.
+
+| Endpoint | Для чего на дашборде | Главные поля |
+|---|---|---|
+| `GET /api/market/corridor?product_id&date_from&store_date_from` | линия средней цены + коридор min/max | `regions.series[]{period, avg, min, min_region, max, max_region, spread_pct}`, `regions.summary{highest, lowest, avg_change_pct}`, `stores.series[]{date, avg, min, min_store, max, max_store}` (`is_demo`) |
+| `GET /api/market/supply?product_id&region` | производство vs цена по годам, состояние рынка | `years[]{year, output, price_avg, output_chg_pct, price_chg_pct, state, label}`, `unit`, `latest`, `pressure_years`, `note` |
+| `GET /api/market/supply/overview` | таблица «где дефицит / куда инвестировать» | `products[]{name, year, state, label, price_chg_pct, output_chg_pct, invest_signal}` |
+| `GET /api/market/inflation?period&months=1..12&region` | вклад товаров в инфляцию корзины + сверка с ИПЦ | `basket_change_pct`, `items[]{name, price_prev, price, change_pct, weight_pct, contribution_pp}`, `cpi_check.series[]{period, basket_mom, cpi_food_mom, cpi_all_mom}`, `cpi_check.stats` |
+| `GET /api/market/inflation/product?product_id&region` | m/m и y/y одного товара | `series[]{period, price, mom_pct, yoy_pct}` |
+| `GET /api/market/world?product_id` | мировая цена vs наша | `series[]{period, world_usd, world_uzs, domestic_uzs}`, `latest{world_yoy_uzs_pct, domestic_yoy_pct, gap_pp, verdict}`, `pass_through` |
+| `GET /api/market/world/overview` | все товары с мировыми аналогами | `products[]` |
+| `GET /api/market/neighbours?product_id` | цены у соседей | `latest[]{country_ru, price_usd, price_uzs, yoy_usd_pct}`, `series{UZB,KAZ,KGZ,TJK,RUS: [...]}`, `verdict{text, gap_pp}` |
+| `GET /api/market/neighbours/overview` | таблица по всем товарам | `products[]` |
+| `GET /api/market/rise-flags?threshold=20&region` | товары с ростом >20% за год | `flags[]{name, yoy_pct, price, price_year_ago, flag}` |
+| `GET /api/marketplaces/offers` | карточки маркетплейсов, фейк-скидки (демо) | `offers[]{marketplace, item, verdict: fake/suspicious/ok/no_promo, claimed_discount_pct, real_discount_30_pct, rules}` |
+| `GET /api/marketplaces/offers/{id}` | история цены карточки | `history[]{observed_at, price_uzs, regular_price_uzs, price_type}`, `evidence` |
+| `GET /api/marketplaces/ads` | проверка рекламы кредитов (демо) | `ads[]{advertiser, text, verdict: violation_risk/incomplete/ok/not_applicable, warning_share_pct, findings[]{rule, ok, text}}` |
+| `POST /api/marketplaces/ads/check` `{text, warning_area_pct?}` | вставить текст рекламы и проверить | как один элемент `ads[]` |
