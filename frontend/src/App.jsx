@@ -6,6 +6,7 @@ import Monitoring from './pages/Monitoring.jsx'
 import Product from './pages/Product.jsx'
 import Signals from './pages/Signals.jsx'
 import Promo from './pages/Promo.jsx'
+import Sources from './pages/Sources.jsx'
 
 const NAV = [
   ['/', 'Обзор'],
@@ -13,6 +14,7 @@ const NAV = [
   ['/product', 'Карточка товара'],
   ['/signals', 'Сигналы'],
   ['/promo', 'Проверка акций'],
+  ['/sources', 'Источники'],
 ]
 
 export default function App() {
@@ -60,6 +62,7 @@ export default function App() {
           <Route path="/product" element={<Product />} />
           <Route path="/signals" element={<Signals />} />
           <Route path="/promo" element={<Promo />} />
+          <Route path="/sources" element={<Sources />} />
         </Routes>
       </main>
     </div>
