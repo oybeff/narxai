@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useT } from '../i18n/index.jsx'
 
 export function useApi(fn, deps) {
   const [state, setState] = useState({ data: null, error: null, loading: true })
@@ -15,15 +16,16 @@ export function useApi(fn, deps) {
 }
 
 export function Status({ state, empty, children }) {
-  if (state.loading) return <p className="py-10 text-muted">Загружаем данные…</p>
+  const { t } = useT()
+  if (state.loading) return <p className="py-10 text-muted">{t('Загружаем данные…')}</p>
   if (state.error)
     return (
       <div className="rounded-md border border-pomegranate/30 bg-pomegranate/5 p-4 text-sm">
-        <p className="font-medium text-pomegranate">API не отвечает: {state.error.message}</p>
-        <p className="mt-1 text-muted">Проверьте, что сервер запущен: <code>uvicorn backend.app.main:app --port 8000</code></p>
+        <p className="font-medium text-pomegranate">{t('API не отвечает')}: {state.error.message}</p>
+        <p className="mt-1 text-muted">{t('Проверьте, что сервер запущен')}: <code>uvicorn backend.app.main:app --port 8000</code></p>
       </div>
     )
-  if (empty && empty(state.data)) return <p className="py-10 text-muted">Нет данных для выбранных фильтров. Смените регион или товар.</p>
+  if (empty && empty(state.data)) return <p className="py-10 text-muted">{t('Нет данных для выбранных фильтров. Смените регион или товар.')}</p>
   return children(state.data)
 }
 
@@ -66,17 +68,21 @@ export function Select({ label, value, onChange, options }) {
 }
 
 export function SourceLine({ source, period, frequency = 'ежемесячно', unit }) {
+  const { t } = useT()
   return (
     <p className="mt-2 text-xs text-muted">
-      Источник: {source}. Наблюдение: {period}. Периодичность: {frequency}. Валюта: UZS{unit ? `, ${unit}` : ''}.
+      {t('Источник: {source}. Наблюдение: {period}. Периодичность: {frequency}. Валюта: UZS{unit}.', {
+        source: t(source), period: period ?? '—', frequency: t(frequency), unit: unit ? `, ${t(unit)}` : '',
+      })}
     </p>
   )
 }
 
 export function DemoBadge() {
+  const { t } = useT()
   return (
     <span className="rounded-full border border-saffron bg-saffron/10 px-2.5 py-0.5 text-xs font-medium text-[#7a5a08]">
-      Синтетические данные
+      {t('Синтетические данные')}
     </span>
   )
 }
@@ -87,12 +93,14 @@ const VERDICT = {
   ok: ['Скидка подтверждена', 'bg-teal text-white'],
 }
 export function Verdict({ v }) {
+  const { t } = useT()
   const [label, cls] = VERDICT[v] || [v, 'bg-line']
-  return <span className={`rounded px-2 py-0.5 text-xs font-medium ${cls}`}>{label}</span>
+  return <span className={`rounded px-2 py-0.5 text-xs font-medium ${cls}`}>{t(label)}</span>
 }
 
 /** Explanation from the local LLM, streamed word by word; validated on the server before it is kept. */
 export function Explain({ kind, facts }) {
+  const { t } = useT()
   const [text, setText] = useState('')
   const [meta, setMeta] = useState(null)
   const [news, setNews] = useState(null)
@@ -120,7 +128,7 @@ export function Explain({ kind, facts }) {
           if (!line) continue
           const ev = JSON.parse(line)
           if (ev.news_hypotheses) setNews(ev.news_hypotheses)
-          if (ev.delta) setText((t) => t + ev.delta)
+          if (ev.delta) setText((x) => x + ev.delta)
           if (ev.done) {
             if (ev.replace) setText(ev.replace)
             setMeta(ev)
@@ -129,7 +137,7 @@ export function Explain({ kind, facts }) {
       }
       setState('done')
     } catch (e) {
-      setText(`Объяснение не получено: ${e.message}. Проверьте, что сервер API запущен.`)
+      setText(t('Объяснение не получено: {m}. Проверьте, что сервер API запущен.', { m: e.message }))
       setState('error')
     }
   }
@@ -140,21 +148,23 @@ export function Explain({ kind, facts }) {
           onClick={ask}
           className="rounded-md border border-cobalt px-3 py-1.5 text-sm font-medium text-cobalt hover:bg-cobalt-soft"
         >
-          Объяснить простым языком
+          {t('Объяснить простым языком')}
         </button>
       </div>
     )
   const note = !meta
-    ? 'Модель пишет объяснение…'
+    ? t('Модель пишет объяснение…')
     : meta.engine === 'template'
-      ? 'Локальная модель недоступна или ответ не прошёл проверку — показан шаблон по тем же цифрам.'
-      : `Сформулировано моделью ${meta.engine}${meta.cached ? ' (из кеша)' : ''}. Числа сверены с фактами. Это сигнал, а не вывод о нарушении.`
+      ? t('Локальная модель недоступна или ответ не прошёл проверку — показан шаблон по тем же цифрам.')
+      : t('Сформулировано моделью {e}{c}. Числа сверены с фактами. Это сигнал, а не вывод о нарушении.', {
+          e: meta.engine, c: meta.cached ? t(' (из кеша)') : '',
+        })
   return (
     <div className="mt-3 rounded-md bg-cobalt-soft p-3 text-sm leading-relaxed" aria-live="polite">
       <p className="whitespace-pre-line">{text || '…'}</p>
       {news && news.length > 0 && (
         <div className="mt-3 border-t border-line pt-2">
-          <p className="text-xs font-medium text-muted">Новости за период — гипотезы для проверки, не доказанная причина</p>
+          <p className="text-xs font-medium text-muted">{t('Новости за период — гипотезы для проверки, не доказанная причина')}</p>
           <ul className="mt-1 space-y-0.5 text-xs text-ink/80">
             {news.map((n) => <li key={n}>{n}</li>)}
           </ul>
@@ -166,12 +176,13 @@ export function Explain({ kind, facts }) {
 }
 
 export function Export({ s }) {
+  const { t } = useT()
   if (!s.id) return null
   const base = `/api/signals/${encodeURIComponent(s.id)}/export`
   return (
     <span className="flex items-center gap-3">
       <a className="text-cobalt underline underline-offset-4" href={`${base}?format=html`} target="_blank" rel="noreferrer">
-        Скачать карточку (печать в PDF)
+        {t('Скачать карточку (печать в PDF)')}
       </a>
       <a className="text-cobalt underline underline-offset-4" href={`${base}?format=csv`}>CSV</a>
     </span>

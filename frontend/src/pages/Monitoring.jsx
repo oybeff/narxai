@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { get, NATIONAL, fmt, pct } from '../api.js'
 import { PageHead, Section, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
+import { useT } from '../i18n/index.jsx'
 
 const COLORS = ['#14202E', '#1F4E8C', '#2A8C82', '#D9A21B', '#A8323E']
 const MAX = 5
@@ -16,6 +17,7 @@ function monthsAgo(n) {
 
 /** Price of one product in 3-5 chosen regions over 24 months. */
 function RegionTrend({ pid, unit, rows, allRegions }) {
+  const { t } = useT()
   const [picked, setPicked] = useState([])
   // defaults per product: the country, the capital and the most expensive region
   useEffect(() => {
@@ -41,8 +43,8 @@ function RegionTrend({ pid, unit, rows, allRegions }) {
     setPicked((p) => (p.includes(region) ? p.filter((r) => r !== region) : p.length < MAX ? [...p, region] : p))
 
   return (
-    <Section title="Динамика за 24 месяца" note={`выберите от 1 до ${MAX} регионов`} className="mb-10">
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Регионы на графике">
+    <Section title={t('Динамика за 24 месяца')} note={t('выберите от 1 до {n} регионов', { n: MAX })} className="mb-10">
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('Регионы на графике')}>
         {allRegions.map((r) => {
           const i = picked.indexOf(r)
           const on = i >= 0
@@ -59,13 +61,13 @@ function RegionTrend({ pid, unit, rows, allRegions }) {
               }`}
             >
               {on && <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: COLORS[i] }} />}
-              {r}
+              {t(r)}
             </button>
           )
         })}
       </div>
       {!picked.length ? (
-        <p className="py-8 text-muted">Выберите хотя бы один регион, чтобы увидеть график.</p>
+        <p className="py-8 text-muted">{t('Выберите хотя бы один регион, чтобы увидеть график.')}</p>
       ) : (
         <Status state={series} empty={() => !data.length}>
           {() => (
@@ -76,7 +78,7 @@ function RegionTrend({ pid, unit, rows, allRegions }) {
                     <CartesianGrid stroke="#DCE2E9" vertical={false} />
                     <XAxis dataKey="period" tick={{ fontSize: 12, fill: '#5B6878' }} minTickGap={40} />
                     <YAxis tick={{ fontSize: 12, fill: '#5B6878' }} width={64} domain={['auto', 'auto']} tickFormatter={(v) => fmt(v)} />
-                    <Tooltip formatter={(v, n) => [`${fmt(v)} сум`, n]} />
+                    <Tooltip formatter={(v, n) => [`${fmt(v)} ${t('сум')}`, t(n)]} />
                     {picked.map((r, i) => (
                       <Line key={r} isAnimationActive={false} dataKey={r} stroke={COLORS[i]} strokeWidth={2} dot={false} connectNulls />
                     ))}
@@ -93,6 +95,7 @@ function RegionTrend({ pid, unit, rows, allRegions }) {
 }
 
 export default function Monitoring() {
+  const { t, pn } = useT()
   const products = useApi(() => get('/products'), [])
   const [pid, setPid] = useState('siat-017')
   const cmp = useApi(() => get('/regions/compare', { product_id: pid }), [pid])
@@ -100,13 +103,13 @@ export default function Monitoring() {
 
   return (
     <>
-      <PageHead title="Цены по регионам">
+      <PageHead title={t('Цены по регионам')}>
         {products.data && (
           <Select
-            label="Товар"
+            label={t('Товар')}
             value={pid}
             onChange={setPid}
-            options={products.data.map((p) => ({ value: p.product_id, label: p.name_ru }))}
+            options={products.data.map((p) => ({ value: p.product_id, label: pn(p.name_ru) }))}
           />
         )}
       </PageHead>
@@ -114,24 +117,24 @@ export default function Monitoring() {
         {(d) => (
           <>
             <p className="mb-4 text-muted">
-              {d.name}, {d.period}. Средняя по республике: <b className="text-ink">{fmt(d.national_price)} {unit}</b>
+              {pn(d.name)}, {d.period}. {t('Средняя по республике')}: <b className="text-ink">{fmt(d.national_price)} {t(unit)}</b>
             </p>
             <RegionTrend pid={pid} unit={unit} rows={d.regions} allRegions={[NATIONAL, ...d.regions.map((r) => r.region).filter((r) => r !== NATIONAL)]} />
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-left text-[15px]">
                 <thead className="border-b border-line text-sm text-muted">
                   <tr>
-                    <th className="py-2 font-medium">Регион</th>
-                    <th className="py-2 text-right font-medium">Цена, {unit}</th>
-                    <th className="py-2 text-right font-medium">К средней по стране</th>
-                    <th className="py-2 text-right font-medium">За год</th>
+                    <th className="py-2 font-medium">{t('Регион')}</th>
+                    <th className="py-2 text-right font-medium">{t('Цена')}, {t(unit)}</th>
+                    <th className="py-2 text-right font-medium">{t('К средней по стране')}</th>
+                    <th className="py-2 text-right font-medium">{t('За год')}</th>
                     <th className="py-2"></th>
                   </tr>
                 </thead>
                 <tbody>
                   {d.regions.map((r) => (
                     <tr key={r.region} className="border-b border-line/70">
-                      <td className="py-2.5">{r.region}</td>
+                      <td className="py-2.5">{t(r.region)}</td>
                       <td className="py-2.5 text-right font-medium">{fmt(r.price)}</td>
                       <td className={`py-2.5 text-right ${r.vs_national_pct > 10 ? 'font-semibold text-pomegranate' : ''}`}>
                         {pct(r.vs_national_pct)}
@@ -142,7 +145,7 @@ export default function Monitoring() {
                           className="text-sm text-cobalt underline underline-offset-4"
                           to={`/product?pid=${pid}&region=${encodeURIComponent(r.region)}`}
                         >
-                          Почему такая цена
+                          {t('Почему такая цена')}
                         </Link>
                       </td>
                     </tr>
