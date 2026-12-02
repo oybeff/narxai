@@ -1,0 +1,376 @@
+{
+  "n": 112,
+  "tp": 34,
+  "fp": 11,
+  "fn": 15,
+  "tn": 52,
+  "precision": 0.756,
+  "recall": 0.694,
+  "f1": 0.723,
+  "errors": [
+    {
+      "raw": "⚡️МУКА ПШЕНИЧНАЯ ВЫСШИЙ СОРТ Arzon, 2КГ",
+      "canonical_id": "siat-011",
+      "label": 1,
+      "got": {
+        "canonical_id": "siat-011",
+        "score": 85.3,
+        "status": "review",
+        "reason": "best alias 'muka pshenichnaya visshego sorta'",
+        "candidate": "siat-011",
+        "unit_class": "mass",
+        "qty_base": 2000.0
+      }
+    },
+    {
+      "raw": "⚡️Bugʻdoy uni oliy navli Arzon, 2kg",
+      "canonical_id": "siat-011",
+      "label": 1,
+      "got": {
+        "canonical_id": "siat-0004",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'bug'doy'",
+        "candidate": "siat-0004",
+        "unit_class": "mass",
+        "qty_base": 2000.0
+      }
+    },
+    {
+      "raw": "Un Makfa oliy nav 1kg",
+      "canonical_id": "siat-011",
+      "label": 1,
+      "got": {
+        "canonical_id": "siat-011",
+        "score": 73.3,
+        "status": "review",
+        "reason": "best alias 'oliy navli un'",
+        "candidate": "siat-011",
+        "unit_class": "mass",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "👍Bug'doy uni Turon oliy nav 2kg",
+      "canonical_id": "siat-011",
+      "label": 1,
+      "got": {
+        "canonical_id": "siat-0004",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'bug'doy'",
+        "candidate": "siat-0004",
+        "unit_class": "mass",
+        "qty_base": 2000.0
+      }
+    },
+    {
+      "raw": "⚡️МУКА ПШЕНИЧНАЯ 1-СОРТ Arzon, 2КГ",
+      "canonical_id": "siat-0012",
+      "label": 1,
+      "got": {
+        "canonical_id": "siat-0012",
+        "score": 77.0,
+        "status": "review",
+        "reason": "best alias 'muka pshenichnaya pervogo sorta'",
+        "candidate": "siat-0012",
+        "unit_class": "mass",
+        "qty_base": 2000.0
+      }
+    },
+    {
+      "raw": "⚡️Bugʻdoy uni 1-nav Arzon, 2kg",
+      "canonical_id": "siat-0012",
+      "label": 1,
+      "got": {
+        "canonical_id": "siat-0004",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'bug'doy'",
+        "candidate": "siat-0004",
+        "unit_class": "mass",
+        "qty_base": 2000.0
+      }
+    },
+    {
+      "raw": "Хлеб тостерный белый 365 kun 600г",
+      "canonical_id": "siat-013",
+      "label": 1,
+      "got": {
+        "canonical_id": null,
+        "score": 45.6,
+        "status": "none",
+        "reason": "best alias 'xleb pshenichniy iz muki 1 go sorta'",
+        "candidate": "siat-013",
+        "unit_class": "mass",
+        "qty_base": 600.0
+      }
+    },
+    {
+      "raw": "Oq non 365 kun toster uchun 600g",
+      "canonical_id": "siat-013",
+      "label": 1,
+      "got": {
+        "canonical_id": null,
+        "score": 43.1,
+        "status": "none",
+        "reason": "best alias '1 nav bug'doy unidan non'",
+        "candidate": "siat-013",
+        "unit_class": "mass",
+        "qty_base": 600.0
+      }
+    },
+    {
+      "raw": "⚡️Pechenye shakar va kakaо. 365kun 250g",
+      "canonical_id": "siat-073",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-073",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'shakar'",
+        "candidate": "siat-073",
+        "unit_class": "mass",
+        "qty_base": 250.0
+      }
+    },
+    {
+      "raw": "Слив. масло PRESIDENT 125г",
+      "canonical_id": "siat-037",
+      "label": 1,
+      "got": {
+        "canonical_id": null,
+        "score": 62.5,
+        "status": "none",
+        "reason": "best alias 'myaso ptitsi'",
+        "candidate": "siat-022",
+        "unit_class": "mass",
+        "qty_base": 125.0
+      }
+    },
+    {
+      "raw": "Слив. масло Musaffo 82,5% 200г",
+      "canonical_id": "siat-037",
+      "label": 1,
+      "got": {
+        "canonical_id": null,
+        "score": 55.6,
+        "status": "none",
+        "reason": "best alias 'maslo slivochnoe'",
+        "candidate": "siat-037",
+        "unit_class": "mass",
+        "qty_base": 200.0
+      }
+    },
+    {
+      "raw": "Молоко KALLEH 3% 1000гр",
+      "canonical_id": "siat-027",
+      "label": 1,
+      "got": {
+        "canonical_id": null,
+        "score": 100.0,
+        "status": "none",
+        "reason": "unit mismatch: mass vs l",
+        "candidate": "siat-027",
+        "unit_class": "mass",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "Sut Kalleh 3% 1kg",
+      "canonical_id": "siat-027",
+      "label": 1,
+      "got": {
+        "canonical_id": null,
+        "score": 100.0,
+        "status": "none",
+        "reason": "unit mismatch: mass vs l",
+        "candidate": "siat-027",
+        "unit_class": "mass",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "Кокосовое молоко ALPRO с рисом 0,9% 1л",
+      "canonical_id": "siat-027",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-027",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'moloko'",
+        "candidate": "siat-027",
+        "unit_class": "volume",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "Миндальное молоко ALPRO 1,1% 1л",
+      "canonical_id": "siat-027",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-027",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'moloko'",
+        "candidate": "siat-027",
+        "unit_class": "volume",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "Соевое молоко ALPRO вкус ванила 1,7% 1л",
+      "canonical_id": "siat-027",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-027",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'moloko'",
+        "candidate": "siat-027",
+        "unit_class": "volume",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "КОНФЕТЫ ПТИЧЬЕ МОЛОКО ШОКОЛАД ВЕС",
+      "canonical_id": "siat-027",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-027",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'moloko'",
+        "candidate": "siat-027",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "Печенье ЛЮБЯТОВО топлёное молоко",
+      "canonical_id": "siat-027",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-027",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'moloko'",
+        "candidate": "siat-027",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "Tovuq tuxumi 365 kun 10 dona",
+      "canonical_id": "siat-034",
+      "label": 1,
+      "got": {
+        "canonical_id": null,
+        "score": 55.55555555555556,
+        "status": "none",
+        "reason": "unit mismatch: count vs kg",
+        "candidate": "siat-022",
+        "unit_class": "count",
+        "qty_base": 10.0
+      }
+    },
+    {
+      "raw": "Chips kartoshka CHEERS qisqichbaqa,210g",
+      "canonical_id": "siat-069",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-069",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'kartoshka'",
+        "candidate": "siat-069",
+        "unit_class": "mass",
+        "qty_base": 210.0
+      }
+    },
+    {
+      "raw": "Чипсы карт. Lay's Сметана и Лук 70г",
+      "canonical_id": "siat-066",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-066",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'luk'",
+        "candidate": "siat-066",
+        "unit_class": "mass",
+        "qty_base": 70.0
+      }
+    },
+    {
+      "raw": "Chips Cheers ko'k piyoz 210g",
+      "canonical_id": "siat-066",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-066",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'piyoz'",
+        "candidate": "siat-066",
+        "unit_class": "mass",
+        "qty_base": 210.0
+      }
+    },
+    {
+      "raw": "⚡️Куриное филе Arzon, вес",
+      "canonical_id": "siat-022",
+      "label": 1,
+      "got": {
+        "canonical_id": null,
+        "score": 70.0,
+        "status": "none",
+        "reason": "best alias 'kurinoe myaso'",
+        "candidate": "siat-022",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "⚡️Tovuq toʻshi Arzon, kg",
+      "canonical_id": "siat-022",
+      "label": 1,
+      "got": {
+        "canonical_id": null,
+        "score": 71.0,
+        "status": "none",
+        "reason": "best alias 'tovuq go'shti'",
+        "candidate": "siat-022",
+        "unit_class": "mass",
+        "qty_base": 1000.0
+      }
+    },
+    {
+      "raw": "Йогурт пить Lactel со вк.груши 1% 280г",
+      "canonical_id": "siat-041",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-041",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'grushi'",
+        "candidate": "siat-041",
+        "unit_class": "mass",
+        "qty_base": 280.0
+      }
+    },
+    {
+      "raw": "Yog. ich. Lactel nok ta'mli 1% 280g",
+      "canonical_id": "siat-041",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-041",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'nok'",
+        "candidate": "siat-041",
+        "unit_class": "mass",
+        "qty_base": 280.0
+      }
+    }
+  ]
+}

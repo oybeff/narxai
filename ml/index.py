@@ -1,4 +1,8 @@
-"""Fixed-basket price index (Laspeyres):  I(t) = sum p(t)*q / sum p(0)*q * 100.
+"""Fixed-basket price index (Lowe):  I(t) = sum p(t)*q / sum p(0)*q * 100.
+
+q are the OFFICIAL monthly basket quantities (NarxStat, period b), prices are compared with the base
+month 0 = 2022-01; quantities from a period b != 0 make this a Lowe index, not Laspeyres
+(ILO/IMF CPI Manual 2020, ch. 1 and 15; docs/METHODOLOGY.md §6).
 
 NOT the official CPI — an internal monitoring index on SIAT dehkan-market prices.
 Rules (ТЗ): same basket and units for every region; show coverage and base period;
@@ -73,7 +77,7 @@ def basket_index(prices_wide: pd.DataFrame, basket: dict[str, float] | None = No
         ok = pt.notna() & p0.notna()
         if not ok.any():
             continue
-        # chain-free Laspeyres on the observed subset, coverage = weight share observed
+        # chain-free Lowe index on the observed subset, coverage = weight share observed
         num = (pt[ok] * w[ok]).sum()
         den = (p0[ok] * w[ok]).sum()
         coverage = float((p0[ok] * w[ok]).sum() / (p0 * w).sum())

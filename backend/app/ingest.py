@@ -9,7 +9,7 @@ import argparse
 import json
 from datetime import date, datetime, timezone
 
-from backend.app.collectors import cbu, demo_stores, siat
+from backend.app.collectors import cbu, demo_stores, narxstat, siat
 from backend.app.core import db
 from backend.app.core.config import NATIONAL_REGION, PROCESSED_DIR, RAW_DIR
 from backend.app.signals_store import rebuild_signals
@@ -69,6 +69,26 @@ def import_factors(con, offline: bool) -> None:
         _log(con, f"siat:{siat.CPI_MONTHLY_DATASET}", started, "error", 0, str(e))
 
 
+def import_narxstat(con, offline: bool) -> None:
+    """Weekly official prices (narx.stat.uz), own source + frequency; raw answer cached for --offline."""
+    started = datetime.now(timezone.utc).isoformat()
+    cache = RAW_DIR / "narxstat_dataset.json"
+    try:
+        if offline and cache.exists():
+            rows = narxstat.rows_from_dataset(json.loads(cache.read_text(encoding="utf-8")))
+        else:
+            d = narxstat.fetch_dataset()
+            cache.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+            rows = narxstat.rows_from_dataset(d)
+        con.execute("DELETE FROM prices WHERE source_id='narxstat'")
+        n = db.upsert_prices(con, rows)
+        _log(con, "narxstat", started, "ok", n, "weekly prices, narx.stat.uz")
+        print(f"  narxstat rows={n} (weekly)")
+    except Exception as e:
+        _log(con, "narxstat", started, "error", 0, str(e))
+        print(f"  narxstat ERROR {e}")
+
+
 def canonical_products(con) -> list[dict]:
     df = db.read_df(con, "SELECT DISTINCT canonical_id, name_ru, name_uz, unit FROM prices "
                          "WHERE source_id LIKE 'siat:%' AND region=?", (NATIONAL_REGION,))
@@ -108,6 +128,8 @@ def main() -> None:
         import_siat(con)
         print("Factors:")
         import_factors(con, a.offline)
+        print("NarxStat weekly:")
+        import_narxstat(con, a.offline)
         if not a.no_demo:
             print("Demo stores:")
             import_demo(con)

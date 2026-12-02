@@ -91,3 +91,22 @@
 | `GET /api/marketplaces/offers/{id}` | история цены карточки | `history[]{observed_at, price_uzs, regular_price_uzs, price_type}`, `evidence` |
 | `GET /api/marketplaces/ads` | проверка рекламы кредитов (демо) | `ads[]{advertiser, text, verdict: violation_risk/incomplete/ok/not_applicable, warning_share_pct, findings[]{rule, ok, text}}` |
 | `POST /api/marketplaces/ads/check` `{text, warning_area_pct?}` | вставить текст рекламы и проверить | как один элемент `ads[]` |
+
+## Weekly API (NarxStat, `backend/app/api/weekly.py`)
+
+Источник: narx.stat.uz (Нацкомстат), открытый API без ключа. В таблице `prices`: `source_id='narxstat'`,
+`frequency='weekly'`, `price_type='aggregate'`, `canonical_id` = товар SIAT (маппинг 30 кодов —
+`backend/app/collectors/narxstat.py:PRODUCT_MAP`; топливо пропущено). 14 регионов + «Республика Узбекистан»,
+недели с 2021-01-06. Пропущенная неделя (0 в API) не заполняется. **Недельные ряды никогда не смешиваются
+с месячными SIAT** — отдельные эндпоинты, отдельные графики.
+
+| Эндпоинт | Ответ |
+|---|---|
+| `GET /api/basket` | `{source, live, fetched_at, n_items, excluded[], items:[{product_id, name, qty_month}]}` — официальная корзина, живой запрос (кеш 6 ч); при недоступности API `live=false` и встроенная копия |
+| `GET /api/weekly/latest?region=` | `{items:[{product_id, name, week, price, wow_pct, m4w_pct, y52w_pct, min_region, min_price, max_region, max_price}]}` |
+| `GET /api/weekly/prices?product_id=&region=&last_n=156` | `{series:[{week, price, min, min_region, max, max_region}]}` — линия + коридор по регионам |
+| `GET /api/weekly/anomalies?weeks=8&region=&threshold=3.5` | `{count, signals:[{type:"weekly_jump", product_id, name, region, week, z, direction, change_pct, price, prev_price, prev_week, seasonal_norm_pct, peers_median_change_pct, scope:"local"/"market-wide", severity, source}], disclaimer}` |
+
+`/api/index` теперь отдаёт `basket_source` (живой запрос или встроенная копия). Месячные `price_jump`
+из `/api/anomalies` получили поля эпизода: `reversal_of`, `peak_period`, `peak_price`, `pre_peak_price`,
+`peak_change_pct`, `note` — когда месяц отменяет скачок предыдущего, аномалия — месяц-пик.

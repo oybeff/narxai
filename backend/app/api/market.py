@@ -15,7 +15,7 @@ from backend.app.collectors import market_sources as ms
 from backend.app.core.config import RAW_DIR
 from ml import market as mk
 from ml import marketplace as mp
-from ml.index import DEFAULT_BASKET
+from backend.app.collectors.narxstat import current_basket
 
 router = APIRouter(prefix="/api", tags=["market"])
 DISCLAIMER = "Сигнал требует проверки специалистом и не является выводом о нарушении закона."
@@ -99,7 +99,7 @@ def inflation(period: str | None = None, months: int = Query(1, ge=1, le=12), re
     m._check_region(region)
     w = m.region_wide(region)
     t = pd.Timestamp(period) if period else w.dropna(how="all").index.max()
-    total, items = mk.contributions(w, DEFAULT_BASKET, t, months)
+    total, items = mk.contributions(w, current_basket()[0], t, months)
     names = _names()
     for it in items:
         it["name"] = names.get(it["product_id"], it["product_id"])
@@ -107,8 +107,8 @@ def inflation(period: str | None = None, months: int = Query(1, ge=1, le=12), re
     return m._clean({"region": region, "period": t.strftime("%Y-%m"), "months": months,
                      "basket_change_pct": total, "items": items,
                      "formula": "C_i = q_i·(p_i,t − p_i,t−k) / Σ q_j·p_j,t−k × 100; сумма C_i = изменение индекса корзины",
-                     "weights": "официальные веса групп ИПЦ (stat.uz, набор 1287), см. docs/METHODOLOGY.md §6",
-                     "cpi_check": mk.basket_vs_cpi(m.region_wide(mk.NATIONAL), DEFAULT_BASKET, cpi) if len(cpi) else None})
+                     "weights": current_basket()[1],
+                     "cpi_check": mk.basket_vs_cpi(m.region_wide(mk.NATIONAL), current_basket()[0], cpi) if len(cpi) else None})
 
 
 @router.get("/market/inflation/product")

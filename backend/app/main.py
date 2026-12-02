@@ -21,7 +21,7 @@ from ml import explain as ex
 from ml import factors as fx
 from ml import matching
 from ml import promo as pr
-from ml.index import DEFAULT_BASKET, basket_index
+from ml.index import basket_index
 from ml.series import factors as load_factors
 from ml.series import monthly_panel, wide
 
@@ -43,6 +43,10 @@ app.include_router(signals_router)
 from backend.app.api.market import router as market_router  # noqa: E402
 
 app.include_router(market_router)
+from backend.app.api.weekly import router as weekly_router  # noqa: E402
+
+app.include_router(weekly_router)
+from backend.app.collectors.narxstat import current_basket  # noqa: E402
 
 
 # ---------------------------------------------------------------- data cache
@@ -159,7 +163,7 @@ def get_products():
     p["first"] = p["first"].dt.strftime("%Y-%m")
     p["last"] = p["last"].dt.strftime("%Y-%m")
     p["unit_label"] = p["unit"].map(_unit_label)
-    p["in_basket"] = p["product_id"].isin(DEFAULT_BASKET)
+    p["in_basket"] = p["product_id"].isin(current_basket()[0])
     return p.to_dict("records")
 
 
@@ -210,7 +214,8 @@ def regions_compare(product_id: str, period: str | None = None):
 @app.get("/api/index")
 def get_index(region: str = NATIONAL_REGION, base_period: str | None = None):
     _check_region(region)
-    idx = basket_index(region_wide(region), DEFAULT_BASKET, base_period)
+    basket, bmeta = current_basket()
+    idx = basket_index(region_wide(region), basket, base_period)
     if idx.empty:
         return {"region": region, "status": "unavailable", "reason": "basket not observed"}
     series = [{"period": r["period"].strftime("%Y-%m"), "index": r["index"], "coverage": r["coverage"],
@@ -218,9 +223,10 @@ def get_index(region: str = NATIONAL_REGION, base_period: str | None = None):
     last = series[-1]
     yoy = next((s for s in series if s["period"] == (pd.Timestamp(last["period"]) - pd.DateOffset(years=1)).strftime("%Y-%m")), None)
     return {"region": region, "base_period": idx.attrs["base_period"], "frequency": "monthly",
-            "note": "Внутренний индекс фиксированной корзины (Ласпейрес) на ценах SIAT. Не официальный ИПЦ. "
-                    "Веса корзины — временные, утверждает экономист.",
-            "basket": [{"product_id": k, "name": _pname(k), "weight": v} for k, v in DEFAULT_BASKET.items()],
+            "note": "Внутренний индекс фиксированной корзины (индекс Лоу) на ценах SIAT, веса — официальная "
+                    "потребительская корзина NarxStat. Не официальный ИПЦ.",
+            "basket_source": bmeta,
+            "basket": [{"product_id": k, "name": _pname(k), "weight": v} for k, v in basket.items()],
             "last": last, "yoy_pct": round((last["index"] / yoy["index"] - 1) * 100, 2) if yoy else None,
             "series": series}
 
@@ -229,7 +235,7 @@ def get_index(region: str = NATIONAL_REGION, base_period: str | None = None):
 def index_by_region(months: int = 12):
     out = []
     for reg in sorted(set(panel()["region"])):
-        idx = basket_index(region_wide(reg), DEFAULT_BASKET)
+        idx = basket_index(region_wide(reg), current_basket()[0])
         if len(idx) <= months:
             continue
         a, b = idx.iloc[-1 - months], idx.iloc[-1]
@@ -439,6 +445,7 @@ def _warm_llm() -> None:
     threading.Thread(target=ex.warm_up, daemon=True).start()
 
     def _warm_data():  # build the heavy in-memory caches before the first visitor
+        current_basket()  # live NarxStat basket (8 s timeout, built-in copy otherwise)
         panel(), products(), sku_daily()
         region_fits(NATIONAL_REGION)
         get_anomalies(region=NATIONAL_REGION, months=12, types="unexplained,price_jump,regional_outlier")
