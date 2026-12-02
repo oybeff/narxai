@@ -1,0 +1,20 @@
+{
+  "model": "qwen3:14b",
+  "measured_at": "2026-12-02 15:21",
+  "total": 122,
+  "cached": 114,
+  "first_try": 3,
+  "after_retry": 1,
+  "failed": 4,
+  "llm_error": 0,
+  "validated_share_total": 0.967,
+  "pass_rate_first_try": 0.375,
+  "pass_rate_with_retry": 0.5,
+  "latency_p50_s": 9.34,
+  "latency_p95_s": 25.6,
+  "failure_reasons": {
+    "числа, которых нет в фактах": 2,
+    "валюта не сум": 2
+  },
+  "note": "Проверка: каждое число ответа есть в фактах, валюта — сум, нет утверждений о нарушении. Не прошедшие проверку ответы заменяются шаблоном и не кешируются."
+}
