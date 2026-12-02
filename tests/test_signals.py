@@ -1,8 +1,11 @@
-"""H1 signal cards: id stability (pure) + API smoke tests on the real local database."""
+"""H1 signal cards + H2 export: id stability (pure) + API tests on the real local database."""
+import csv
+import io
 import time
 
 import pytest
 
+from backend.app.api.signals import DISCLAIMER, TYPE_LABELS
 from backend.app.core.config import DB_PATH
 from backend.app.signals_store import signal_id
 
@@ -100,6 +103,58 @@ def test_get_signal_detail_or_404(client, rebuilt):
     assert body["id"] == sid
     assert "price_history" in body and "factor_decomposition" in body
     assert "не является выводом о нарушении" in body["disclaimer"]
+
+
+def _first(client, type_: str) -> dict | None:
+    s = client.get(f"/api/signals?months=60&type={type_}").json()["signals"]
+    return s[0] if s else None
+
+
+def test_export_html_is_a_printable_card(client, rebuilt):
+    """H2: self-contained page with evidence, source, unit, explanation and the disclaimer."""
+    s = _first(client, "unexplained,price_jump,regional_outlier")
+    if s is None:
+        pytest.skip("no monthly signals on this snapshot")
+    r = client.get(f"/api/signals/{s['id']}/export?format=html")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    html = r.text
+    assert html.startswith("<!DOCTYPE html>") and "</html>" in html
+    assert "не является выводом о нарушении" in html
+    assert s["name"] in html and "SIAT" in html          # товар и источник
+    assert "История цены" in html and "сум" in html      # история и валюта с единицей
+    assert s["type"] not in html                          # тип по-русски, не техническим именем
+    assert TYPE_LABELS[s["type"]] in html
+
+
+def test_export_csv_opens_in_excel(client, rebuilt):
+    s = _first(client, "unexplained,price_jump,regional_outlier")
+    if s is None:
+        pytest.skip("no monthly signals on this snapshot")
+    r = client.get(f"/api/signals/{s['id']}/export?format=csv")
+    assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
+    assert r.content.startswith(b"\xef\xbb\xbf")  # UTF-8 BOM, else Excel mangles Cyrillic
+    rows = list(csv.reader(io.StringIO(r.content.decode("utf-8-sig"))))
+    flat = {r[0]: r[1] for r in rows if len(r) > 1}
+    assert flat["id"] == s["id"] and flat["тип сигнала"] == TYPE_LABELS[s["type"]]
+    assert flat["disclaimer"] == DISCLAIMER
+
+
+def test_store_export_never_mixes_daily_with_monthly(client, rebuilt):
+    """ТЗ: daily store prices and the monthly SIAT series are different frequencies and must not
+    stand in one card; synthetic data must be labelled in Russian."""
+    s = _first(client, "promo_check,store_spike")
+    if s is None:
+        pytest.skip("no store signals on this snapshot")
+    card = client.get(f"/api/signals/{s['id']}").json()
+    assert card["price_history"] == [] and card["factor_decomposition"] is None
+    assert card["history_region"] is None and card["frequency_note"]
+
+    html = client.get(f"/api/signals/{s['id']}/export?format=html").text
+    assert "СИНТЕТИЧЕСКИЕ ДАННЫЕ" in html
+    assert "Разложение по факторам" not in html
+    assert "месячные" not in html.split("<h2>История цены</h2>")[0]
+    assert "Ряды разной частоты" in html
+    assert "СИНТЕТИЧЕСКИЕ ДАННЫЕ" in client.get(f"/api/signals/{s['id']}/export?format=csv").content.decode("utf-8-sig")
 
 
 def test_anomaly_cards_carry_export_id():
