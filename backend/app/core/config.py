@@ -27,7 +27,9 @@ DB_PATH = Path(os.getenv("NARXAI_DB", str(DATA_DIR / "narxai.db")))
 
 # Local LLM (Ollama). Runs on the team-lead PC; teammates point OLLAMA_URL at it
 # (LAN / tunnel). If unreachable, the API falls back to rule-based explanations.
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
+# 127.0.0.1, not "localhost": on Windows "localhost" tries IPv6 ::1 first and every Ollama request
+# waited ~2.1 s for the fallback (measured 2.51 s vs 0.38 s for /api/tags)
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").replace("//localhost", "//127.0.0.1")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3:14b")
 OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "bge-m3")
 LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "120"))

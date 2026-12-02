@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from backend.app.collectors import narxstat
 from backend.app.core import db
+from backend.app.core.respcache import cached
 from ml import weekly as wk
 from ml.series import weekly_panel
 
@@ -47,6 +48,7 @@ def basket():
 
 
 @router.get("/weekly/latest")
+@cached
 def weekly_latest(region: str = narxstat.NATIONAL):
     w = _weekly()
     if w.empty:
@@ -56,6 +58,7 @@ def weekly_latest(region: str = narxstat.NATIONAL):
 
 
 @router.get("/weekly/prices")
+@cached
 def weekly_prices(product_id: str, region: str = narxstat.NATIONAL, last_n: int = Query(156, ge=8, le=320)):
     _main()._check_product(product_id)
     rows = wk.weekly_series(_weekly(), product_id, region, last_n)
@@ -68,14 +71,9 @@ def weekly_prices(product_id: str, region: str = narxstat.NATIONAL, last_n: int 
 
 
 @router.get("/weekly/anomalies")
+@cached
 def weekly_anomalies(weeks: int = Query(8, ge=1, le=52), region: str | None = None,
                      threshold: float = Query(3.5, ge=2, le=10)):
-    key = ("anom", weeks, region, threshold)
-    hit = _cache.get(key)
-    if hit and time.time() - hit[1] < 3600:
-        sig = hit[0]
-    else:
-        sig = wk.weekly_jumps(_weekly(), _names(), threshold, weeks, region)
-        _cache[key] = (sig, time.time())
+    sig = wk.weekly_jumps(_weekly(), _names(), threshold, weeks, region)
     return _main()._clean({"source": "NarxStat weekly", "frequency": "weekly", "weeks": weeks, "threshold_z": threshold,
                            "count": len(sig), "signals": sig, "disclaimer": DISCLAIMER})

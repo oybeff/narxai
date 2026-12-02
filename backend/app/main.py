@@ -13,6 +13,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from backend.app.core import db
+from backend.app.core.respcache import cached
 from backend.app.core.config import (MAD_Z_THRESHOLD, NATIONAL_REGION, PROCESSED_DIR,
                                      UNEXPLAINED_Z_THRESHOLD)
 from backend.app.factor_info import FACTOR_INFO, VALUE_FOR_PEOPLE
@@ -46,6 +47,9 @@ app.include_router(market_router)
 from backend.app.api.weekly import router as weekly_router  # noqa: E402
 
 app.include_router(weekly_router)
+from backend.app.api.stores import router as stores_router  # noqa: E402
+
+app.include_router(stores_router)
 from backend.app.collectors.narxstat import current_basket  # noqa: E402
 
 
@@ -137,7 +141,20 @@ def health():
             "rows_daily_demo": int(len(sku_daily())),
             "last_observation": p["period"].max().strftime("%Y-%m") if len(p) else None,
             "frequency": "monthly (SIAT)", "currency": "UZS", "import_errors_last_run": errors,
-            "llm": ex.llm_status()}
+            "llm": _llm_status()}
+
+
+_llm_cache: dict = {}
+
+
+def _llm_status() -> dict:
+    """Ollama reachability, re-checked at most once a minute (a down host cost 2.5 s per /api/health)."""
+    import time as _t
+    c = _llm_cache.get("s")
+    if c is None or _t.time() - c[1] > 60:
+        c = (ex.llm_status(), _t.time())
+        _llm_cache["s"] = c
+    return c[0]
 
 
 @app.get("/api/sources")
@@ -212,6 +229,7 @@ def regions_compare(product_id: str, period: str | None = None):
 
 
 @app.get("/api/index")
+@cached
 def get_index(region: str = NATIONAL_REGION, base_period: str | None = None):
     _check_region(region)
     basket, bmeta = current_basket()
@@ -232,6 +250,7 @@ def get_index(region: str = NATIONAL_REGION, base_period: str | None = None):
 
 
 @app.get("/api/index/regions")
+@cached
 def index_by_region(months: int = 12):
     out = []
     for reg in sorted(set(panel()["region"])):
@@ -274,6 +293,7 @@ def factors_info():
 
 
 @app.get("/api/anomalies")
+@cached
 def get_anomalies(region: str = NATIONAL_REGION, months: int = Query(12, ge=1, le=60),
                   types: str = "unexplained,price_jump,regional_outlier"):
     _check_region(region)
@@ -449,6 +469,14 @@ def _warm_llm() -> None:
         panel(), products(), sku_daily()
         region_fits(NATIONAL_REGION)
         get_anomalies(region=NATIONAL_REGION, months=12, types="unexplained,price_jump,regional_outlier")
+        # the heavy dashboard answers, computed once so the first visitor does not wait
+        from backend.app.api import market as _mk, stores as _st, weekly as _wk
+        for f in (get_index, index_by_region, _mk.supply_overview, _mk.inflation, _mk.world_overview,
+                  _mk.neighbours_overview, _mk.rise_flags, _wk.weekly_latest, _wk.weekly_anomalies, _st.snapshot):
+            try:
+                f()
+            except Exception as e:  # a missing optional source must not stop the warm-up
+                print(f"warm-up {f.__name__}: {type(e).__name__}: {e}")
 
     threading.Thread(target=_warm_data, daemon=True).start()
 

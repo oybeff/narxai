@@ -13,6 +13,7 @@ from pydantic import BaseModel
 
 from backend.app.collectors import market_sources as ms
 from backend.app.core.config import RAW_DIR
+from backend.app.core.respcache import cached
 from ml import market as mk
 from ml import marketplace as mp
 from backend.app.collectors.narxstat import current_basket
@@ -64,6 +65,7 @@ def _product(pid: str) -> str:
 
 # ---------------------------------------------------------------- highest / lowest
 @router.get("/market/corridor")
+@cached
 def corridor(product_id: str, date_from: str | None = None, store_date_from: str | None = None):
     """Monthly SIAT corridor across regions + (separately) daily store corridor if stores carry the item."""
     name = _product(product_id)
@@ -76,6 +78,7 @@ def corridor(product_id: str, date_from: str | None = None, store_date_from: str
 
 # ---------------------------------------------------------------- supply vs demand
 @router.get("/market/supply")
+@cached
 def supply(product_id: str, region: str = mk.NATIONAL):
     name = _product(product_id)
     out = mk.supply_demand(_production(), _main().panel(), product_id, region)
@@ -83,6 +86,7 @@ def supply(product_id: str, region: str = mk.NATIONAL):
 
 
 @router.get("/market/supply/regions")
+@cached
 def supply_regions(product_id: str, year: int | None = None):
     """Where more / less is produced (output by region, share, y/y) next to the regional price."""
     name = _product(product_id)
@@ -92,6 +96,7 @@ def supply_regions(product_id: str, year: int | None = None):
 
 
 @router.get("/market/supply/overview")
+@cached
 def supply_overview():
     """Latest year per product: market state; persistent shortage on top (where investment is needed)."""
     rows = mk.supply_overview(_production(), _main().panel(), _names())
@@ -102,6 +107,7 @@ def supply_overview():
 
 # ---------------------------------------------------------------- inflation
 @router.get("/market/inflation")
+@cached
 def inflation(period: str | None = None, months: int = Query(1, ge=1, le=12), region: str = mk.NATIONAL):
     """Basket change over `months` to `period` and each product's contribution (p.p.); CPI reconciliation."""
     m = _main()
@@ -121,6 +127,7 @@ def inflation(period: str | None = None, months: int = Query(1, ge=1, le=12), re
 
 
 @router.get("/market/inflation/product")
+@cached
 def inflation_product(product_id: str, region: str = mk.NATIONAL, last_n: int = Query(36, ge=12, le=160)):
     name = _product(product_id)
     m = _main()
@@ -131,6 +138,7 @@ def inflation_product(product_id: str, region: str = mk.NATIONAL, last_n: int = 
 
 # ---------------------------------------------------------------- world
 @router.get("/market/world")
+@cached
 def world(product_id: str):
     name = _product(product_id)
     out = mk.world_compare(_world(), _main().region_wide(mk.NATIONAL), _usd(), product_id)
@@ -138,6 +146,7 @@ def world(product_id: str):
 
 
 @router.get("/market/world/overview")
+@cached
 def world_overview():
     w = _world()
     pids = sorted({p for ps in w["products"].dropna() for p in str(ps).split(",") if p})
@@ -154,6 +163,7 @@ def world_overview():
 
 # ---------------------------------------------------------------- neighbours
 @router.get("/market/neighbours")
+@cached
 def neighbours(product_id: str):
     name = _product(product_id)
     return _main()._clean({"name": name, **mk.neighbours_compare(_neighbours(), _usd(), product_id),
@@ -161,6 +171,7 @@ def neighbours(product_id: str):
 
 
 @router.get("/market/neighbours/overview")
+@cached
 def neighbours_overview():
     rows = []
     for pid in sorted(_neighbours()["product_id"].unique()):
@@ -174,6 +185,7 @@ def neighbours_overview():
 
 # ---------------------------------------------------------------- >20 % rises
 @router.get("/market/rise-flags")
+@cached
 def rise_flags(threshold: float = Query(mk.RISE_FLAG_PCT, ge=5, le=200), region: str = mk.NATIONAL):
     m = _main()
     m._check_region(region)

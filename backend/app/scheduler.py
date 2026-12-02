@@ -52,6 +52,8 @@ def run_import(reason: str = "manual") -> dict:
         with db.session() as con:
             before = _last_observation(con)
             ingest.import_siat(con)
+            ingest.import_narxstat(con, offline=False)  # weekly official prices (own source/frequency)
+            ingest.import_stores(con)
             # factors: CPI from SIAT, USD incrementally (last 13 months) from CBU
             started = datetime.now(timezone.utc).isoformat()
             try:
@@ -109,6 +111,11 @@ def _reset_api_caches() -> None:
 
     for fn in (main.panel, main.fac, main.products, main.region_wide, main.region_fits, main.sku_daily):
         fn.cache_clear()
+    from backend.app.api import weekly
+    from backend.app.core import respcache
+
+    weekly._cache.clear()
+    respcache.clear()
 
 
 def _loop() -> None:
