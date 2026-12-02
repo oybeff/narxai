@@ -10,9 +10,11 @@ const Product = lazy(() => import('./pages/Product.jsx'))
 const Signals = lazy(() => import('./pages/Signals.jsx'))
 const Promo = lazy(() => import('./pages/Promo.jsx'))
 const Sources = lazy(() => import('./pages/Sources.jsx'))
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
 
 const NAV = [
   ['/', 'Обзор'],
+  ['/dashboard', 'Панель инспектора'],
   ['/monitoring', 'Мониторинг'],
   ['/product', 'Карточка товара'],
   ['/signals', 'Сигналы'],
@@ -66,6 +68,7 @@ export default function App() {
         <Suspense fallback={<p className="py-10 text-muted">{t('Загружаем страницу…')}</p>}>
         <Routes>
           <Route path="/" element={<Overview />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/monitoring" element={<Monitoring />} />
           <Route path="/product" element={<Product />} />
           <Route path="/signals" element={<Signals />} />

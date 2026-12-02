@@ -34,6 +34,9 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 from backend.app.api.news import router as news_router  # noqa: E402
 
 app.include_router(news_router)
+from backend.app.api.priceguard import router as priceguard_router  # noqa: E402
+
+app.include_router(priceguard_router)
 from backend.app.api.imports import router as import_router  # noqa: E402
 
 app.include_router(import_router)

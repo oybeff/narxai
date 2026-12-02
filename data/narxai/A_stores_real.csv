@@ -1,0 +1,56 @@
+date,region,category,canonical_product_id,product_name,merchant_id,current_price,old_price,min_price_30d,price_lag,price_type,frequency,unit,pack_qty,usd_uzs,usd_source,external_price_idx,basket_qty,basket_weight,source_id,source_url,is_demo
+2026-12-02,г. Ташкент,,,"Мандарин мини Из Корзинки, вес",korzinka,21490,28890,,,sku_promo,snapshot,,,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"Круассан мини 7 Days сгущен.молока, 200г",korzinka,17990,27490,,,sku_promo,snapshot,kg,200,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,Чипсы CHEERS сметана и зелень 210г,korzinka,18990,27990,,,sku_promo,snapshot,kg,210,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,Чипсы CHEERS Сметана и лук 210г,korzinka,18990,27990,,,sku_promo,snapshot,kg,210,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"Чипсы картофелные CHEERS краб, 210г",korzinka,18990,27990,,,sku_promo,snapshot,kg,210,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,Чипсы CHEERS сыр 210г,korzinka,18990,27990,,,sku_promo,snapshot,kg,210,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,Чипсы CHEERS Зеленый лук 210г,korzinka,18990,27990,,,sku_promo,snapshot,kg,210,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"Сгущенное молоко Алексеевское 8,5% 360г",korzinka,29990,40990,,,sku_promo,snapshot,kg,360,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,Махеевъ_с переп.яйцом 800мл ведро[12],korzinka,32990,42990,,,sku_promo,snapshot,l,800,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"Пельмени Vbs C говядиной треугольник, 500 г",korzinka,33790,44990,,,sku_promo,snapshot,kg,500,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"Сырники Vbs, 240 г",korzinka,22490,29990,,,sku_promo,snapshot,kg,240,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,Печенье ЛЮБЯТОВО топлёное молоко,korzinka,6590,9490,,,sku_promo,snapshot,,,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,Сосиски Asl Baraka куриные в/у 400±20г,korzinka,33990,39990,,,sku_promo,snapshot,kg,20,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"Кокосовое молоко ALPRO с рисом 0,9% 1л",korzinka,37990,51990,,,sku_promo,snapshot,l,1000,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"Миндальное молоко ALPRO 1,1% 1л",korzinka,37990,51990,,,sku_promo,snapshot,l,1000,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"Соевое молоко ALPRO вкус ванила 1,7% 1л",korzinka,37990,51990,,,sku_promo,snapshot,l,1000,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,Сыр КОМО полут. сливочный 200г,korzinka,34990,40990,,,sku_promo,snapshot,kg,200,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,👍Сыр Alsafi моцарелла 250г,korzinka,28990,35890,,,sku_promo,snapshot,kg,250,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"Kaser_сыр полутвер Тильзитер 45%, вес",korzinka,104990,139990,,,sku_promo,snapshot,,,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"Сыр твёрдый Dziugas 40% 2мес, вес",korzinka,135990,169990,,,sku_promo,snapshot,,,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"Сыр Сулугуни 365 kun сердце, 200г",korzinka,23990,27490,,,sku_promo,snapshot,kg,200,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"Рулет куриный Слиток Из Корзинки, 350г",korzinka,29990,40990,,,sku_promo,snapshot,kg,350,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,КОНФЕТЫ ПТИЧЬЕ МОЛОКО ШОКОЛАД ВЕС,korzinka,104990,124990,,,sku_promo,snapshot,,,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"Йогурт Fruttis 8% выш,плом,груша 115гр",korzinka,8490,10990,,,sku_promo,snapshot,kg,115,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,Йогурт пить Lactel со вк.груши 1% 280г,korzinka,10990,12990,,,sku_promo,snapshot,kg,280,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,Чистоль Яблоко 365 kun 400Г,korzinka,6990,8990,,,sku_promo,snapshot,kg,400,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,,,"⚡️Сметана домашняя 20%, вес",korzinka,46190,,,,sku_regular,snapshot,,,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,,,⚡️Печенье сахарное с какао 365 kun 250г,korzinka,8990,,,,sku_regular,snapshot,kg,250,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,,,Хлеб тостерный белый 365 kun 600г,korzinka,9490,,,,sku_regular,snapshot,kg,600,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,,,Сосиски Samo Куриные в/у 400г±20г,korzinka,15390,,,,sku_regular,snapshot,kg,400,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,,,Сгущенка Мари Молоко д/п 250г,korzinka,10890,,,,sku_regular,snapshot,kg,250,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,,,"⚡️Куриное филе Arzon, вес",korzinka,39990,,,,sku_regular,snapshot,,,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,,,⚡️Майонез Milter дом.переп яйц.67% 190г,korzinka,8890,,,,sku_regular,snapshot,kg,190,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,,,⚡️Томатная паста 365 kun 1100гр,korzinka,29990,,,,sku_regular,snapshot,kg,1100,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,,,⚡️МАРИН. ОГУРЦЫ 6-9СМ 365 kun 1000МЛ,korzinka,17490,,,,sku_regular,snapshot,l,1000,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,,,"⚡️МАРИН. ПОМИДОРЫ ""ЧЕРРИ"" 365 kun 720 МЛ",korzinka,14890,,,,sku_regular,snapshot,l,720,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,,,⚡️Лапша быстро.приг.CG Foods курин.60г,korzinka,2990,,,,sku_regular,snapshot,kg,60,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,,,Гречневая крупа 365 kun,korzinka,10190,,,,sku_regular,snapshot,,,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,,,Сыр плавленый колбасный Arzon 500г,korzinka,33390,,,,sku_regular,snapshot,kg,500,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,,,Ср. д/мытья посуды 365 KUN яблоко 500мл,korzinka,6490,,,,sku_regular,snapshot,l,500,12021.8,cbu_daily,,,,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,Мука и хлеб,siat-0012,"⚡️МУКА ПШЕНИЧНАЯ 1-СОРТ Arzon, 2КГ",korzinka,15890,,,,sku_regular,snapshot,kg,2000,12021.8,cbu_daily,,0.4341,0.00418784,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,Масла,siat-0036,Масло подсолнечное Слобода 1л,korzinka,23990,29990,,,sku_promo,snapshot,l,1000,12021.8,cbu_daily,,0.7745,0.0328906,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,Масла,siat-0036,Масло 365 kun подсолнечное 900мл,korzinka,17890,,,,sku_regular,snapshot,l,900,12021.8,cbu_daily,,0.7745,0.0328906,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,Мука и хлеб,siat-011,"⚡️МУКА ПШЕНИЧНАЯ ВЫСШИЙ СОРТ Arzon, 2КГ",korzinka,18890,,,,sku_regular,snapshot,kg,2000,12021.8,cbu_daily,,0.4341,0.00546748,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,Молоко и яйца,siat-027,Молоко KALLEH 3% 1000гр,korzinka,15990,19990,,,sku_promo,snapshot,kg,1000,12021.8,cbu_daily,,3.9447,0.0458326,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,Молоко и яйца,siat-027,⚡️Молоко Lactel_2% тетра 1л,korzinka,15490,,,,sku_regular,snapshot,l,1000,12021.8,cbu_daily,,3.9447,0.0458326,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,Молоко и яйца,siat-027,"⚡️Молоко Lactel_3,2% тетра 1л",korzinka,16790,,,,sku_regular,snapshot,l,1000,12021.8,cbu_daily,,3.9447,0.0458326,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,Молоко и яйца,siat-027,⚡️Молоко Lactel_1% тетра 1л,korzinka,14890,,,,sku_regular,snapshot,l,1000,12021.8,cbu_daily,,3.9447,0.0458326,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,Молоко и яйца,siat-034,^ЯЙЦА 365 КУН В УП. 10ШТ,korzinka,17990,22490,,,sku_promo,snapshot,pcs,10,12021.8,cbu_daily,,2.7,0.0609563,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,Молоко и яйца,siat-034,Яйца 365kun 2й-сорт 30шт***,korzinka,49800,,,,sku_regular,snapshot,pcs,30,12021.8,cbu_daily,,2.7,0.0609563,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,Молоко и яйца,siat-037,Масло President сливочное 82% 200г,korzinka,48990,55990,,,sku_promo,snapshot,kg,200,12021.8,cbu_daily,,0.7712,0.0831488,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,Молоко и яйца,siat-037,"Масло сливочное Из Корзинки 82,5%, 400г",korzinka,46990,52990,,,sku_promo,snapshot,kg,400,12021.8,cbu_daily,,0.7712,0.0831488,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,Овощи,siat-058,"Помидоры розовые Теплица Узб, вес",korzinka,23490,29990,,,sku_promo,snapshot,,,12021.8,cbu_daily,,1.4598,0.0451712,korzinka:web,https://korzinka.uz/catalog,0
+2026-12-02,г. Ташкент,Овощи,siat-069,⚡️Картофель жёлтый фасован.365 kun 3кг,korzinka,18990,,,,sku_regular,snapshot,kg,3000,12021.8,cbu_daily,,4.0327,0.0409611,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
+2026-12-02,г. Ташкент,Сахар,siat-073,⚡️Сахар 365 kun 5кг,korzinka,59490,,,,sku_regular,snapshot,kg,5000,12021.8,cbu_daily,,0.589,0.0118535,korzinka:web,https://korzinka.uz/catalog/special?id=256,0
