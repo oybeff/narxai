@@ -1,6 +1,6 @@
 # Хасан — Backend / ML
 
-Сначала [SETUP.md](SETUP.md). Ваши файлы: `backend/app/api/signals.py` (новый), `backend/app/signals_store.py` (новый), `ml/forecast.py`, `ml/train.py`, `tests/test_signals.py` (новый), `tests/test_forecast.py` (новый).
+Сначала [SETUP.md](SETUP.md): шаг 0 — Claude Code сам ставит всё нужное (Git, Python, Node, Tailscale, зависимости). Если по ходу задачи не хватает пакета, пусть Claude его ставит и дописывает в requirements.txt или package.json. Ваши файлы: `backend/app/api/signals.py` (новый), `backend/app/signals_store.py` (новый), `ml/forecast.py`, `ml/train.py`, `tests/test_signals.py` (новый), `tests/test_forecast.py` (новый).
 В `backend/app/main.py` — **только одна строка** `app.include_router(...)` на задачу. Модуль новостей Ойбек делает в отдельных файлах, конфликтов не будет.
 
 Порядок: H1 → H2 → H4 → H3 → H5. К **20:00 2.12** — H1, H2, H4.

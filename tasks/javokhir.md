@@ -1,6 +1,6 @@
 # Жавохир — данные и методология
 
-Сначала [SETUP.md](SETUP.md). Ваши файлы: `data/labeled/`, `data/dictionary/aliases.json`, `data/news/` (новая), `data/stores/` (новая), `ml/index.py` (только `DEFAULT_BASKET`), `docs/METHODOLOGY.md`, `docs/SIGNAL_REVIEW.md` (новый), `docs/ANALOGS.md` (новый).
+Сначала [SETUP.md](SETUP.md): шаг 0 — Claude Code сам ставит всё нужное (Git, Python, Node, Tailscale, зависимости). Если по ходу задачи не хватает пакета, пусть Claude его ставит и дописывает в requirements.txt или package.json. Ваши файлы: `data/labeled/`, `data/dictionary/aliases.json`, `data/news/` (новая), `data/stores/` (новая), `ml/index.py` (только `DEFAULT_BASKET`), `docs/METHODOLOGY.md`, `docs/SIGNAL_REVIEW.md` (новый), `docs/ANALOGS.md` (новый).
 Claude Code помогает собирать и проверять данные, но **каждую цифру и источник проверяете вы**: это ваш критерий «готово» в ТЗ.
 
 Порядок: J1 → J6 → J2 → J4 → J3 → J5. К **17:00 2.12** — J1 и J6.
