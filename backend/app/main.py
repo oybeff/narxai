@@ -422,3 +422,30 @@ def _warm_llm() -> None:
     import threading
 
     threading.Thread(target=ex.warm_up, daemon=True).start()
+
+    def _warm_data():  # build the heavy in-memory caches before the first visitor
+        panel(), products(), sku_daily()
+        region_fits(NATIONAL_REGION)
+        get_anomalies(region=NATIONAL_REGION, months=12, types="unexplained,price_jump,regional_outlier")
+
+    threading.Thread(target=_warm_data, daemon=True).start()
+
+
+# ---------------------------------------------------------------- dashboard (built frontend)
+# `cd frontend && npm run build` -> the whole UI is served from this API on the same port,
+# so one link (http://<server>:8000/) opens the dashboard for the team over Tailscale.
+from pathlib import Path as _Path  # noqa: E402
+
+from fastapi.responses import FileResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+
+_DIST = _Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if _DIST.exists():
+    app.mount("/assets", StaticFiles(directory=_DIST / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def _spa(path: str):
+        if path.startswith("api/"):
+            raise HTTPException(404, "unknown API endpoint")
+        f = _DIST / path
+        return FileResponse(f if path and f.is_file() else _DIST / "index.html")
