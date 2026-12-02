@@ -44,3 +44,27 @@
 | `POST /api/match {name}` | сопоставление названия |
 | `POST /api/explain {kind, facts}` | объяснение простым языком (Qwen или шаблон) |
 | `GET /api/metrics` | все метрики качества |
+
+## Новости (гипотезы, `ml/news.py`, `backend/app/api/news.py`)
+
+Сбор: `python -m ml.news` (интернет; Qwen размечает новости с 2024 года, без LLM — `--no-llm`). Таблица `news`: `id, published_at, title, url, source, origin (google_news | kun.uz | gazeta.uz | spot.uz | uza.uz | manual), query, relevant, scope (product | macro), products (JSON-список canonical_id), direction (up | down | unclear), mechanism, confidence, engine (qwen3:14b | keywords | manual)`.
+
+| Метод | Ответ |
+|---|---|
+| `GET /api/news?product_id&date_from&date_to&limit` | список новостей про цены |
+| `GET /api/news/for-signal?product_id&period=YYYY-MM&region` | гипотезы к сигналу (см. ниже) |
+| `GET /api/news/stats` | объём, период, сколько размечено LLM |
+
+Ответ `for-signal`:
+```json
+{"product_id": "siat-017", "period": "2026-06", "region": null,
+ "window": "за 75 дней до начала месяца и до 31 дня после",
+ "disclaimer": "Новости — гипотезы для проверки, а не доказанная причина…",
+ "count": 2,
+ "items": [{"title": "…", "url": "…", "source": "Kun.uz", "published_at": "2026-05-20",
+            "scope": "product", "relation": "товар", "direction": "up",
+            "mechanism": "рост импортных цен на корма", "days_from_month_start": -12,
+            "score": 0.8, "engine": "qwen3:14b", "verified": false}],
+ "no_news_note": null}
+```
+`verified: true` — событие из ручного списка экономиста (`data/news/events_manual.csv`). Если `count = 0`, показывать `no_news_note`: отсутствие новостей при необъяснённом росте **усиливает** сигнал.

@@ -28,6 +28,11 @@ app = FastAPI(title="NarxAI API", version="0.1.0",
               description="Мониторинг цен: индекс, регионы, факторы роста, аномалии, фейковые акции, прогноз.")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
+# feature routers live in backend/app/api/ — one include line each
+from backend.app.api.news import router as news_router  # noqa: E402
+
+app.include_router(news_router)
+
 
 # ---------------------------------------------------------------- data cache
 @lru_cache(maxsize=1)
@@ -375,5 +380,15 @@ class ExplainIn(BaseModel):
 
 @app.post("/api/explain")
 def post_explain(body: ExplainIn):
+    facts = dict(body.facts)
     with db.session() as con:
-        return ex.explain(body.kind, body.facts, con)
+        # attach news hypotheses to price-move signals (never as proof)
+        if body.kind in ("unexplained", "price_jump", "regional_outlier") and facts.get("product_id") and facts.get("period"):
+            from ml.news import for_signal
+
+            hyp = for_signal(con, facts["product_id"], facts["period"], limit=3)
+            facts["news_hypotheses"] = [f"{h['published_at']}, {h['source']}: {h['title']}"
+                                        + (f" (механизм: {h['mechanism']})" if h.get("mechanism") else "") for h in hyp]                 or ["подходящих новостей за период не найдено"]
+        res = ex.explain(body.kind, facts, con)
+        res["news_hypotheses"] = facts.get("news_hypotheses")
+        return res

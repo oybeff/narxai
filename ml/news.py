@@ -1,0 +1,294 @@
+"""News as HYPOTHESES for price signals (ТЗ: "новости — гипотезы, не доказанная причина").
+
+Pipeline:  collect  (Google News RSS search per product + macro topics; latest RSS of kun.uz,
+                     gazeta.uz, spot.uz, uza.uz; manual events list by the economist)
+        -> keyword prefilter (price vocabulary RU/UZ)
+        -> classify with local Qwen (JSON): relevant? which products? direction? mechanism?
+           fallback without LLM: product from the search query, direction from keywords
+        -> SQLite table `news`
+        -> link to a signal by product + time window (news BEFORE the rise rank higher)
+
+Run:  python -m ml.news              # collect + classify (needs internet; LLM optional)
+      python -m ml.news --no-llm     # keyword classification only (fast)
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import re
+import ssl
+import time
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+
+import httpx
+
+from backend.app.core import db
+from backend.app.core.config import DATA_DIR, LLM_TIMEOUT, OLLAMA_MODEL, OLLAMA_URL
+
+SSL_CTX = ssl.create_default_context()
+UA = {"User-Agent": "Mozilla/5.0 (NarxAI hackathon price monitor)"}
+GNEWS = "https://news.google.com/rss/search"
+
+# canonical_id -> search phrases (RU, UZ). Economist extends this.
+PRODUCT_QUERIES: dict[str, list[str]] = {
+    "siat-0036": ["цены подсолнечное масло Узбекистан", "растительное масло подорожало Узбекистан"],
+    "siat-035": ["хлопковое масло цена Узбекистан"],
+    "siat-073": ["цены на сахар Узбекистан"],
+    "siat-001": ["цены на рис Узбекистан"],
+    "siat-011": ["цены на муку Узбекистан", "пшеница мука цена Узбекистан"],
+    "siat-013": ["цены на хлеб Узбекистан"],
+    "siat-017": ["цены на мясо Узбекистан", "говядина подорожала Узбекистан"],
+    "siat-0020": ["баранина цена Узбекистан"],
+    "siat-022": ["цены на курицу Узбекистан"],
+    "siat-034": ["цены на яйца Узбекистан"],
+    "siat-027": ["цены на молоко Узбекистан"],
+    "siat-037": ["сливочное масло цена Узбекистан"],
+    "siat-069": ["цены на картофель Узбекистан"],
+    "siat-066": ["цены на лук Узбекистан"],
+    "siat-063": ["цены на морковь Узбекистан"],
+    "siat-058": ["цены на помидоры Узбекистан"],
+    "siat-057": ["цены на огурцы Узбекистан"],
+    "siat-065": ["цены на чеснок Узбекистан"],
+    "siat-010": ["комбикорм корма цена Узбекистан"],
+}
+MACRO_QUERIES = [
+    "тарифы электроэнергия газ Узбекистан повышение",
+    "цены на бензин топливо Узбекистан",
+    "курс сума девальвация",
+    "пошлина на импорт продуктов Узбекистан",
+    "Казахстан запрет экспорта продуктов",
+    "Россия ограничение экспорта зерна",
+    "неурожай засуха Узбекистан",
+    "инфляция Узбекистан продукты Центробанк",
+]
+LATEST_FEEDS = {
+    "kun.uz": "https://kun.uz/news/rss",
+    "gazeta.uz": "https://www.gazeta.uz/ru/rss/",
+    "spot.uz": "https://www.spot.uz/ru/rss/",
+    "uza.uz": "https://uza.uz/ru/rss",
+}
+PRICE_WORDS = re.compile(
+    r"цен|подорож|дорож|подешев|дешев|тариф|пошлин|импорт|экспорт|урожа|дефицит|инфляц|курс|"
+    r"narx|qimmat|arzon|tarif|bojxona|import|eksport|hosil|taqchil|inflyats", re.I)
+UP_WORDS = re.compile(r"подорож|дорож|рост|вырос|повыш|дефицит|запрет|ограничен|неурожа|засух|qimmat|oshdi", re.I)
+DOWN_WORDS = re.compile(r"подешев|дешев|сниж|упал|снизил|арзон|arzon|tushdi|избыт", re.I)
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS news (
+  id TEXT PRIMARY KEY, published_at TEXT, title TEXT, url TEXT, source TEXT, origin TEXT, query TEXT,
+  relevant INTEGER, scope TEXT, products TEXT, direction TEXT, mechanism TEXT, confidence REAL,
+  engine TEXT, collected_at TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_news_date ON news(published_at);
+"""
+
+
+# ------------------------------------------------------------------ collect
+def _parse_rss(content: bytes, origin: str, query: str | None) -> list[dict]:
+    out = []
+    for it in ET.fromstring(content).findall(".//item"):
+        title = (it.findtext("title") or "").strip()
+        src = (it.findtext("source") or "").strip()
+        if src and title.endswith(f" - {src}"):
+            title = title[: -len(src) - 3].strip()
+        try:
+            pub = parsedate_to_datetime(it.findtext("pubDate")).astimezone(timezone.utc)
+        except Exception:
+            continue
+        out.append({"title": title, "url": (it.findtext("link") or "").strip(),
+                    "source": src or origin, "published_at": pub.date().isoformat(),
+                    "origin": origin, "query": query})
+    return out
+
+
+def fetch_google(query: str) -> list[dict]:
+    r = httpx.get(GNEWS, params={"q": query, "hl": "ru", "gl": "UZ", "ceid": "UZ:ru"}, timeout=25,
+                  verify=SSL_CTX, follow_redirects=True, headers=UA)
+    r.raise_for_status()
+    return _parse_rss(r.content, "google_news", query)
+
+
+def fetch_latest() -> list[dict]:
+    out = []
+    for name, url in LATEST_FEEDS.items():
+        try:
+            r = httpx.get(url, timeout=20, verify=SSL_CTX, follow_redirects=True, headers=UA)
+            r.raise_for_status()
+            out += _parse_rss(r.content, name, None)
+        except Exception as e:
+            print(f"  feed {name}: {type(e).__name__}")
+    return out
+
+
+def load_manual() -> list[dict]:
+    """Economist's verified events: data/news/events_manual.csv."""
+    p = DATA_DIR / "news" / "events_manual.csv"
+    if not p.exists():
+        return []
+    out = []
+    with open(p, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            out.append({"title": r["title"], "url": r.get("url"), "source": r.get("source") or "manual",
+                        "published_at": r["date"], "origin": "manual", "query": None,
+                        "manual": {"products": [x for x in (r.get("products") or "").split(";") if x],
+                                   "direction": r.get("direction") or "unclear", "note": r.get("note")}})
+    return out
+
+
+def collect(sleep: float = 0.7) -> list[dict]:
+    items: list[dict] = []
+    for pid, qs in PRODUCT_QUERIES.items():
+        for q in qs:
+            try:
+                got = fetch_google(q)
+                for g in got:
+                    g["hint_product"] = pid
+                items += got
+            except Exception as e:
+                print(f"  gnews '{q}': {type(e).__name__}")
+            time.sleep(sleep)
+    for q in MACRO_QUERIES:
+        try:
+            got = fetch_google(q)
+            for g in got:
+                g["hint_product"] = "*"
+            items += got
+        except Exception as e:
+            print(f"  gnews '{q}': {type(e).__name__}")
+        time.sleep(sleep)
+    items += fetch_latest()
+    items += load_manual()
+    # dedupe by normalized title
+    seen, out = set(), []
+    for it in items:
+        k = re.sub(r"\W+", " ", it["title"].lower()).strip()
+        if k and k not in seen:
+            seen.add(k)
+            it["id"] = hashlib.sha1(k.encode()).hexdigest()[:16]
+            out.append(it)
+    return out
+
+
+# ------------------------------------------------------------------ classify
+def keyword_classify(it: dict) -> dict:
+    t = it["title"]
+    if it.get("manual"):
+        m = it["manual"]
+        return {"relevant": True, "scope": "product" if m["products"] else "macro", "products": m["products"],
+                "direction": m["direction"], "mechanism": m.get("note") or "", "confidence": 0.9, "engine": "manual"}
+    up, down = bool(UP_WORDS.search(t)), bool(DOWN_WORDS.search(t))
+    hint = it.get("hint_product")
+    return {"relevant": bool(PRICE_WORDS.search(t)), "scope": "macro" if hint in (None, "*") else "product",
+            "products": [hint] if hint and hint != "*" else [],
+            "direction": "up" if up and not down else "down" if down and not up else "unclear",
+            "mechanism": "", "confidence": 0.4, "engine": "keywords"}
+
+
+def llm_classify(it: dict, catalog: dict[str, str]) -> dict | None:
+    prompt = (
+        "Новость: «" + it["title"] + f"» ({it['source']}, {it['published_at']}).\n"
+        "Каталог товаров (id: название): " + "; ".join(f"{k}: {v}" for k, v in catalog.items()) + ".\n"
+        "Определи, может ли эта новость влиять на цены продуктов в Узбекистане. Ответь JSON:\n"
+        '{"relevant": true/false, "scope": "product"|"macro", "products": [id из каталога], '
+        '"direction": "up"|"down"|"unclear", "mechanism": "одно короткое предложение: через что влияет на цену", '
+        '"confidence": 0..1}\n'
+        "macro — влияет на многие товары (курс, тарифы, топливо, инфляция). Если новость не про цены, relevant=false. "
+        "Не придумывай: если направление не следует из заголовка, unclear."
+    )
+    try:
+        r = httpx.post(f"{OLLAMA_URL}/api/chat", timeout=LLM_TIMEOUT, json={
+            "model": OLLAMA_MODEL, "stream": False, "think": False, "format": "json", "keep_alive": "2h",
+            "options": {"temperature": 0, "num_ctx": 2048},
+            "messages": [{"role": "user", "content": prompt}]})
+        r.raise_for_status()
+        d = json.loads(r.json()["message"]["content"])
+        prods = [p for p in d.get("products", []) if p in catalog]
+        return {"relevant": bool(d.get("relevant")), "scope": d.get("scope") if d.get("scope") in ("product", "macro") else "product",
+                "products": prods, "direction": d.get("direction") if d.get("direction") in ("up", "down") else "unclear",
+                "mechanism": str(d.get("mechanism") or "")[:300], "confidence": float(d.get("confidence") or 0.5),
+                "engine": OLLAMA_MODEL}
+    except Exception:
+        return None
+
+
+def run(use_llm: bool = True, since: str = "2024-01-01") -> dict:
+    now = datetime.now(timezone.utc).isoformat()
+    with db.session() as con:
+        con.executescript(SCHEMA)
+        catalog = dict(con.execute(
+            "SELECT DISTINCT canonical_id, name_ru FROM prices WHERE source_id='siat:1327'").fetchall())
+        known = {r[0] for r in con.execute("SELECT id FROM news WHERE engine != 'keywords'")}
+    print("collecting…")
+    items = collect()
+    print(f"  {len(items)} unique items")
+    stats = {"items": len(items), "llm": 0, "keywords": 0, "relevant": 0, "skipped_known": 0}
+    rows = []
+    for i, it in enumerate(items):
+        if it["id"] in known:
+            stats["skipped_known"] += 1
+            continue
+        c = keyword_classify(it)
+        if use_llm and not it.get("manual") and c["relevant"] and it["published_at"] >= since:
+            llm = llm_classify(it, catalog)
+            if llm:
+                # keep the search hint if the LLM found no specific product but agrees it is relevant
+                if llm["relevant"] and not llm["products"] and llm["scope"] == "product" and c["products"]:
+                    llm["products"] = c["products"]
+                c = llm
+        stats["llm" if c["engine"] == OLLAMA_MODEL else "keywords"] += 1
+        stats["relevant"] += int(c["relevant"])
+        rows.append((it["id"], it["published_at"], it["title"], it["url"], it["source"], it["origin"], it.get("query"),
+                     int(c["relevant"]), c["scope"], json.dumps(c["products"]), c["direction"], c["mechanism"],
+                     c["confidence"], c["engine"], now))
+        if (i + 1) % 50 == 0:
+            print(f"  classified {i + 1}/{len(items)}")
+    with db.session() as con:
+        con.executescript(SCHEMA)
+        con.executemany("INSERT OR REPLACE INTO news VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+    print(stats)
+    return stats
+
+
+# ------------------------------------------------------------------ link to signals
+def for_signal(con, product_id: str, period: str, before_days: int = 75, after_days: int = 31, limit: int = 8) -> list[dict]:
+    """News that could explain a price move of `product_id` in month `period` (YYYY-MM).
+
+    Window: from `before_days` before the month start to `after_days` after it.
+    Score = confidence x time weight (news before the move weigh more) x (1.0 product / 0.6 macro).
+    """
+    start = datetime.strptime(period[:7] + "-01", "%Y-%m-%d")
+    lo, hi = (start - timedelta(days=before_days)).date().isoformat(), (start + timedelta(days=after_days)).date().isoformat()
+    try:
+        rows = con.execute("SELECT * FROM news WHERE relevant=1 AND published_at BETWEEN ? AND ?", (lo, hi)).fetchall()
+    except Exception:
+        return []
+    out = []
+    for r in rows:
+        prods = json.loads(r["products"] or "[]")
+        if product_id in prods:
+            kind = 1.0
+        elif r["scope"] == "macro" and r["engine"] != "keywords":  # keyword 'macro' is too noisy
+            kind = 0.6
+        else:
+            continue
+        d = (datetime.fromisoformat(r["published_at"]) - start).days
+        tw = 1.0 if -45 <= d <= 15 else 0.7 if d < -45 else 0.5
+        out.append({"title": r["title"], "url": r["url"], "source": r["source"], "published_at": r["published_at"],
+                    "scope": r["scope"], "direction": r["direction"], "mechanism": r["mechanism"],
+                    "relation": "товар" if kind == 1.0 else "макро", "days_from_month_start": d,
+                    "score": round((r["confidence"] or 0.5) * tw * kind, 3), "engine": r["engine"],
+                    "verified": r["origin"] == "manual"})
+    out.sort(key=lambda x: -x["score"])
+    return out[:limit]
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-llm", action="store_true")
+    ap.add_argument("--since", default="2024-01-01", help="LLM-classify only news published since this date")
+    a = ap.parse_args()
+    run(use_llm=not a.no_llm, since=a.since)
