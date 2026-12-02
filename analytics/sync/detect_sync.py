@@ -103,7 +103,7 @@ def main() -> None:
                "tune": part(alerts, False), "test": part(alerts, True),
                "note": "Synthetic test bench only; says nothing about real sellers."}
     alerts = alerts.assign(period=(alerts["first_rise"] > split).map({True: "test", False: "tune"}),
-                           action="Требует проверки: одновременный рост", is_demo=1)
+                           action="Требует проверки: одновременный рост", source="synthetic:priceguard", is_demo=1)
     OUT.mkdir(exist_ok=True)
     alerts.to_csv(OUT / "sync_alerts.csv", index=False, encoding="utf-8-sig")
     (OUT / "sync_metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")

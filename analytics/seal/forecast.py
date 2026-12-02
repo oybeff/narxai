@@ -123,16 +123,21 @@ def seal() -> None:
             "low_90": np.exp(now["ln_now"] + now["pred"] - half).round(0),
             "high_90": np.exp(now["ln_now"] + now["pred"] + half).round(0)}))
     out = pd.concat(rows, ignore_index=True)
+    raw_hash = hashlib.sha256((ROOT / "data/raw/narxstat_dataset.json").read_bytes()).hexdigest()
+    with sqlite3.connect(f"file:{DW.as_posix()}?mode=ro", uri=True) as con:
+        dw_hash = con.execute("select sha256 from raw_file where source = 'narxstat'").fetchone()[0]
+    if raw_hash != dw_hash:
+        raise SystemExit("the warehouse was not built from the current NarxStat snapshot: rebuild it before sealing")
     path.write_bytes(out.to_csv(index=False, lineterminator="\n").encode("utf-8"))
     meta = {"file": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             "sealed_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "last_observed_week": str(last.date()),
-            "narxstat_snapshot_sha256": hashlib.sha256((ROOT / "data/raw/narxstat_dataset.json").read_bytes()).hexdigest(),
+            "narxstat_snapshot_sha256": dw_hash,
             "rows": len(out), "unusual_series": int(out[out["horizon_weeks"] == 1]["unusual"].sum()),
-            "replaces": "v1: its intervals came from calm weeks and were too narrow for series in an extreme move; "
-                        "v1 is kept next to this file. Replaced before any new week was loaded.",
             "backtest_2026": metrics,
             "note": "Pre-registered before the next NarxStat week was loaded. A miss is reported as a miss."}
+    if (OUT / f"sealed_{last.date()}.csv").exists():
+        meta["replaces"] = f"sealed_{last.date()}.csv (v1): calm-week intervals were too narrow for extreme moves; v1 is kept"
     (OUT / f"sealed_{last.date()}_{VERSION}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(meta, ensure_ascii=False, indent=2))
     print(out[(out["canonical_id"] == "siat-066") & (out["region"] == eda.NATIONAL)].to_string(index=False))
@@ -146,9 +151,15 @@ def verify(snapshot: Path) -> None:
         if hashlib.sha256(csv.read_bytes()).hexdigest() != meta["sha256"]:
             raise SystemExit(f"{csv.name}: hash does not match, the file was changed after sealing")
         f = pd.read_csv(csv, parse_dates=["target_week"])
-        j = f.merge(w.rename(columns={"date": "target_week", "price": "actual"})[["target_week", "canonical_id", "region", "actual"]],
-                    on=["target_week", "canonical_id", "region"])
-        print(csv.name, "hash OK, matched rows:", len(j))
+        # NarxStat steps are not always 7 days: a target is the h-th observed week, at most 3 days from the planned date
+        weeks = sorted(d for d in w["date"].unique() if d > pd.Timestamp(meta["last_observed_week"]))
+        f["observed_week"] = f["horizon_weeks"].map(dict(enumerate(weeks, start=1)))
+        f["observed_week"] = pd.to_datetime(f["observed_week"])
+        close = (f["observed_week"] - f["target_week"]).abs() <= pd.Timedelta(days=3)
+        j = f[close].merge(w.rename(columns={"date": "observed_week", "price": "actual"})[["observed_week", "canonical_id", "region", "actual"]],
+                           on=["observed_week", "canonical_id", "region"])
+        print(csv.name, "hash OK, matched rows:", len(j), "of", len(f), "| new weeks in snapshot:", len(weeks),
+              "| rows whose week is more than 3 days off:", int((f["observed_week"].notna() & ~close).sum()))
         if j.empty:
             print("no new week in this snapshot yet")
             continue

@@ -52,10 +52,11 @@ def features(w: pd.DataFrame, fx: pd.DataFrame) -> pd.DataFrame:
     f["gap"] = f["ln_price"] - f["peer_ln"]
     f = f.sort_values(["canonical_id", "region", "date"])
     g = f.groupby(["canonical_id", "region"])
-    f["d1"], f["d4"] = g["ln_price"].diff(), g["ln_price"].diff(4)
-    f["gap_d1"], f["gap_d4"] = g["gap"].diff(), g["gap"].diff(4)
-    f["gap_base26"] = g["gap"].transform(lambda s: s.shift(1).rolling(26, min_periods=13).median())
     f["days_since_prev"] = g["date"].diff().dt.days
+    ok1, ok4 = f["days_since_prev"] <= eda.MAX_STEP_DAYS, g["date"].diff(4).dt.days <= 4 * eda.MAX_STEP_DAYS
+    f["d1"], f["d4"] = g["ln_price"].diff().where(ok1), g["ln_price"].diff(4).where(ok4)
+    f["gap_d1"], f["gap_d4"] = g["gap"].diff().where(ok1), g["gap"].diff(4).where(ok4)
+    f["gap_base26"] = g["gap"].transform(lambda s: s.shift(1).rolling(26, min_periods=13).median())
     rate = fx.set_index("date")["usd_uzs"].sort_index()
     f["usd_uzs"] = rate.reindex(rate.index.union(f["date"].unique())).ffill().reindex(f["date"]).values
     return f
@@ -85,7 +86,8 @@ def checks(w: pd.DataFrame, m: pd.DataFrame, n_weeks: int) -> pd.DataFrame:
     worst = dev.groupby(a["canonical_id"]).mean()
     add("weekly_vs_siat_worst_product_gap", f"{worst.max():.4f} ({worst.idxmax()})", "<= 0.05", worst.max() <= 0.05)
     add("weeks_in_snapshot", n_weeks, ">= 300", n_weeks >= 300)
-    jumps = int((w.groupby(eda.KEY)["price"].pct_change().abs() > eda.JUMP).sum())
+    by = w.groupby(eda.KEY)
+    jumps = int((by["price"].pct_change().where(by["date"].diff().dt.days <= eda.MAX_STEP_DAYS).abs() > eda.JUMP).sum())
     add("weekly_changes_over_50pct_flagged", jumps, "info", True, blocking=False)
     return pd.DataFrame(rows, columns=["check_name", "value", "limit_rule", "passed", "blocking"])
 
@@ -101,11 +103,12 @@ def main() -> int:
         return 1
 
     g = w.groupby(eda.KEY)
-    w["change"] = g["price"].pct_change()
+    w["change"] = g["price"].pct_change().where(g["date"].diff().dt.days <= eda.MAX_STEP_DAYS)
     w["suspicious"] = (w["change"].abs() > eda.JUMP).astype(int)
     fx = pd.read_csv(RAW["cbu"], parse_dates=["date"])
     fx = fx[fx["ccy"] == "USD"].assign(usd_uzs=lambda d: d["uzs_per_unit"] / d["nominal"])[["date", "usd_uzs", "rate_date"]]
     wb = pd.read_csv(RAW["worldbank"])[["series", "period", "usd", "unit"]].drop_duplicates(["series", "period"])
+    eda.main()  # the audit must come from the same snapshot as the prices
     audit = pd.read_csv(eda.OUT / "product_audit.csv")
 
     prod = audit[["canonical_id", "name", "unit", "model_ready", "volatile", "external_series"]].copy()
@@ -118,7 +121,7 @@ def main() -> int:
     prod["basket_qty"] = prod["canonical_id"].map(DEFAULT_BASKET)
     regions = pd.DataFrame({"region": sorted(w["region"].unique())})
     regions["is_national"] = (regions["region"] == eda.NATIONAL).astype(int)
-    days = pd.DataFrame({"date": pd.to_datetime(sorted(set(w["date"]) | set(m["date"])))})
+    days = pd.DataFrame({"date": pd.date_range(m["date"].min(), max(w["date"].max(), fx["date"].max()))})
     days = days.assign(year=days["date"].dt.year, month=days["date"].dt.month,
                        iso_week=days["date"].dt.isocalendar().week.astype(int))
     built = datetime.now(timezone.utc).isoformat(timespec="seconds")

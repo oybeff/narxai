@@ -21,6 +21,7 @@ from backend.app.collectors.narxstat import NATIONAL, PRODUCT_MAP, REGION_MAP  #
 
 OUT = Path(__file__).resolve().parent / "output"
 KEY = ["canonical_id", "region"]
+MAX_STEP_DAYS = 10     # longer steps are not weekly changes
 JUMP = 0.5            # weekly change flagged for review, never deleted
 MAX_GAP_DAYS = 21     # longest hole allowed for a modelling series
 MIN_COVERAGE = 0.98   # share of weeks observed
@@ -96,7 +97,7 @@ def main() -> None:
 
     g = w.groupby(KEY)
     w["gap_days"] = g["date"].diff().dt.days
-    w["change"] = g["price"].pct_change()
+    w["change"] = g["price"].pct_change().where(w["gap_days"] <= MAX_STEP_DAYS)  # a change over a hole is not weekly
     w["suspicious"] = w["change"].abs() > JUMP
 
     # agreement with the independent monthly source

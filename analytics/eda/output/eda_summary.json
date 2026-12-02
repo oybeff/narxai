@@ -8,7 +8,7 @@
     "to": "2026-11-25",
     "duplicates": 0,
     "max_gap_days": 112,
-    "changes_over_50pct": 179
+    "changes_over_50pct": 132
   },
   "monthly": {
     "rows": 85477,
@@ -80,8 +80,7 @@
     "siat-055": "Karam",
     "siat-057": "Bodring",
     "siat-058": "Pomidor",
-    "siat-063": "Sabzi",
-    "siat-066": "Piyoz"
+    "siat-063": "Sabzi"
   },
   "rules": {
     "min_coverage": 0.98,
