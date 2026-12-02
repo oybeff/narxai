@@ -1,0 +1,75 @@
+raw_name,canonical_id,label,note
+"Масло подсолнечное ""Олейна"" рафинир. 0,9 л",siat-0036,1,brand + 0.9l bottle
+"Подсолнечное масло Zolotoe 1000 мл",siat-0036,1,ml unit
+"Kungaboqar moyi 1 litr",siat-0036,1,uz latin moyi
+"Кунгабоқар ёғи рафинадланган 1л",siat-0036,1,uz cyrillic
+"Масло подсолнечное нерафинированное 1 л",siat-0036,1,unrefined
+"Масло кунжутное 0,5 л",siat-0036,0,sesame vs sunflower
+"Масло оливковое Extra Virgin 1 л",siat-0036,0,olive vs sunflower
+"Масло кукурузное 1 л",siat-0036,0,corn vs sunflower
+"Paxta moyi 1 l",siat-035,1,uz latin moyi
+"Хлопковое масло рафинированное 1 литр",siat-035,1,
+"Масло сливочное Крестьянское 82% 180 г",siat-037,1,butter small pack
+"Sariyog' 82% 200 g",siat-037,1,
+"Сливочное масло 1 кг",siat-037,1,
+"Масло топлёное 500 г",siat-037,0,ghee vs butter
+"Маргарин столовый 250 г",siat-037,0,margarine vs butter
+"Сахар-песок белый 1 кг",siat-073,1,
+"Qand shakar 1 kg",siat-073,1,uz
+"Сахар рафинад кусковой 1 кг",siat-073,0,refined cubes vs granulated
+"Сахарозаменитель 200 таб",siat-073,0,sweetener
+"Мед цветочный 1 кг",siat-073,0,honey vs sugar
+"Рис длиннозёрный 1 кг",siat-001,1,
+"Guruch lazer 1 kg",siat-001,1,uz lazer variety
+"Рис Лазер 1кг",siat-001,1,
+"Рис басмати 1 кг",siat-001,1,
+"Гречка ядрица 1 кг",siat-001,0,buckwheat vs rice
+"Пшено 1 кг",siat-001,0,millet vs rice
+"Рис бурый 1 л",siat-001,0,unit mismatch
+"Яйца куриные столовые 10 шт",siat-034,1,
+"Tuxum C0 10 ta",siat-034,1,
+"Яйцо перепелиное 10 шт",siat-034,0,quail vs chicken
+"Яйца 1 кг",siat-034,0,unit mismatch
+"Мука в/с Алтын 2 кг",siat-011,1,2kg pack
+"Un oliy nav 1 kg",siat-011,1,
+"Мука пшеничная 2 сорт 1 кг",siat-011,0,grade mismatch
+"Мука 1 с. 1 кг",siat-0012,1,
+"Un 1-nav 1 kg",siat-0012,1,
+"Мука ржаная обдирная 1 кг",siat-011,0,rye vs wheat
+"Мука кукурузная 1 кг",siat-0012,0,corn flour
+"Молоко ультрапастеризованное 2.5% 1 л",siat-027,1,
+"Sut pasterizatsiya qilingan 1 l",siat-027,1,
+"Молоко сгущённое 380 г",siat-027,0,condensed milk
+"Молоко сухое 400 г",siat-027,0,powdered milk
+"Кефир 1% 1 л",siat-027,0,kefir vs milk
+"Картофель мытый 1 кг",siat-069,1,
+"Kartoshka yangi 1 kg",siat-069,1,
+"Картофель фри замороженный 1 кг",siat-069,0,frozen fries
+"Чипсы картофельные 150 г",siat-069,0,chips
+"Говядина лопатка 1 кг",siat-017,1,
+"Mol go'shti suyaksiz 1 kg",siat-017,1,
+"Говяжий фарш 1 кг",siat-017,1,minced beef
+"Баранина на кости 1 кг",siat-0020,1,
+"Qo'y go'shti 1 kg",siat-0020,1,
+"Свинина шейка 1 кг",siat-017,0,pork vs beef
+"Конина 1 кг",siat-0020,0,horse vs mutton
+"Курица охлаждённая тушка 1 кг",siat-022,1,
+"Куриные грудки филе 1 кг",siat-022,1,
+"Индейка бедро 1 кг",siat-022,0,turkey vs chicken
+"Лук репчатый жёлтый 1 кг",siat-066,1,
+"Piyoz sariq 1 kg",siat-066,1,
+"Лук зелёный пучок",siat-066,0,green onion bunch
+"Чеснок 1 кг",siat-065,1,
+"Sarimsoq piyoz 1 kg",siat-065,1,
+"Томаты 1 кг",siat-058,1,
+"Pomidor tepitsa 1 kg",siat-058,1,
+"Томатная паста 500 г",siat-058,0,tomato paste
+"Кетчуп 300 г",siat-058,0,ketchup
+"Морковь мытая 1 кг",siat-063,1,
+"Яблоки Семеренко 1 кг",siat-0040,1,
+"Olma Golden 1 kg",siat-0040,1,
+"Яблочный сок 1 л",siat-0040,0,apple juice
+"Груша 1 кг",siat-041,1,
+"Огурцы грунтовые 1 кг",siat-057,1,
+"Bodring 1 kg",siat-057,1,
+"Огурцы маринованные 720 г",siat-057,0,pickled
