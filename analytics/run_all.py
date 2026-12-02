@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 STEPS = [
     ("Warehouse and data-quality guard", ["analytics/warehouse/build.py"]),
     ("Price-rise signals and their test", ["analytics/anomaly/model.py"]),
+    ("Market tables: index, corridor, production, inflation, world, week", ["analytics/market/build.py"]),
+    ("Check of five signals", ["analytics/review/build.py"]),
     ("Sealed forecast: hash and new weeks", ["analytics/seal/forecast.py", "--verify", "data/raw/narxstat_dataset.json"]),
 ]
 

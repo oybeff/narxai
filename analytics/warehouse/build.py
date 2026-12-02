@@ -32,6 +32,7 @@ RAW = {
     "cbu": ROOT / "data/analytics/fx_daily.csv",
     "worldbank": ROOT / "data/raw/wb_pink_monthly.csv",
     "siat_cpi": ROOT / "data/raw/siat_1286.json",
+    "siat_production": ROOT / "data/raw/siat_production.csv",
 }
 
 
@@ -133,6 +134,7 @@ def main() -> int:
         "fact_price_weekly": w[["date", "region", "canonical_id", "price", "change", "suspicious"]],
         "fact_price_monthly": m[["date", "region", "canonical_id", "price"]],
         "fact_fx": fx, "fact_world": wb, "fact_food_cpi": food_cpi(),
+        "fact_production": pd.read_csv(RAW["siat_production"]).rename(columns={"product_id": "canonical_id", "value": "output"}),
         "feature_weekly": features(w, fx),
         "dq_check": q.assign(built_at=built), "raw_file": raw_log,
     }
