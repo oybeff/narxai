@@ -230,6 +230,22 @@ def _save(rows: list[tuple]) -> None:
             con.executemany("INSERT OR REPLACE INTO news VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
 
 
+def import_manual() -> int:
+    """Reload only the economist's list (data/news/events_manual.csv) without re-collecting news."""
+    now = datetime.now(timezone.utc).isoformat()
+    rows = []
+    for it in load_manual():
+        k = re.sub(r"\W+", " ", it["title"].lower()).strip()
+        c = keyword_classify(it)
+        rows.append((hashlib.sha1(k.encode()).hexdigest()[:16], it["published_at"], it["title"], it["url"], it["source"],
+                     "manual", None, 1, c["scope"], json.dumps(c["products"]), c["direction"], c["mechanism"],
+                     c["confidence"], c["engine"], now))
+    with db.session() as con:
+        con.executescript(SCHEMA)
+    _save(rows)
+    return len(rows)
+
+
 def run(use_llm: bool = True, since: str = "2024-01-01") -> dict:
     now = datetime.now(timezone.utc).isoformat()
     with db.session() as con:
@@ -308,7 +324,7 @@ def for_signal(con, product_id: str, period: str, before_days: int = 75, after_d
         elif r["scope"] == "macro" and r["engine"] != "keywords":  # keyword 'macro' is too noisy
             if not _is_local(r["title"]):
                 continue
-            kind, relation = 0.5, "макро"
+            kind, relation = (0.7 if r["origin"] == "manual" else 0.5), "макро"
         else:
             continue
         nd = r["direction"] or "unclear"
@@ -343,5 +359,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-llm", action="store_true")
     ap.add_argument("--since", default="2024-01-01", help="LLM-classify only news published since this date")
+    ap.add_argument("--manual-only", action="store_true", help="reload data/news/events_manual.csv only")
     a = ap.parse_args()
-    run(use_llm=not a.no_llm, since=a.since)
+    if a.manual_only:
+        print(f"manual events loaded: {import_manual()}")
+    else:
+        run(use_llm=not a.no_llm, since=a.since)
