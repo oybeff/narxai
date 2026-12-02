@@ -95,6 +95,7 @@ def explain(kind: str, facts: dict, con=None) -> dict:
     try:
         r = httpx.post(f"{OLLAMA_URL}/api/chat", timeout=LLM_TIMEOUT, json={
             "model": OLLAMA_MODEL, "stream": False, "think": False,
+            "keep_alive": "2h",  # keep the 14B model in VRAM — cold load costs ~90 s
             "options": {"temperature": 0.2, "num_ctx": 4096},
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}],
         })

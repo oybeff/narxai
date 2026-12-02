@@ -1,6 +1,6 @@
 # NarxAI — instructions for Claude Code
 
-Hackathon project: price monitoring for Uzbekistan's Competition Committee. Read `README.md`, `docs/METHODOLOGY.md`, `docs/DATA.md`, and your section of `TASKS.md` before changing code.
+Hackathon project: price monitoring for Uzbekistan's Competition Committee. Read `README.md`, `docs/METHODOLOGY.md`, `docs/DATA.md`, `tasks/SETUP.md` and your own `tasks/<name>.md` before changing code. Touch only the files listed as yours in that task file. New API endpoints go into a router in `backend/app/api/` + one `include_router` line in `main.py`.
 
 ## Layout
 - `backend/app/collectors/` — data sources (SIAT, CBU, synthetic stores). Each returns rows of the data contract.
