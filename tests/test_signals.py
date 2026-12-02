@@ -2,10 +2,11 @@
 import csv
 import io
 import time
+from html import escape
 
 import pytest
 
-from backend.app.api.signals import DISCLAIMER, TYPE_LABELS
+from backend.app.api.signals import DISCLAIMER, REGIONS_UZ, STRINGS, TYPE_LABELS
 from backend.app.core.config import DB_PATH
 from backend.app.signals_store import signal_id
 
@@ -137,6 +138,38 @@ def test_export_csv_opens_in_excel(client, rebuilt):
     flat = {r[0]: r[1] for r in rows if len(r) > 1}
     assert flat["id"] == s["id"] and flat["тип сигнала"] == TYPE_LABELS[s["type"]]
     assert flat["disclaimer"] == DISCLAIMER
+
+
+def test_export_card_in_uzbek(client, rebuilt):
+    """?lang=uz: everything the card writes itself is Uzbek — headings, labels, units, region,
+    disclaimer. Same switch as the dashboard."""
+    s = _first(client, "unexplained,price_jump,regional_outlier")
+    if s is None:
+        pytest.skip("no monthly signals on this snapshot")
+    html = client.get(f"/api/signals/{s['id']}/export?format=html&lang=uz").text
+    esc = escape  # the card escapes its text, so o' becomes o&#x27;
+    assert '<html lang="uz"' in html
+    assert "Signal kartasi" in html and "Dalillar" in html and "Narx tarixi" in html
+    assert "Oddiy tilda tushuntirish" in html
+    assert esc(STRINGS["uz"]["disclaimer"]) in html
+    assert esc(STRINGS["uz"]["types"][s["type"]]) in html
+    assert esc("so'm") in html and "сум/" not in html
+    if s["region"] in REGIONS_UZ:
+        assert esc(REGIONS_UZ[s["region"]]) in html
+
+    card = client.get(f"/api/signals/{s['id']}?lang=uz").json()
+    assert card["lang"] == "uz" and card["type_label"] == STRINGS["uz"]["types"][s["type"]]
+    assert card["disclaimer"] == STRINGS["uz"]["disclaimer"]
+
+
+def test_export_defaults_to_russian_and_rejects_other_langs(client, rebuilt):
+    s = _first(client, "unexplained,price_jump,regional_outlier")
+    if s is None:
+        pytest.skip("no monthly signals on this snapshot")
+    html = client.get(f"/api/signals/{s['id']}/export?format=html").text
+    assert '<html lang="ru"' in html and "Карточка сигнала" in html
+    assert client.get(f"/api/signals/{s['id']}/export?format=html&lang=en").status_code == 422
+    assert client.get(f"/api/signals/{s['id']}?lang=en").status_code == 422
 
 
 def test_store_export_never_mixes_daily_with_monthly(client, rebuilt):
