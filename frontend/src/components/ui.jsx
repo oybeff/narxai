@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { post } from '../api.js'
 
 export function useApi(fn, deps) {
   const [state, setState] = useState({ data: null, error: null, loading: true })
@@ -92,38 +91,76 @@ export function Verdict({ v }) {
   return <span className={`rounded px-2 py-0.5 text-xs font-medium ${cls}`}>{label}</span>
 }
 
-/** Explanation: shows the deterministic text instantly, asks the local LLM on demand. */
+/** Explanation from the local LLM, streamed word by word; validated on the server before it is kept. */
 export function Explain({ kind, facts }) {
-  const [res, setRes] = useState(null)
-  const [busy, setBusy] = useState(false)
+  const [text, setText] = useState('')
+  const [meta, setMeta] = useState(null)
+  const [news, setNews] = useState(null)
+  const [state, setState] = useState('idle') // idle | streaming | done | error
   async function ask() {
-    setBusy(true)
+    setState('streaming')
+    setText('')
+    setMeta(null)
     try {
-      setRes(await post('/explain', { kind, facts }))
+      const r = await fetch(`${import.meta.env.VITE_API_BASE || ''}/api/explain/stream`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, facts }),
+      })
+      if (!r.ok || !r.body) throw new Error(`${r.status}`)
+      const reader = r.body.getReader()
+      const dec = new TextDecoder()
+      let buf = ''
+      for (;;) {
+        const { value, done } = await reader.read()
+        if (done) break
+        buf += dec.decode(value, { stream: true })
+        let i
+        while ((i = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, i).trim()
+          buf = buf.slice(i + 1)
+          if (!line) continue
+          const ev = JSON.parse(line)
+          if (ev.news_hypotheses) setNews(ev.news_hypotheses)
+          if (ev.delta) setText((t) => t + ev.delta)
+          if (ev.done) {
+            if (ev.replace) setText(ev.replace)
+            setMeta(ev)
+          }
+        }
+      }
+      setState('done')
     } catch (e) {
-      setRes({ text: `Объяснение не получено: ${e.message}`, engine: 'error' })
-    } finally {
-      setBusy(false)
+      setText(`Объяснение не получено: ${e.message}. Проверьте, что сервер API запущен.`)
+      setState('error')
     }
   }
-  return (
-    <div className="mt-3">
-      {res ? (
-        <div className="rounded-md bg-cobalt-soft p-3 text-sm leading-relaxed">
-          <p>{res.text}</p>
-          <p className="mt-2 text-xs text-muted">
-            {res.engine === 'template' ? 'Локальная модель недоступна — показан шаблон по тем же цифрам.' : `Сформулировано моделью ${res.engine} по цифрам выше. Это сигнал, а не вывод о нарушении.`}
-          </p>
-        </div>
-      ) : (
+  if (state === 'idle')
+    return (
+      <div className="mt-3">
         <button
           onClick={ask}
-          disabled={busy}
-          className="rounded-md border border-cobalt px-3 py-1.5 text-sm font-medium text-cobalt hover:bg-cobalt-soft disabled:opacity-60"
+          className="rounded-md border border-cobalt px-3 py-1.5 text-sm font-medium text-cobalt hover:bg-cobalt-soft"
         >
-          {busy ? 'Модель формулирует объяснение…' : 'Объяснить простым языком'}
+          Объяснить простым языком
         </button>
+      </div>
+    )
+  const note = !meta
+    ? 'Модель пишет объяснение…'
+    : meta.engine === 'template'
+      ? 'Локальная модель недоступна или ответ не прошёл проверку — показан шаблон по тем же цифрам.'
+      : `Сформулировано моделью ${meta.engine}${meta.cached ? ' (из кеша)' : ''}. Числа сверены с фактами. Это сигнал, а не вывод о нарушении.`
+  return (
+    <div className="mt-3 rounded-md bg-cobalt-soft p-3 text-sm leading-relaxed" aria-live="polite">
+      <p className="whitespace-pre-line">{text || '…'}</p>
+      {news && news.length > 0 && (
+        <div className="mt-3 border-t border-line pt-2">
+          <p className="text-xs font-medium text-muted">Новости за период — гипотезы для проверки, не доказанная причина</p>
+          <ul className="mt-1 space-y-0.5 text-xs text-ink/80">
+            {news.map((n) => <li key={n}>{n}</li>)}
+          </ul>
+        </div>
       )}
+      <p className="mt-2 text-xs text-muted">{note}</p>
     </div>
   )
 }

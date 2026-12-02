@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import time
 from datetime import datetime, timezone
 
 import httpx
@@ -89,30 +90,189 @@ def llm_status() -> dict:
         return {"reachable": False, "url": OLLAMA_URL, "model": OLLAMA_MODEL, "error": type(e).__name__}
 
 
-def explain(kind: str, facts: dict, con=None) -> dict:
-    key = _key(kind, facts)
-    if con is not None:
-        row = con.execute("SELECT text, model FROM llm_cache WHERE key=?", (key,)).fetchone()
-        if row:
-            return {"text": row["text"], "engine": row["model"], "cached": True}
-    prompt = f"{KIND_HINT.get(kind, '')}\nФакты (JSON):\n{json.dumps(humanize(facts), ensure_ascii=False, indent=1)}"
+# ------------------------------------------------------------------ quality guard
+NUM_RE = re.compile(r"(?<![\w])[-+−]?\d(?:[\d  ]*\d)?(?:[.,]\d+)?")
+FORBIDDEN = [
+    (re.compile(r"рубл|руб\.|\$", re.I), "валюта не сум"),
+    (re.compile(r"(?<!не )(является|это)\s+нарушени|нарушил[аио]?\b|виновн|незаконн", re.I),
+     "утверждение о нарушении закона"),
+    (re.compile(r"[一-鿿]"), "иероглифы в ответе"),
+]
+DATE_RE = re.compile(r"[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{2,4}|[0-9]{4}-[0-9]{2}(?:-[0-9]{2})?")
+ALWAYS_OK = {0, 1, 2, 3, 4, 5, 6, 7, 10, 12, 30, 31, 45, 75, 90, 100}  # rule constants, counts
+
+
+def _to_num(tok: str) -> float | None:
+    t = tok.replace(" ", "").replace(" ", "").replace("−", "-").replace(",", ".")
     try:
-        r = httpx.post(f"{OLLAMA_URL}/api/chat", timeout=LLM_TIMEOUT, json={
-            "model": OLLAMA_MODEL, "stream": False, "think": False,
+        return float(t)
+    except ValueError:
+        return None
+
+
+def _fact_numbers(facts) -> list[float]:
+    out: list[float] = []
+
+    def walk(v):
+        if isinstance(v, bool) or v is None:
+            return
+        if isinstance(v, (int, float)):
+            out.append(float(v))
+        elif isinstance(v, str):
+            out.extend(n for n in (_to_num(m.group()) for m in NUM_RE.finditer(v)) if n is not None)
+            out.extend(float(x) for x in re.findall(r"\d+", v))  # dates: 2026-11-19 -> 2026, 11, 19
+        elif isinstance(v, dict):
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, (list, tuple)):
+            for x in v:
+                walk(x)
+    walk(facts)
+    return out
+
+
+def validate(text: str, facts: dict) -> list[str]:
+    """Problems in an LLM answer: numbers not present in facts, wrong currency, legal claims."""
+    issues = [msg for rx, msg in FORBIDDEN if rx.search(text)]
+    if "доллар" in text.lower() and "usd" not in json.dumps(facts, ensure_ascii=False).lower():
+        issues.append("валюта не сум")
+    known = _fact_numbers(facts)
+    bad = []
+    # dates (12.11.2026, 2026-11-12, 2026-11) -> separate parts so they are not read as decimals
+    scan = DATE_RE.sub(lambda m: " ; ".join(re.findall(r"[0-9]+", m.group())), text)
+    for m in NUM_RE.finditer(scan):
+        n = _to_num(m.group().strip())
+        if n is None or abs(n) in ALWAYS_OK:
+            continue
+        if not any(abs(abs(n) - abs(k)) <= max(0.051, 0.005 * abs(k)) for k in known):
+            bad.append(m.group().strip())
+    if bad:
+        issues.append("числа, которых нет в фактах: " + ", ".join(sorted(set(bad))[:5]))
+    if len(text) < 80:
+        issues.append("слишком короткий ответ")
+    return issues
+
+
+def _messages(kind: str, facts: dict, feedback: list[str] | None = None) -> list[dict]:
+    prompt = f"{KIND_HINT.get(kind, '')}\nФакты (JSON):\n{json.dumps(humanize(facts), ensure_ascii=False, indent=1)}"
+    msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
+    if feedback:
+        msgs.append({"role": "user", "content": "Предыдущий ответ отклонён проверкой: " + "; ".join(feedback)
+                     + ". Перепиши, используя только числа из фактов, валюту сум и без вывода о нарушении."})
+    return msgs
+
+
+def _chat(msgs: list[dict], stream: bool = False):
+    body = {"model": OLLAMA_MODEL, "stream": stream, "think": False,
             "keep_alive": "2h",  # keep the 14B model in VRAM — cold load costs ~90 s
-            "options": {"temperature": 0.2, "num_ctx": 4096},
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}],
-        })
+            "options": {"temperature": 0.2, "num_ctx": 4096}, "messages": msgs}
+    if not stream:
+        r = httpx.post(f"{OLLAMA_URL}/api/chat", timeout=LLM_TIMEOUT, json=body)
         r.raise_for_status()
-        text = r.json()["message"]["content"]
-        text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
-        if con is not None:
-            con.execute("INSERT OR REPLACE INTO llm_cache(key, model, created_at, text) VALUES (?,?,?,?)",
-                        (key, OLLAMA_MODEL, datetime.now(timezone.utc).isoformat(), text))
-            con.commit()
-        return {"text": text, "engine": OLLAMA_MODEL, "cached": False}
+        return re.sub(r"<think>.*?</think>", "", r.json()["message"]["content"], flags=re.S).strip()
+    return httpx.stream("POST", f"{OLLAMA_URL}/api/chat", timeout=LLM_TIMEOUT, json=body)
+
+
+def _cache_get(con, key):
+    if con is None:
+        return None
+    return con.execute("SELECT text, model FROM llm_cache WHERE key=?", (key,)).fetchone()
+
+
+def _cache_put(con, key, text):
+    if con is not None:
+        con.execute("INSERT OR REPLACE INTO llm_cache(key, model, created_at, text) VALUES (?,?,?,?)",
+                    (key, OLLAMA_MODEL, datetime.now(timezone.utc).isoformat(), text))
+        con.commit()
+
+
+def explain(kind: str, facts: dict, con=None) -> dict:
+    """Generate -> validate -> one retry with feedback -> template fallback. Only validated text is cached."""
+    key = _key(kind, facts)
+    row = _cache_get(con, key)
+    if row:
+        return {"text": row["text"], "engine": row["model"], "cached": True, "checks": "passed"}
+    t0 = time.perf_counter()
+    try:
+        text = _chat(_messages(kind, facts))
+        issues = validate(text, facts)
+        attempts = 1
+        if issues:
+            text = _chat(_messages(kind, facts, issues))
+            issues = validate(text, facts)
+            attempts = 2
     except Exception as e:
         return {"text": template(kind, facts), "engine": "template", "cached": False, "llm_error": type(e).__name__}
+    latency = round(time.perf_counter() - t0, 2)
+    if issues:
+        return {"text": template(kind, facts), "engine": "template", "cached": False, "checks": "failed",
+                "issues": issues, "attempts": attempts, "latency_s": latency}
+    _cache_put(con, key, text)
+    return {"text": text, "engine": OLLAMA_MODEL, "cached": False, "checks": "passed", "attempts": attempts,
+            "latency_s": latency}
+
+
+def explain_stream(kind: str, facts: dict, con=None):
+    """NDJSON events for the UI: {"delta": "..."} while typing, then {"done": true, ...}.
+
+    If the streamed text fails validation, the final event carries "replace" with a validated
+    retry (or the template), so the UI swaps it in — users never keep an unchecked answer.
+    """
+    key = _key(kind, facts)
+    row = _cache_get(con, key)
+    if row:
+        yield json.dumps({"delta": row["text"]}, ensure_ascii=False) + "\n"
+        yield json.dumps({"done": True, "engine": row["model"], "cached": True, "checks": "passed"}) + "\n"
+        return
+    t0 = time.perf_counter()
+    parts: list[str] = []
+    first = None
+    try:
+        with _chat(_messages(kind, facts), stream=True) as r:
+            r.raise_for_status()
+            for line in r.iter_lines():
+                if not line:
+                    continue
+                d = json.loads(line)
+                piece = d.get("message", {}).get("content", "")
+                if piece:
+                    first = first or round(time.perf_counter() - t0, 2)
+                    parts.append(piece)
+                    yield json.dumps({"delta": piece}, ensure_ascii=False) + "\n"
+                if d.get("done"):
+                    break
+    except Exception as e:
+        yield json.dumps({"done": True, "engine": "template", "replace": template(kind, facts),
+                          "llm_error": type(e).__name__}, ensure_ascii=False) + "\n"
+        return
+    text = re.sub(r"<think>.*?</think>", "", "".join(parts), flags=re.S).strip()
+    issues = validate(text, facts)
+    meta = {"done": True, "engine": OLLAMA_MODEL, "first_token_s": first,
+            "latency_s": round(time.perf_counter() - t0, 2)}
+    if not issues:
+        _cache_put(con, key, text)
+        yield json.dumps({**meta, "checks": "passed"}) + "\n"
+        return
+    try:
+        fixed = _chat(_messages(kind, facts, issues))
+        if not validate(fixed, facts):
+            _cache_put(con, key, fixed)
+            yield json.dumps({**meta, "checks": "passed_after_retry", "replace": fixed}, ensure_ascii=False) + "\n"
+            return
+    except Exception:
+        pass
+    yield json.dumps({**meta, "engine": "template", "checks": "failed", "issues": issues,
+                      "replace": template(kind, facts)}, ensure_ascii=False) + "\n"
+
+
+def warm_up() -> bool:
+    """Load the model into VRAM (called on API start) so the first user request is not a 90 s cold start."""
+    try:
+        httpx.post(f"{OLLAMA_URL}/api/generate", timeout=300, json={
+            "model": OLLAMA_MODEL, "prompt": "ok", "stream": False, "keep_alive": "2h", "options": {"num_predict": 1}})
+        return True
+    except Exception:
+        return False
 
 
 def template(kind: str, f: dict) -> str:

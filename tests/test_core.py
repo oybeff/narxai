@@ -108,3 +108,21 @@ def test_factor_model_is_out_of_sample():
     fr2 = fx.fit_series(d2)
     assert fr2.coefs[2023]["trend"] == pytest.approx(fr.coefs[2023]["trend"])
     assert fr2.frame["z"].iloc[-1] > 10
+
+
+# ---------------- LLM answer guard
+from ml.explain import validate  # noqa: E402
+
+FACTS = {"claimed_discount_pct": 20.0, "real_discount_30_pct": -2.7, "promo_price": 27330, "promo_start": "2026-11-12"}
+
+
+def test_validate_accepts_numbers_from_facts():
+    t = "Заявлена скидка 20%, но от минимальной цены за 30 дней реальная скидка −2,7%. Цена по акции 27 330 сум с 12.11.2026."
+    assert validate(t, FACTS) == []
+
+
+def test_validate_rejects_invented_numbers_currency_and_legal_claims():
+    assert any("числа" in i for i in validate("Реальная скидка 15,5%, что заметно меньше заявленной скидки в акции магазина.", FACTS))
+    assert any("валюта" in i for i in validate("Цена по акции 27 330 рублей, это заметно выше обычной цены в магазине.", FACTS))
+    assert any("наруш" in i for i in validate("Магазин нарушил закон о рекламе, заявив скидку 20% при реальной −2,7%.", FACTS))
+    assert validate("Это не является нарушением само по себе, но скидка 20% при реальной −2,7% требует проверки.", FACTS) == []

@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from backend.app.core import db
@@ -370,7 +371,8 @@ def post_match(body: MatchIn):
 def get_metrics():
     m = _read_json("matching_metrics.json") or {}
     return {"matching": {k: v for k, v in m.items() if k != "errors"},
-            "forecast": _read_json("forecast_metrics.json"), "promo": _read_json("promo_metrics.json")}
+            "forecast": _read_json("forecast_metrics.json"), "promo": _read_json("promo_metrics.json"),
+            "llm": _read_json("llm_metrics.json")}
 
 
 class ExplainIn(BaseModel):
@@ -378,17 +380,45 @@ class ExplainIn(BaseModel):
     facts: dict
 
 
+def _enrich(kind: str, facts: dict, con) -> dict:
+    """Attach news hypotheses to price-move signals (never as proof)."""
+    facts = dict(facts)
+    if kind in ("unexplained", "price_jump", "regional_outlier") and facts.get("product_id") and facts.get("period"):
+        from ml.news import for_signal
+
+        hyp = for_signal(con, facts["product_id"], facts["period"], limit=3)
+        facts["news_hypotheses"] = [f"{h['published_at']}, {h['source']}: {h['title']}"
+                                    + (f" (механизм: {h['mechanism']})" if h.get("mechanism") else "") for h in hyp]
+        facts["news_hypotheses"] = facts["news_hypotheses"] or ["подходящих новостей за период не найдено"]
+    return facts
+
+
 @app.post("/api/explain")
 def post_explain(body: ExplainIn):
-    facts = dict(body.facts)
     with db.session() as con:
-        # attach news hypotheses to price-move signals (never as proof)
-        if body.kind in ("unexplained", "price_jump", "regional_outlier") and facts.get("product_id") and facts.get("period"):
-            from ml.news import for_signal
-
-            hyp = for_signal(con, facts["product_id"], facts["period"], limit=3)
-            facts["news_hypotheses"] = [f"{h['published_at']}, {h['source']}: {h['title']}"
-                                        + (f" (механизм: {h['mechanism']})" if h.get("mechanism") else "") for h in hyp]                 or ["подходящих новостей за период не найдено"]
+        facts = _enrich(body.kind, body.facts, con)
         res = ex.explain(body.kind, facts, con)
         res["news_hypotheses"] = facts.get("news_hypotheses")
         return res
+
+
+@app.post("/api/explain/stream")
+def post_explain_stream(body: ExplainIn):
+    """NDJSON stream: {"delta"} chunks, then {"done", "checks", "replace"?}. First words in ~0.5 s."""
+    def gen():
+        con = db.connect()
+        try:
+            facts = _enrich(body.kind, body.facts, con)
+            if facts.get("news_hypotheses"):
+                yield json.dumps({"news_hypotheses": facts["news_hypotheses"]}, ensure_ascii=False) + "\n"
+            yield from ex.explain_stream(body.kind, facts, con)
+        finally:
+            con.close()
+    return StreamingResponse(gen(), media_type="application/x-ndjson")
+
+
+@app.on_event("startup")
+def _warm_llm() -> None:
+    import threading
+
+    threading.Thread(target=ex.warm_up, daemon=True).start()
