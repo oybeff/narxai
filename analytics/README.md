@@ -8,6 +8,8 @@ python analytics/dashboard/make_pbi.py   # Power BI: открыть analytics/da
 Источники: NarxStat (неделя), SIAT (месяц), ЦБ РУз (курс), World Bank (месяц). Только реальные данные;
 `analytics/sync` — отдельный демо-детектор на синтетике (`is_demo=1`). Недельные и месячные ряды лежат в разных таблицах.
 
+Документы: [архитектура и метрики](ARCHITECTURE.md) · [безопасность и объяснимость](SECURITY.md) · [план внедрения](ROLLOUT.md) · [аудит данных](eda/output/EDA.md) · [проверка пяти сигналов](review/output/SIGNAL_REVIEW.md)
+
 ## Что показываем
 
 | Блок | Что делает | Измерено |
