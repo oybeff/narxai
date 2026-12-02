@@ -33,6 +33,9 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 from backend.app.api.news import router as news_router  # noqa: E402
 
 app.include_router(news_router)
+from backend.app.api.imports import router as import_router  # noqa: E402
+
+app.include_router(import_router)
 
 
 # ---------------------------------------------------------------- data cache
@@ -429,6 +432,10 @@ def _warm_llm() -> None:
         get_anomalies(region=NATIONAL_REGION, months=12, types="unexplained,price_jump,regional_outlier")
 
     threading.Thread(target=_warm_data, daemon=True).start()
+
+    from backend.app import scheduler
+
+    scheduler.start()  # automatic daily import (SIAT + CPI + CBU)
 
 
 # ---------------------------------------------------------------- dashboard (built frontend)

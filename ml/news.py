@@ -188,22 +188,30 @@ def keyword_classify(it: dict) -> dict:
             "mechanism": "", "confidence": 0.4, "engine": "keywords"}
 
 
-def llm_classify(it: dict, catalog: dict[str, str]) -> dict | None:
-    prompt = (
-        "Новость: «" + it["title"] + f"» ({it['source']}, {it['published_at']}).\n"
-        "Каталог товаров (id: название): " + "; ".join(f"{k}: {v}" for k, v in catalog.items()) + ".\n"
-        "Определи, может ли эта новость влиять на цены продуктов в Узбекистане. Ответь JSON:\n"
+def _classifier_system(catalog: dict[str, str]) -> str:
+    """Static part of the prompt (identical for every news item -> Ollama reuses its KV cache)."""
+    return (
+        "Ты размечаешь новости для мониторинга цен на продукты в Узбекистане.\n"
+        "Каталог товаров (id: название): " + "; ".join(f"{k}: {v}" for k, v in sorted(catalog.items())) + ".\n"
+        "Для новости ответь JSON:\n"
         '{"relevant": true/false, "scope": "product"|"macro", "products": [id из каталога], '
         '"direction": "up"|"down"|"unclear", "mechanism": "одно короткое предложение: через что влияет на цену", '
         '"confidence": 0..1}\n'
-        "macro — влияет на многие товары (курс, тарифы, топливо, инфляция). Если новость не про цены, relevant=false. "
+        "relevant=true только если новость может влиять на цены продуктов в Узбекистане. "
+        "macro — влияет на многие товары сразу (курс сума, тарифы, топливо, инфляция, пошлины). "
+        "Новости о других странах relevant только при явной связи с Узбекистаном (импорт, экспорт, запреты). "
         "Не придумывай: если направление не следует из заголовка, unclear."
     )
+
+
+def llm_classify(it: dict, catalog: dict[str, str]) -> dict | None:
+    msgs = [{"role": "system", "content": _classifier_system(catalog)},
+            {"role": "user", "content": f"Новость: «{it['title']}» ({it['source']}, {it['published_at']})"}]
     try:
         r = httpx.post(f"{OLLAMA_URL}/api/chat", timeout=LLM_TIMEOUT, json={
             "model": OLLAMA_MODEL, "stream": False, "think": False, "format": "json", "keep_alive": "2h",
-            "options": {"temperature": 0, "num_ctx": 2048},
-            "messages": [{"role": "user", "content": prompt}]})
+            "options": {"temperature": 0, "num_ctx": 4096},
+            "messages": msgs})
         r.raise_for_status()
         d = json.loads(r.json()["message"]["content"])
         prods = [p for p in d.get("products", []) if p in catalog]
@@ -213,6 +221,13 @@ def llm_classify(it: dict, catalog: dict[str, str]) -> dict | None:
                 "engine": OLLAMA_MODEL}
     except Exception:
         return None
+
+
+def _save(rows: list[tuple]) -> None:
+    if rows:
+        with db.session() as con:
+            con.executescript(SCHEMA)
+            con.executemany("INSERT OR REPLACE INTO news VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
 
 
 def run(use_llm: bool = True, since: str = "2024-01-01") -> dict:
@@ -244,12 +259,12 @@ def run(use_llm: bool = True, since: str = "2024-01-01") -> dict:
         rows.append((it["id"], it["published_at"], it["title"], it["url"], it["source"], it["origin"], it.get("query"),
                      int(c["relevant"]), c["scope"], json.dumps(c["products"]), c["direction"], c["mechanism"],
                      c["confidence"], c["engine"], now))
-        if (i + 1) % 50 == 0:
-            print(f"  classified {i + 1}/{len(items)}")
-    with db.session() as con:
-        con.executescript(SCHEMA)
-        con.executemany("INSERT OR REPLACE INTO news VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
-    print(stats)
+        if len(rows) >= 25:  # save as we go: an interrupted run keeps its work
+            _save(rows)
+            rows = []
+            print(f"  {i + 1}/{len(items)} {stats}", flush=True)
+    _save(rows)
+    print(stats, flush=True)
     return stats
 
 

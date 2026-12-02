@@ -44,6 +44,8 @@
 | `POST /api/match {name}` | сопоставление названия |
 | `POST /api/explain {kind, facts}` | объяснение простым языком (Qwen или шаблон) |
 | `GET /api/metrics` | все метрики качества |
+| `GET /api/import/status` | автоимпорт: последний запуск, результат, журнал |
+| `POST /api/import/run` | запустить обновление SIAT + ИПЦ + ЦБ сейчас (в фоне) |
 
 ## Новости (гипотезы, `ml/news.py`, `backend/app/api/news.py`)
 

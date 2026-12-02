@@ -48,3 +48,8 @@ def test_promo_detects_demo_fakes(client):
 def test_match_endpoint(client):
     r = client.post("/api/match", json={"name": "Kungaboqar yog'i 1 l"}).json()
     assert r["canonical_id"] == "siat-0036"
+
+
+def test_import_status(client):
+    r = client.get("/api/import/status").json()
+    assert "interval_hours" in r and isinstance(r["recent_log"], list)
