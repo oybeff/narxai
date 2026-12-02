@@ -1,0 +1,120 @@
+{
+  "iterations": 400,
+  "origins": [
+    "2025-07",
+    "2025-10",
+    "2026-01",
+    "2026-04",
+    "2026-07",
+    "2026-09"
+  ],
+  "weekly_rows": 131751,
+  "feature_rows_with_weekly": 29282,
+  "runs": {
+    "without_weekly": {
+      "1": {
+        "catboost_WAPE": 0.0237,
+        "naive_WAPE": 0.0381,
+        "best": "catboost",
+        "n": 3619
+      },
+      "3": {
+        "catboost_WAPE": 0.0547,
+        "naive_WAPE": 0.1102,
+        "best": "catboost",
+        "n": 3007
+      },
+      "6": {
+        "catboost_WAPE": 0.094,
+        "naive_WAPE": 0.1933,
+        "best": "catboost",
+        "n": 2392
+      },
+      "12": {
+        "catboost_WAPE": 0.1268,
+        "naive_WAPE": 0.1145,
+        "best": "naive",
+        "n": 1224
+      }
+    },
+    "with_weekly": {
+      "1": {
+        "catboost_WAPE": 0.0217,
+        "naive_WAPE": 0.0381,
+        "best": "catboost",
+        "n": 3619
+      },
+      "3": {
+        "catboost_WAPE": 0.0579,
+        "naive_WAPE": 0.1102,
+        "best": "catboost",
+        "n": 3007
+      },
+      "6": {
+        "catboost_WAPE": 0.0996,
+        "naive_WAPE": 0.1933,
+        "best": "catboost",
+        "n": 2392
+      },
+      "12": {
+        "catboost_WAPE": 0.1233,
+        "naive_WAPE": 0.1145,
+        "best": "naive",
+        "n": 1224
+      }
+    },
+    "without_weekly_covered": {
+      "1": {
+        "catboost_WAPE": 0.0232,
+        "naive_WAPE": 0.0397,
+        "best": "catboost",
+        "n": 2690
+      },
+      "3": {
+        "catboost_WAPE": 0.0582,
+        "naive_WAPE": 0.1166,
+        "best": "catboost",
+        "n": 2248
+      },
+      "6": {
+        "catboost_WAPE": 0.0965,
+        "naive_WAPE": 0.2048,
+        "best": "catboost",
+        "n": 1798
+      },
+      "12": {
+        "catboost_WAPE": 0.1428,
+        "naive_WAPE": 0.1206,
+        "best": "naive",
+        "n": 900
+      }
+    },
+    "with_weekly_covered": {
+      "1": {
+        "catboost_WAPE": 0.0209,
+        "naive_WAPE": 0.0397,
+        "best": "catboost",
+        "n": 2690
+      },
+      "3": {
+        "catboost_WAPE": 0.0598,
+        "naive_WAPE": 0.1166,
+        "best": "catboost",
+        "n": 2248
+      },
+      "6": {
+        "catboost_WAPE": 0.1066,
+        "naive_WAPE": 0.2048,
+        "best": "catboost",
+        "n": 1798
+      },
+      "12": {
+        "catboost_WAPE": 0.139,
+        "naive_WAPE": 0.1206,
+        "best": "naive",
+        "n": 900
+      }
+    }
+  },
+  "note": "Weekly features use only weeks dated inside month t for an origin at month t (no look-ahead). WAPE on price level, rolling origins, train rows with target date <= origin."
+}

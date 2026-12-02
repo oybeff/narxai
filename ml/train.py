@@ -15,7 +15,7 @@ from backend.app.core import db
 from backend.app.core.config import PROCESSED_DIR
 from ml import factors as fx
 from ml import forecast as fc
-from ml.series import factors, monthly_panel, wide
+from ml.series import factors, monthly_panel, weekly_panel, wide
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS forecasts (
@@ -34,10 +34,11 @@ def main() -> None:
     with db.session() as con:
         panel = monthly_panel(con)
         fac = factors(con)
+        weekly = weekly_panel(con)
     T = panel["period"].max()
     print(f"panel rows={len(panel)} last={T:%Y-%m}")
 
-    X = fc.make_features(panel, fac)
+    X = fc.make_features(panel, fac, weekly)
     origins = [T - pd.DateOffset(months=k) for k in (15, 12, 9, 6, 3, 1)]
     metrics, errors = fc.backtest(X, origins, iters)
     for h, m in metrics.items():
@@ -61,7 +62,7 @@ def main() -> None:
         allfc.to_sql("forecasts", con, if_exists="append", index=False)
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     out = {"trained_at": pd.Timestamp.now().isoformat(), "last_observation": T.strftime("%Y-%m"),
-           "iterations": iters, "horizons": {str(k): v for k, v in metrics.items()},
+           "iterations": iters, "weekly_horizons": sorted(fc.WEEKLY_HORIZONS), "horizons": {str(k): v for k, v in metrics.items()},
            "note": "WAPE on price level, rolling-origin backtest, all products x regions; "
                    "train rows only with target date <= origin (no leakage)."}
     (PROCESSED_DIR / "forecast_metrics.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
