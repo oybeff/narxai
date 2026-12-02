@@ -121,3 +121,14 @@ price_avg, price_vs_republic_pct, flag, rank_output}], note, disclaimer}`.
 (доля ниже медианы и цена ≥ +5% к республике), `surplus_high_price` (верхняя треть по объёму и цена ≥ +5%),
 `city` (Ташкент-город, не сигнал), `null`. `measure` говорит, что именно измерено (для хлеба и муки —
 производство пшеницы, для мяса — скот на убой в живом весе).
+
+## Реальные цены магазинов (`data/stores/*.csv`, J3) — `GET /api/stores/snapshot?region=г. Ташкент`
+
+Ручной сбор с публичного каталога (сейчас korzinka.uz, 02.12.2026, 55 строк), `frequency='snapshot'`,
+`is_demo=0`. Грузится в `ingest` (`import_stores`); товар SIAT ставит **наш матчер**, а не файл
+(филе курицы ≠ мясо птицы, тостерный хлеб ≠ хлеб). Новый день сбора = новый CSV в той же папке.
+Ответ: `{rows_total, rows_matched, flagged, flag_rule, items:[{name_raw, canonical_id, product, match_status,
+price_type, price, old_price, discount_pct, unit_price, old_unit_price, market_price, market_period,
+ratio_to_market, old_ratio_to_market, flag}], disclaimer}`. Цена за единицу SIAT (кг, л, 10 яиц).
+`flag = discount_to_market_level`: старая цена ≥ 1.15× рынка и цена по акции ≤ 1.05× рынка.
+Правило 30 дней на одном срезе не проверяется.

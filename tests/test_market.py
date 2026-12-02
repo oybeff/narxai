@@ -109,3 +109,23 @@ def test_regional_supply_reconciles_and_flags():
     assert d["reconciliation_gap_pct"] == 0 and d["top"] == "A"
     flags = {r["region"]: r["flag"] for r in d["regions"]}
     assert flags["D"] == "deficit_high_price" and flags["г. Ташкент"] == "city" and flags["A"] is None
+
+
+def test_store_snapshot_unit_prices_and_flag():
+    import pandas as pd
+    from ml import store_check as sc
+    assert sc.unit_price(23990, 1000, "l") == 23990
+    assert sc.unit_price(18890, 2000, "kg") == 9445
+    assert sc.unit_price(49800, 30, "pcs") == 16600  # SIAT eggs are per 10
+    assert sc.unit_price(23490, None, None) == 23490  # loose goods: per kg
+    st = pd.DataFrame([{"canonical_id": "oil", "price_uzs": 23990, "regular_price_uzs": 29990, "pack_qty": 1000,
+                        "unit": "l", "price_type": "sku_promo", "match_status": "match"}])
+    out = sc.compare(st, {"oil": (24080.0, "2026-10")}, {})
+    assert out[0]["flag"] == "discount_to_market_level" and out[0]["old_ratio_to_market"] == 1.25
+
+
+def test_store_snapshot_endpoint():
+    from fastapi.testclient import TestClient
+    from backend.app.main import app
+    r = TestClient(app).get("/api/stores/snapshot")
+    assert r.status_code == 200

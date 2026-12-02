@@ -89,6 +89,31 @@ def import_narxstat(con, offline: bool) -> None:
         print(f"  narxstat ERROR {e}")
 
 
+def import_stores(con) -> None:
+    """Real store snapshots collected by hand (data/stores/*.csv, J3). The canonical product is set by
+    OUR matcher (match -> canonical_id, review -> kept for a human), not taken from the file."""
+    import pandas as pd
+    files = sorted((RAW_DIR.parent / "stores").glob("*.csv"))
+    if not files:
+        return
+    started = datetime.now(timezone.utc).isoformat()
+    canon = matching.build_canon(canonical_products(con))
+    rows = []
+    for f in files:
+        df = pd.read_csv(f)
+        for r in df.to_dict("records"):
+            r = {k: (None if isinstance(v, float) and v != v else v) for k, v in r.items()}
+            m = matching.match(r["name_ru"] or r["name_raw"], canon)
+            r["canonical_id"] = m.canonical_id if m.status in ("match", "review") else None
+            r["match_score"] = m.score
+            r["is_demo"] = 0
+            rows.append(r)
+    con.execute("DELETE FROM prices WHERE frequency='snapshot' AND is_demo=0 AND source_id NOT LIKE 'siat:%'")
+    n = db.upsert_prices(con, rows)
+    _log(con, "stores:snapshot", started, "ok", n, f"{len(files)} file(s), real store snapshots")
+    print(f"  stores rows={n} from {len(files)} file(s) (real, one date each)")
+
+
 def canonical_products(con) -> list[dict]:
     df = db.read_df(con, "SELECT DISTINCT canonical_id, name_ru, name_uz, unit FROM prices "
                          "WHERE source_id LIKE 'siat:%' AND region=?", (NATIONAL_REGION,))
@@ -130,6 +155,8 @@ def main() -> None:
         import_factors(con, a.offline)
         print("NarxStat weekly:")
         import_narxstat(con, a.offline)
+        print("Real store snapshots:")
+        import_stores(con)
         if not a.no_demo:
             print("Demo stores:")
             import_demo(con)
