@@ -48,7 +48,7 @@ function PromoCard({ c }) {
   return (
     <li className="bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[17px] font-semibold">
+        <h3 className="min-w-0 break-words text-[17px] font-semibold">
           {c.name_raw} <span className="font-normal text-muted">в магазине «{c.store.replace('Магазин ', '')}»</span>
         </h3>
         <Verdict v={c.verdict} />

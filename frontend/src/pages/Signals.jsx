@@ -67,7 +67,7 @@ export default function Signals() {
                   return (
                     <li key={`${s.type}-${s.product_id}-${s.region}`} className="border-l-4 bg-white py-4 pr-4 pl-5" style={{ borderColor: color }}>
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="text-[17px] font-semibold">
+                        <h3 className="min-w-0 break-words text-[17px] font-semibold">
                           {s.name}, {s.region}
                         </h3>
                         <span className="text-sm text-muted">

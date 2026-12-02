@@ -31,8 +31,8 @@ export function Status({ state, empty, children }) {
 export function PageHead({ title, children }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.01em]">{title}</h1>
-      <div className="flex flex-wrap items-center gap-3">{children}</div>
+      <h1 className="min-w-0 break-words text-2xl font-semibold leading-tight tracking-[-0.01em] md:text-[28px]">{title}</h1>
+      <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">{children}</div>
     </header>
   )
 }
@@ -51,12 +51,12 @@ export function Section({ title, note, children, className = '' }) {
 
 export function Select({ label, value, onChange, options }) {
   return (
-    <label className="flex flex-col gap-1 text-sm text-muted">
+    <label className="flex min-w-0 flex-col gap-1 text-sm text-muted">
       {label}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-w-52 rounded-md border border-line bg-white px-3 py-2 text-ink"
+        className="w-full min-w-0 max-w-full truncate rounded-md border border-line bg-white px-3 py-2.5 text-base text-ink sm:w-auto sm:min-w-52 sm:py-2 sm:text-sm"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>

@@ -36,8 +36,8 @@ function Waterfall({ dec, info }) {
       <div className="space-y-3">
         {rows.map((r) => (
           <details key={r.factor} className="group">
-            <summary className="grid cursor-pointer list-none grid-cols-[minmax(150px,220px)_1fr_96px] items-center gap-3">
-              <span className="text-[15px] underline decoration-line decoration-dotted underline-offset-4 group-open:decoration-cobalt">
+            <summary className="grid cursor-pointer list-none grid-cols-[minmax(96px,1fr)_minmax(70px,1fr)_84px] items-center gap-2 sm:grid-cols-[minmax(150px,220px)_1fr_96px] sm:gap-3">
+              <span className="text-sm underline sm:text-[15px] decoration-line decoration-dotted underline-offset-4 group-open:decoration-cobalt">
                 {r.label}
               </span>
               <span className="relative h-7 rounded-sm bg-paper">
