@@ -1,7 +1,8 @@
 # Аналитика: данные, сигналы, запечатанный прогноз
 
 ```
-python analytics/run_all.py      # проверка данных → хранилище → сигналы → проверка запечатанного прогноза
+python analytics/run_all.py              # проверка данных → хранилище → сигналы → проверка запечатанного прогноза
+python analytics/dashboard/make_pbi.py   # Power BI: открыть analytics/dashboard/project/NarxAI_Signals.pbip и нажать Refresh
 ```
 
 Источники: NarxStat (неделя), SIAT (месяц), ЦБ РУз (курс), World Bank (месяц). Только реальные данные;
