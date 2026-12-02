@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { get, NATIONAL, fmt, pct } from '../api.js'
 import { Explain, PageHead, Section, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
+import { useT } from '../i18n/index.jsx'
 
 const FACTOR_COLOR = {
   trend: '#1F4E8C',
@@ -14,6 +15,7 @@ const FACTOR_COLOR = {
 
 /** The signature element: where the price change came from, factor by factor. */
 function Waterfall({ dec, info }) {
+  const { t } = useT()
   let acc = 0
   const rows = dec.contributions.map((c) => {
     const start = acc
@@ -29,16 +31,16 @@ function Waterfall({ dec, info }) {
   return (
     <div>
       <p className="mb-5 text-[17px] leading-relaxed">
-        С {dec.from} по {dec.to} цена изменилась на{' '}
+        {t('С {a} по {b} цена изменилась на', { a: dec.from, b: dec.to })}{' '}
         <b className="text-2xl font-semibold">{pct(dec.total_change_pct)}</b>.{' '}
-        {Math.round(dec.explained_share * 100)}% движения объясняют курс, общая инфляция, сезон и тренд.
+        {t('{n}% движения объясняют курс, общая инфляция, сезон и тренд.', { n: Math.round(dec.explained_share * 100) })}
       </p>
       <div className="space-y-3">
         {rows.map((r) => (
           <details key={r.factor} className="group">
             <summary className="grid cursor-pointer list-none grid-cols-[minmax(96px,1fr)_minmax(70px,1fr)_84px] items-center gap-2 sm:grid-cols-[minmax(150px,220px)_1fr_96px] sm:gap-3">
               <span className="text-sm underline sm:text-[15px] decoration-line decoration-dotted underline-offset-4 group-open:decoration-cobalt">
-                {r.label}
+                {t(r.label)}
               </span>
               <span className="relative h-7 rounded-sm bg-paper">
                 <span className="absolute top-0 bottom-0 w-px bg-muted/50" style={{ left: `${x(0)}%` }} />
@@ -54,24 +56,25 @@ function Waterfall({ dec, info }) {
               </span>
               <span className={`whitespace-nowrap text-right font-semibold ${r.factor === 'unexplained' && r.pp > 2 ? 'text-[#8a6100]' : ''}`}>
                 {r.pp > 0 ? '+' : ''}
-                {fmt(r.pp, 1)} п.п.
+                {fmt(r.pp, 1)} {t('п.п.')}
               </span>
             </summary>
             {why[r.factor] && (
               <div className="mt-2 mb-1 ml-0 max-w-[72ch] text-sm leading-relaxed text-ink/80 sm:ml-[232px]">
-                <p>{why[r.factor].why}</p>
-                <p className="mt-1 text-muted">{why[r.factor].how_to_read}</p>
+                <p>{t(why[r.factor].why)}</p>
+                <p className="mt-1 text-muted">{t(why[r.factor].how_to_read)}</p>
               </div>
             )}
           </details>
         ))}
       </div>
-      <p className="mt-4 text-xs text-muted">Нажмите на фактор, чтобы увидеть, зачем он в модели и как его читать.</p>
+      <p className="mt-4 text-xs text-muted">{t('Нажмите на фактор, чтобы увидеть, зачем он в модели и как его читать.')}</p>
     </div>
   )
 }
 
 function ForecastChart({ fc, scenario }) {
+  const { t } = useT()
   const data = useMemo(() => {
     const rows = fc.history.map((h) => ({ period: h.period, price: h.price }))
     const last = rows[rows.length - 1]
@@ -96,7 +99,7 @@ function ForecastChart({ fc, scenario }) {
           <Tooltip
             labelFormatter={label}
             formatter={(v, n) => [Array.isArray(v) ? `${fmt(v[0])} – ${fmt(v[1])}` : fmt(v), {
-              price: 'Факт', p50: 'Прогноз модели', band: 'Интервал 80%', sc: 'Сценарий', scband: 'Диапазон сценария',
+              price: t('Факт'), p50: t('Прогноз модели'), band: t('Интервал 80%'), sc: t('Сценарий'), scband: t('Диапазон сценария'),
             }[n] || n]}
           />
           <Area isAnimationActive={false} dataKey="scband" stroke="none" fill="#D9A21B" fillOpacity={0.12} />
@@ -112,6 +115,7 @@ function ForecastChart({ fc, scenario }) {
 }
 
 export default function Product() {
+  const { t, pn } = useT()
   const [params, setParams] = useSearchParams()
   const pid = params.get('pid') || 'siat-0036'
   const region = params.get('region') || NATIONAL
@@ -127,27 +131,27 @@ export default function Product() {
 
   return (
     <>
-      <PageHead title={products.data?.find((p) => p.product_id === pid)?.name_ru || 'Карточка товара'}>
+      <PageHead title={pn(products.data?.find((p) => p.product_id === pid)?.name_ru) || t('Карточка товара')}>
         {products.data && (
-          <Select label="Товар" value={pid} onChange={(v) => set('pid', v)}
-            options={products.data.map((p) => ({ value: p.product_id, label: p.name_ru }))} />
+          <Select label={t('Товар')} value={pid} onChange={(v) => set('pid', v)}
+            options={products.data.map((p) => ({ value: p.product_id, label: pn(p.name_ru) }))} />
         )}
         {regions.data && (
-          <Select label="Регион" value={region} onChange={(v) => set('region', v)}
-            options={regions.data.map((r) => ({ value: r.region, label: r.region }))} />
+          <Select label={t('Регион')} value={region} onChange={(v) => set('region', v)}
+            options={regions.data.map((r) => ({ value: r.region, label: t(r.region) }))} />
         )}
-        <Select label="Период разбора" value={months} onChange={setMonths}
-          options={[['6', '6 месяцев'], ['12', '12 месяцев'], ['24', '24 месяца'], ['36', '36 месяцев']].map(([value, label]) => ({ value, label }))} />
+        <Select label={t('Период разбора')} value={months} onChange={setMonths}
+          options={[['6', '6 месяцев'], ['12', '12 месяцев'], ['24', '24 месяца'], ['36', '36 месяцев']].map(([value, label]) => ({ value, label: t(label) }))} />
       </PageHead>
 
-      <Section title="Почему изменилась цена">
+      <Section title={t('Почему изменилась цена')}>
         <Status state={factors} empty={(d) => d.status !== 'ok' || !d.decomposition}>
           {(d) => (
             <>
               <Waterfall dec={d.decomposition} info={info.data?.factors} />
               <p className="mt-4 text-xs text-muted">
-                Модель: {d.model}. Качество вне выборки (R², все товары региона): {fmt(d.model_quality.oos_r2_region_all_products, 2)}.
-                Эластичность к курсу: {fmt(d.elasticities.usd, 2)}, к общей инфляции: {fmt(d.elasticities.market, 2)}.
+                {t('Модель')}: {t(d.model)}. {t('Качество вне выборки (R², все товары региона)')}: {fmt(d.model_quality.oos_r2_region_all_products, 2)}.{' '}
+                {t('Эластичность к курсу')}: {fmt(d.elasticities.usd, 2)}, {t('к общей инфляции')}: {fmt(d.elasticities.market, 2)}.
               </p>
               <Explain kind="decomposition" facts={{ name: d.name, region: d.region, ...d.decomposition }} />
             </>
@@ -155,7 +159,7 @@ export default function Product() {
         </Status>
       </Section>
 
-      <Section title="Прогноз и сценарии до 2029 года" className="mt-10">
+      <Section title={t('Прогноз и сценарии до 2029 года')} className="mt-10">
         <Status state={fc} empty={(d) => d.status !== 'ok'}>
           {(d) => {
             const h1 = d.metrics?.horizons?.['1']
@@ -163,16 +167,18 @@ export default function Product() {
             return (
               <>
                 <div className="mb-3 flex flex-wrap items-end gap-4">
-                  <Select label="Сценарий после 12 месяцев" value={scenario} onChange={setScenario}
-                    options={Object.entries(d.scenario_labels).map(([value, label]) => ({ value, label }))} />
+                  <Select label={t('Сценарий после 12 месяцев')} value={scenario} onChange={setScenario}
+                    options={Object.entries(d.scenario_labels).map(([value, label]) => ({ value, label: t(label) }))} />
                 </div>
                 <ForecastChart fc={d} scenario={scenario} />
                 <SourceLine source="SIAT + курс ЦБ" period={d.history.at(-1)?.period} unit={d.unit_label} />
-                <p className="mt-2 max-w-[80ch] text-sm leading-relaxed text-ink/85">{d.note}</p>
+                <p className="mt-2 max-w-[80ch] text-sm leading-relaxed text-ink/85">{t(d.note)}</p>
                 {h1 && (
                   <p className="mt-2 text-sm text-muted">
-                    Проверка на истории: ошибка на месяц вперёд {fmt(h1[h1.best].WAPE * 100, 1)}% ({h1.best}; простое
-                    «как в прошлом месяце» — {fmt(h1.naive.WAPE * 100, 1)}%). На год вперёд — {fmt(h12?.[h12?.best]?.WAPE * 100, 1)}% ({h12?.best}).
+                    {t('Проверка на истории: ошибка на месяц вперёд {a}% ({m}; простое «как в прошлом месяце» — {b}%). На год вперёд — {c}% ({y}).', {
+                      a: fmt(h1[h1.best].WAPE * 100, 1), m: h1.best, b: fmt(h1.naive.WAPE * 100, 1),
+                      c: fmt(h12?.[h12?.best]?.WAPE * 100, 1), y: h12?.best,
+                    })}
                   </p>
                 )}
               </>
