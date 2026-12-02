@@ -1,0 +1,71 @@
+{
+  "months": 12,
+  "last_observation": "2026-10",
+  "note": "Карточки (эпизоды), как их видит специалист. regional_outlier считается по стране; в колонке Ташкента — только карточки этого региона.",
+  "scopes": {
+    "Республика Узбекистан": {
+      "2.0": {
+        "unexplained": 3,
+        "price_jump": 20,
+        "regional_outlier": 84,
+        "total": 107
+      },
+      "2.5": {
+        "unexplained": 3,
+        "price_jump": 12,
+        "regional_outlier": 55,
+        "total": 70
+      },
+      "3.0": {
+        "unexplained": 2,
+        "price_jump": 7,
+        "regional_outlier": 41,
+        "total": 50
+      },
+      "3.5": {
+        "unexplained": 1,
+        "price_jump": 7,
+        "regional_outlier": 27,
+        "total": 35
+      },
+      "4.0": {
+        "unexplained": 1,
+        "price_jump": 5,
+        "regional_outlier": 20,
+        "total": 26
+      }
+    },
+    "г. Ташкент": {
+      "2.0": {
+        "unexplained": 1,
+        "price_jump": 5,
+        "regional_outlier": 5,
+        "total": 11
+      },
+      "2.5": {
+        "unexplained": 1,
+        "price_jump": 3,
+        "regional_outlier": 4,
+        "total": 8
+      },
+      "3.0": {
+        "unexplained": 0,
+        "price_jump": 1,
+        "regional_outlier": 1,
+        "total": 2
+      },
+      "3.5": {
+        "unexplained": 0,
+        "price_jump": 1,
+        "regional_outlier": 1,
+        "total": 2
+      },
+      "4.0": {
+        "unexplained": 0,
+        "price_jump": 1,
+        "regional_outlier": 0,
+        "total": 1
+      }
+    }
+  }
+}

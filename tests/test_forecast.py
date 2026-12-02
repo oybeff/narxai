@@ -20,8 +20,9 @@ def _panel(months: dict[tuple[str, str], int]) -> pd.DataFrame:
 
 
 def _fac(n: int = 200) -> pd.DataFrame:
+    """Same columns as ml.series.factors: usd_dlog and cpi_mom (% to previous month, 100 = flat)."""
     idx = pd.date_range("2018-01-01", periods=n, freq="MS")
-    return pd.DataFrame({"usd_dlog": 0.001}, index=idx)
+    return pd.DataFrame({"usd_dlog": 0.001, "cpi_mom": 100.4}, index=idx)
 
 
 def test_short_series_produces_no_forecast_row():

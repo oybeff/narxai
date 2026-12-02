@@ -21,14 +21,25 @@ import pandas as pd
 HORIZONS = [1, 3, 6, 12]
 CAT_FEATURES = ["product_id", "region"]
 MIN_HISTORY = 24  # months; agrees with ml.factors.MIN_TRAIN
+LONG_HORIZON = 12  # from this horizon on: market/CPI features and target clipping
+
+
+def _region_returns(p: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """region -> (period x product) matrix of Δlog price, for the `market` feature."""
+    out = {}
+    for reg, g in p.groupby("region", sort=False):
+        w = g.pivot_table(index="period", columns="product_id", values="price").sort_index().asfreq("MS")
+        out[reg] = np.log(w.where(w > 0)).diff()
+    return out
 
 
 def make_features(panel: pd.DataFrame, fac: pd.DataFrame) -> pd.DataFrame:
     """panel: product_id, region, period, price  (monthly). Adds features + future targets."""
     p = panel[["product_id", "region", "period", "price"]].copy()
     p = p[p["price"] > 0].sort_values(["product_id", "region", "period"])
+    reg_returns = _region_returns(p)
     full = []
-    for (_, _), g in p.groupby(["product_id", "region"], sort=False):
+    for (pid, reg), g in p.groupby(["product_id", "region"], sort=False):
         g = g.set_index("period").asfreq("MS")
         g["product_id"] = g["product_id"].ffill().bfill()
         g["region"] = g["region"].ffill().bfill()
@@ -41,6 +52,13 @@ def make_features(panel: pd.DataFrame, fac: pd.DataFrame) -> pd.DataFrame:
             f[f"ret_l{k}"] = lp - lp.shift(k)
         f["vol12"] = r.rolling(12, min_periods=6).std()
         f["dev12"] = lp - lp.rolling(12, min_periods=6).mean()
+        # general food inflation around this product: median Δlog of the OTHER products of the
+        # region (same definition as ml.factors). Month t is observed at t -> no future leakage.
+        market = reg_returns[reg].drop(columns=pid, errors="ignore").median(axis=1, skipna=True).reindex(f.index)
+        f["market"] = market
+        f["market_l1"] = market.shift(1)
+        f["market_l2"] = market.shift(2)
+        f["market_3m"] = market.rolling(3).sum()
         for h in HORIZONS:
             f[f"y_h{h}"] = lp.shift(-h) - lp
             # last year's move over the same future window: log p[t+h-12] - log p[t-12]
@@ -51,18 +69,32 @@ def make_features(panel: pd.DataFrame, fac: pd.DataFrame) -> pd.DataFrame:
     usd = fac["usd_dlog"]
     X["usd_3m"] = usd.rolling(3).sum().reindex(X.index).to_numpy()
     X["usd_12m"] = usd.rolling(12).sum().reindex(X.index).to_numpy()
+    # CPI, % to previous month, SIAT dataset 1286 (only from 2021; NaN before — CatBoost handles it).
+    # Shifted one month: the CPI of month t is published during t+1, so at t only t-1 is known.
+    cpi = np.log(fac["cpi_mom"].astype(float) / 100).shift(1)
+    X["cpi_l1"] = cpi.reindex(X.index).to_numpy()
+    X["cpi_3m"] = cpi.rolling(3).sum().reindex(X.index).to_numpy()
+    X["cpi_12m"] = cpi.rolling(12).sum().reindex(X.index).to_numpy()
     return X.reset_index(names="period")
 
 
 def feature_cols(h: int) -> list[str]:
-    return CAT_FEATURES + ["ret_l1", "ret_l2", "ret_l3", "ret_l6", "ret_l12", "vol12", "dev12",
+    """Market and CPI features are used only at h=12: they help there (WAPE 12.07% -> 11.74%)
+    and hurt the short horizons slightly (h=1 2.42% -> 2.48%). See docs/METHODOLOGY.md."""
+    cols = CAT_FEATURES + ["ret_l1", "ret_l2", "ret_l3", "ret_l6", "ret_l12", "vol12", "dev12",
                            f"seas_h{h}", "month", "usd_3m", "usd_12m"]
+    if h >= LONG_HORIZON:
+        cols += ["market", "market_l1", "market_l2", "market_3m", "cpi_l1", "cpi_3m", "cpi_12m"]
+    return cols
 
 
 def _fit(train: pd.DataFrame, h: int, iterations: int = 400):
     from catboost import CatBoostRegressor
 
     cols = feature_cols(h)
+    # target clipping (1/99 percentiles of the training target) was tried at h=12 and made WAPE
+    # worse — 11.74% -> 12.07%: it teaches the model to under-shoot exactly the large moves that
+    # dominate WAPE. See docs/METHODOLOGY.md.
     m = CatBoostRegressor(iterations=iterations, depth=6, learning_rate=0.06, loss_function="MAE",
                           verbose=False, random_seed=7, thread_count=-1, allow_writing_files=False)
     m.fit(train[cols], train[f"y_h{h}"], cat_features=CAT_FEATURES)

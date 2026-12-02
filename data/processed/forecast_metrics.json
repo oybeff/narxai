@@ -1,5 +1,5 @@
 {
-  "trained_at": "2026-12-02T12:06:37.938358",
+  "trained_at": "2026-12-02T16:01:27.952977",
   "last_observation": "2026-10",
   "iterations": 400,
   "horizons": {
@@ -93,8 +93,8 @@
         "n": 1224
       },
       "catboost": {
-        "MAE_uzs": 2773.5,
-        "WAPE": 0.1393,
+        "MAE_uzs": 2525.0,
+        "WAPE": 0.1268,
         "n": 1224
       },
       "best": "naive",

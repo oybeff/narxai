@@ -113,3 +113,18 @@ def test_anomaly_cards_carry_export_id():
     s = c.get("/api/anomalies").json()["signals"][0]
     assert s["id"] == signal_id(s["type"], s["product_id"], s.get("region"), s["period"])
     assert c.get(f"/api/signals/{s['id']}").status_code == 200
+
+
+def test_threshold_sweep_counts_fall_as_z_rises():
+    """H5: a higher threshold can only keep or drop signals, never add them — the table
+    Жавохир picks the threshold from has to be monotone to be readable."""
+    from backend.app.core import db
+    from ml.threshold_sweep import THRESHOLDS, TYPES, sweep
+
+    with db.session() as con:
+        res = sweep(con, months=12)
+    for scope, rows in res["scopes"].items():
+        assert list(rows) == [f"{z:.1f}" for z in THRESHOLDS], scope
+        for t in TYPES + ["total"]:
+            counts = [rows[f"{z:.1f}"][t] for z in THRESHOLDS]
+            assert counts == sorted(counts, reverse=True), (scope, t, counts)
