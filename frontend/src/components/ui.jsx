@@ -176,15 +176,15 @@ export function Explain({ kind, facts }) {
 }
 
 export function Export({ s }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   if (!s.id) return null
-  const base = `/api/signals/${encodeURIComponent(s.id)}/export`
+  const base = `/api/signals/${encodeURIComponent(s.id)}/export?lang=${lang}`
   return (
     <span className="flex items-center gap-3">
-      <a className="text-cobalt underline underline-offset-4" href={`${base}?format=html`} target="_blank" rel="noreferrer">
+      <a className="text-cobalt underline underline-offset-4" href={`${base}&format=html`} target="_blank" rel="noreferrer">
         {t('Скачать карточку (печать в PDF)')}
       </a>
-      <a className="text-cobalt underline underline-offset-4" href={`${base}?format=csv`}>CSV</a>
+      <a className="text-cobalt underline underline-offset-4" href={`${base}&format=csv`}>CSV</a>
     </span>
   )
 }
