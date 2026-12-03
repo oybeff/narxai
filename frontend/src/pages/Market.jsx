@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useQueryState } from '../url.js'
+import { SmartTable, StatusChip } from '../components/table.jsx'
 import { get } from '../api.js'
 import { Link } from 'react-router-dom'
 import { fmt, pct } from '../api.js'
-import { PageHead, Section, Select, SourceLine, Status, Table, Td, TwoLines, useApi } from '../components/ui.jsx'
+import { PageHead, Section, Select, SourceLine, Status, TwoLines, useApi } from '../components/ui.jsx'
 import { useApiText, useData, useName } from '../components/market.jsx'
 import { useT } from '../i18n/index.jsx'
 
@@ -16,16 +17,18 @@ function SupplyOverview() {
       <Status state={st} empty={(d) => !d.latest.length}>
         {(d) => (
           <>
-            <Table head={[t('Товар'), t('Год'), t('Производство'), t('Цена'), t('Цена к медиане товаров, п.п.'), t('Лет подряд')]}>
-              {d.latest.map((r) => (
-                <tr key={r.canonical_id} className={`border-b border-line ${r.tight_years > 0 ? 'bg-saffron/10' : ''}`}>
-                  <Td left><Link className="text-cobalt underline underline-offset-4" to={`/product?pid=${r.canonical_id}`}>{name(r.canonical_id)}</Link></Td>
-                  <Td>{r.year}</Td><Td>{pct(r.output_chg)}</Td><Td>{pct(r.price_chg)}</Td><Td>{fmt(r.relative_price_chg, 1)}</Td><Td>{r.tight_years ?? 0}</Td>
-                </tr>
-              ))}
-            </Table>
+            <SmartTable name="supply" minW={720} rows={d.latest} rowKey={(r) => r.canonical_id}
+              columns={[
+                { key: 'canonical_id', label: t('Товар'), value: (r) => name(r.canonical_id), fmt: (v) => <Link className="text-cobalt underline underline-offset-4" to={`/product?pid=${v}`}>{name(v)}</Link> },
+                { key: 'year', label: t('Год') },
+                { key: 'output_chg', label: t('Производство'), fmt: (v) => pct(v) },
+                { key: 'price_chg', label: t('Цена'), fmt: (v) => pct(v) },
+                { key: 'relative_price_chg', label: t('Цена к медиане товаров, п.п.'), fmt: (v) => fmt(v, 1) },
+                { key: 'tight_years', label: t('Лет подряд'), value: (r) => r.tight_years ?? 0,
+                  fmt: (v) => (v > 0 ? <StatusChip tone="warn">{t('{n} г. подряд', { n: v })}</StatusChip> : 0) },
+              ]} />
             <p className="mt-3 max-w-[75ch] text-sm text-muted">
-              {t('Выделено: производство снизилось, а цена росла быстрее медианы товаров за тот же год. Импорт, экспорт и запасы не учтены; это повод проверить, а не вывод о причине.')}
+              {t('Отмечено: производство снизилось, а цена росла быстрее медианы товаров за тот же год. Импорт, экспорт и запасы не учтены; это повод проверить, а не вывод о причине.')}
             </p>
             <SourceLine source="SIAT" period={Math.max(...d.latest.map((r) => r.year))} frequency="ежегодно" />
           </>
@@ -41,7 +44,7 @@ function Inflation() {
   const st = useData('inflation')
   const name = useName(st.data?.names)
   return (
-    <Section title={t('Что изменило стоимость корзины за месяц')} className="mt-10">
+    <Section title={t('Что изменило стоимость корзины за месяц')} className="mt-6">
       <Status state={st}>
         {(d) => {
           const top = d.contribution.slice(0, 10)
@@ -57,12 +60,12 @@ function Inflation() {
                 {top.map((r) => (
                   <li key={r.canonical_id} className="grid grid-cols-[minmax(110px,200px)_1fr_76px] items-center gap-3 text-sm">
                     <span className="truncate">{name(r.canonical_id)}</span>
-                    <span className="relative h-5 bg-paper">
+                    <span className="relative h-5 bg-sunken">
                       <span className="absolute inset-y-0 left-1/2 w-px bg-muted/50" />
                       <span className="absolute inset-y-0.5 rounded-sm"
                         style={{
                           left: r.contribution_pp >= 0 ? '50%' : `${50 - (Math.abs(r.contribution_pp) / max) * 50}%`,
-                          width: `${(Math.abs(r.contribution_pp) / max) * 50}%`, background: r.contribution_pp >= 0 ? '#B86A10' : '#2A8C82',
+                          width: `${(Math.abs(r.contribution_pp) / max) * 50}%`, background: r.contribution_pp >= 0 ? 'var(--c-s2)' : 'var(--c-s3)',
                         }} />
                     </span>
                     <span className="text-right font-semibold">{r.contribution_pp > 0 ? '+' : ''}{fmt(r.contribution_pp, 2)}</span>
@@ -70,7 +73,7 @@ function Inflation() {
                 ))}
               </ul>
               <p className="mt-2 text-sm text-muted">{t('Вклад товара, процентные пункты. Десять самых больших.')}</p>
-              <h3 className="mt-8 mb-2 font-semibold">{t('Наша корзина и официальный ИПЦ на продукты, % за месяц')}</h3>
+              <h3 className="mt-6 mb-2 text-[15px] font-semibold">{t('Наша корзина и официальный ИПЦ на продукты, % за месяц')}</h3>
               <TwoLines rows={d.cpi.map((r) => ({ x: r.date.slice(0, 7), basket: r.basket, cpi: r.food_cpi }))} a="basket" b="cpi"
                 labelA={t('Наша корзина')} labelB={t('ИПЦ на продукты')} unit="%" />
               <p className="mt-2 max-w-[75ch] text-sm text-muted">
@@ -90,9 +93,9 @@ function World() {
   const { t } = useT()
   const st = useData('world')
   const name = useName(st.data?.names)
-  const [pid, setPid] = useState('siat-017')
+  const [pid, setPid] = useQueryState('world', 'siat-017')
   return (
-    <Section title={t('Мировая цена и наша')} className="mt-10">
+    <Section title={t('Мировая цена и наша')} className="mt-6">
       <Status state={st} empty={(d) => !d.latest.length}>
         {(d) => {
           const on = d.series[pid] ? pid : d.latest[0].canonical_id
@@ -102,13 +105,15 @@ function World() {
               <TwoLines rows={d.series[on].map(([x, dom, world]) => ({ x, dom, world }))} a="dom" b="world" labelA={t('Цена в Узбекистане')} labelB={t('Мировая цена в сумах')} />
               <p className="mt-1 text-sm text-muted">{t('Первый общий месяц = 100: {m}', { m: d.series[on][0][0] })}</p>
               <div className="mt-6">
-                <Table head={[t('Товар'), t('Месяц'), t('У нас за год'), t('В мире за год, в сумах'), t('Разница, п.п.')]}>
-                  {d.latest.map((r) => (
-                    <tr key={r.canonical_id} className="border-b border-line">
-                      <Td left>{name(r.canonical_id)}</Td><Td>{r.period}</Td><Td>{pct(r.domestic_yoy_pct)}</Td><Td>{pct(r.world_yoy_pct)}</Td><Td>{fmt(r.gap_pp, 1)}</Td>
-                    </tr>
-                  ))}
-                </Table>
+                <SmartTable name="world-prices" minW={640} rows={d.latest} rowKey={(r) => r.canonical_id}
+                  isActive={(r) => r.canonical_id === on} onRow={(r) => setPid(r.canonical_id)}
+                  columns={[
+                    { key: 'canonical_id', label: t('Товар'), value: (r) => name(r.canonical_id), fmt: (v) => name(v) },
+                    { key: 'period', label: t('Месяц') },
+                    { key: 'domestic_yoy_pct', label: t('У нас за год'), fmt: (v) => pct(v) },
+                    { key: 'world_yoy_pct', label: t('В мире за год, в сумах'), fmt: (v) => pct(v) },
+                    { key: 'gap_pp', label: t('Разница, п.п.'), fmt: (v) => fmt(v, 1) },
+                  ]} />
               </div>
               <p className="mt-3 max-w-[75ch] text-sm text-muted">{t('Мировая цена биржевая, не импортная. Разница сама по себе не доказывает причину и не означает нарушения.')}</p>
               <SourceLine source="World Bank, ЦБ РУз, SIAT" period={d.latest.map((r) => r.period).sort().at(-1)} />
@@ -126,22 +131,21 @@ function Neighbours() {
   const tx = useApiText()
   const st = useApi(() => get('/market/neighbours/overview'), [])
   return (
-    <Section title={t('Цены у соседей')} className="mt-10">
+    <Section title={t('Цены у соседей')} className="mt-6">
       <Status state={st} empty={(d) => !d.products?.length}>
         {(d) => (
           <>
-            <Table head={[t('Товар'), t('Узбекистан за год, в $'), t('Соседи за год, медиана'), t('Разница, п.п.'), t('Данные соседей до'), t('Вывод')]}>
-              {d.products.map((r) => {
-                const others = r.countries.filter((c) => c.country !== 'UZB' && c.yoy_usd_pct != null)
-                const oldest = others.map((c) => c.period).sort()[0] ?? '—'
-                return (
-                  <tr key={r.product_id} className="border-b border-line">
-                    <Td left>{pn(r.name)}</Td><Td>{pct(r.uz_yoy_usd_pct)}</Td><Td>{pct(r.neighbours_median_yoy_usd_pct)}</Td><Td>{fmt(r.gap_pp, 1)}</Td>
-                    <Td>{oldest}</Td><td className="px-2 py-2 text-left">{tx(r.text)}</td>
-                  </tr>
-                )
-              })}
-            </Table>
+            <SmartTable name="neighbours" minW={820} rows={d.products.map((r) => ({
+              ...r, oldest: r.countries.filter((c) => c.country !== 'UZB' && c.yoy_usd_pct != null).map((c) => c.period).sort()[0] ?? null,
+            }))} rowKey={(r) => r.product_id}
+              columns={[
+                { key: 'name', label: t('Товар'), fmt: (v) => pn(v), csv: (v) => pn(v) },
+                { key: 'uz_yoy_usd_pct', label: t('Узбекистан за год, в $'), fmt: (v) => pct(v) },
+                { key: 'neighbours_median_yoy_usd_pct', label: t('Соседи за год, медиана'), fmt: (v) => pct(v) },
+                { key: 'gap_pp', label: t('Разница, п.п.'), fmt: (v) => fmt(v, 1) },
+                { key: 'oldest', label: t('Данные соседей до'), fmt: (v) => v ?? '—' },
+                { key: 'text', label: t('Вывод'), left: true, wrap: true, sort: false, fmt: (v) => tx(v), csv: (v) => tx(v) },
+              ]} />
             <p className="mt-3 max-w-[75ch] text-sm text-muted">
               {t('Источник: FAO GIEWS FPMA, данные статистических служб Казахстана, Кыргызстана, Таджикистана и России. Это дополнительный источник, его нет в хранилище; часть рядов соседей старше наших.')}
             </p>
@@ -156,7 +160,7 @@ export default function Market() {
   const { t } = useT()
   return (
     <>
-      <PageHead title={t('Рынок')} />
+      <PageHead title={t('Рынок')} lead={t('Производство, вклад товаров в корзину, официальный ИПЦ, мировые цены и цены у соседей.')} />
       <SupplyOverview />
       <Inflation />
       <World />

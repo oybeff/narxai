@@ -1,7 +1,7 @@
 import { LANGS, useT } from '../i18n/index.jsx'
 
 function Flag({ lang }) {
-  const common = { width: 22, height: 15, viewBox: '0 0 24 16', 'aria-hidden': true, className: 'shrink-0 rounded-[2px]' }
+  const common = { width: 18, height: 12, viewBox: '0 0 24 16', 'aria-hidden': true, className: 'shrink-0 rounded-[2px]' }
   if (lang === 'ru')
     return (
       <svg {...common}>
@@ -26,13 +26,11 @@ function Flag({ lang }) {
   )
 }
 
-const NAME = { ru: 'Русский', uz: "O'zbekcha" }
-
-/** Two buttons, flag first. Short code on phones, full name in the sidebar. */
+/** Segmented RU | UZ with flags, in the header. */
 export default function LangSwitch() {
   const { lang, setLang } = useT()
   return (
-    <div className="flex gap-1 md:flex-col" role="group" aria-label="Язык / Til">
+    <div className="flex h-8 items-center rounded-md border border-line bg-surface p-0.5" role="group" aria-label="Язык / Til">
       {LANGS.map((l) => {
         const on = l === lang
         return (
@@ -42,11 +40,10 @@ export default function LangSwitch() {
             aria-pressed={on}
             lang={l}
             onClick={() => setLang(l)}
-            className={`flex items-center gap-2 rounded-md px-2.5 py-1.5 text-sm ${on ? 'bg-white font-semibold text-cobalt' : 'text-white/85 hover:bg-white/10'}`}
+            className={`flex h-full items-center gap-1.5 rounded-[5px] px-2 text-[13px] font-semibold transition-colors duration-150 ${on ? 'bg-cobalt-soft text-cobalt' : 'text-muted hover:text-ink'}`}
           >
             <Flag lang={l} />
-            <span className="md:hidden">{l.toUpperCase()}</span>
-            <span className="hidden md:inline">{NAME[l]}</span>
+            {l.toUpperCase()}
           </button>
         )
       })}

@@ -1,19 +1,153 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Onest", system-ui, sans-serif;
-  --color-paper: #F5F7F9;
-  --color-ink: #14202E;
-  --color-muted: #5B6878;
-  --color-line: #DCE2E9;
-  --color-cobalt: #1F4E8C;
-  --color-cobalt-soft: #E6EDF6;
-  --color-teal: #2A8C82;
-  --color-saffron: #D9A21B;
-  --color-pomegranate: #A8323E;
+/* Theme switch: class on <html> is set by src/theme.js; dark is selected, not inverted. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --c-paper: #F3F5F8;
+  --c-surface: #FFFFFF;
+  --c-sunken: #EEF1F5;
+  --c-ink: #111C2B;
+  --c-muted: #566375;
+  --c-line: #DFE4EB;
+  --c-grid: #E9EDF2;
+  --c-accent: #1F56C9;
+  --c-accent-ink: #FFFFFF;
+  --c-accent-soft: #E8EFFC;
+  /* chart series, validated (dataviz validate_palette: light, white surface) */
+  --c-s1: #1F56C9;
+  --c-s2: #C2620F;
+  --c-s3: #00897A;
+  --c-band: #1F56C9;
+  /* status: never alone, always with a label */
+  --c-warn: #B98208;
+  --c-warn-ink: #7A5605;
+  --c-crit: #B3303D;
+  --c-ok: #1E7F4F;
+  --c-neutral: #8A97A8;
+  /* sequential blue for magnitude (maps) */
+  /* site frame after Our World in Data: navy bar, thin red rule (the red of the national flag), pale-blue strip */
+  --c-nav: #0F2A4D;
+  --c-nav-line: #CE1126;
+  --c-strip: #E6EEF8;
+  --c-gold: #E8B84A;
+  --q1: #DCE9FC; --q2: #B6D5F8; --q3: #84B9F3; --q4: #519CED; --q5: #2370CD; --q6: #1757AC; --q7: #0E3D7E;
 }
 
-html { background: var(--color-paper); color: var(--color-ink); }
-body { font-family: var(--font-sans); font-feature-settings: "tnum" 1; }
-:focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 2px; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-paper: #0D131B;
+  --c-surface: #141C27;
+  --c-sunken: #101721;
+  --c-ink: #E5EAF1;
+  --c-muted: #98A4B5;
+  --c-line: #263141;
+  --c-grid: #1F2936;
+  --c-accent: #6F9DF2;
+  --c-accent-ink: #0D131B;
+  --c-accent-soft: #1A2A45;
+  --c-s1: #5E92F0;
+  --c-s2: #D9782A;
+  --c-s3: #2FA594;
+  --c-band: #5E92F0;
+  --c-warn: #E0AE3A;
+  --c-warn-ink: #E9C46A;
+  --c-crit: #E06571;
+  --c-ok: #4CC08A;
+  --c-neutral: #66758A;
+  --c-nav: #0B1E38;
+  --c-nav-line: #CE1126;
+  --c-strip: #111D2D;
+  --c-gold: #E8B84A;
+  --q1: #1A2B45; --q2: #1B3D6E; --q3: #1F5099; --q4: #2B67C4; --q5: #4A85E3; --q6: #7FA9F0; --q7: #B9D0F8;
+}
+
+@theme inline {
+  --font-sans: "Onest", system-ui, sans-serif;
+  --font-serif: "PT Serif", Georgia, serif;
+  --color-paper: var(--c-paper);
+  --color-surface: var(--c-surface);
+  --color-sunken: var(--c-sunken);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-cobalt: var(--c-accent);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-cobalt-soft: var(--c-accent-soft);
+  --color-teal: var(--c-s3);
+  --color-saffron: var(--c-warn);
+  --color-warn-ink: var(--c-warn-ink);
+  --color-pomegranate: var(--c-crit);
+  --color-nav: var(--c-nav);
+  --color-nav-line: var(--c-nav-line);
+  --color-strip: var(--c-strip);
+  --color-gold: var(--c-gold);
+}
+
+html { background: var(--c-paper); color: var(--c-ink); }
+body { font-family: var(--font-sans); font-feature-settings: "tnum" 1; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--c-accent-soft); color: var(--c-ink); }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: 4px; }
+input, select, textarea { caret-color: var(--c-accent); }
+a { text-decoration-thickness: 1px; }
+* { scrollbar-color: var(--c-line) transparent; }
+
+/* Recharts defaults ship in white; theme them */
+.recharts-default-tooltip {
+  background: var(--c-surface) !important;
+  border: 1px solid var(--c-line) !important;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px -8px rgb(15 25 40 / 0.25);
+  color: var(--c-ink);
+}
+.recharts-tooltip-cursor { stroke: var(--c-muted); }
+.recharts-text { fill: var(--c-muted); }
+.recharts-wrapper svg:focus, .recharts-surface:focus { outline: none; }
+
+/* Map motion: regions arrive west to east; the detail card slides in; tab views fade in. */
+@keyframes map-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+.map-region { animation: map-in 520ms cubic-bezier(.2,.7,.2,1) both; transform-box: fill-box; transform-origin: center; }
+.map-region:hover path { filter: brightness(1.06); }
+.map-region:focus { outline: none; }
+.map-region:focus-visible path { stroke: var(--c-ink); stroke-width: 2.5px; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
+.map-detail { animation: rise-in 320ms 220ms cubic-bezier(.2,.7,.2,1) both; }
+.view-in { animation: rise-in 220ms ease-out both; }
+
+/* Print / save as PDF: always the light palette, white paper, no navigation, panels do not split across pages. */
+@media print {
+  :root, :root[data-theme="dark"] {
+  color-scheme: light;
+  --c-paper: #F3F5F8;
+  --c-surface: #FFFFFF;
+  --c-sunken: #EEF1F5;
+  --c-ink: #111C2B;
+  --c-muted: #566375;
+  --c-line: #DFE4EB;
+  --c-grid: #E9EDF2;
+  --c-accent: #1F56C9;
+  --c-accent-ink: #FFFFFF;
+  --c-accent-soft: #E8EFFC;
+  /* chart series, validated (dataviz validate_palette: light, white surface) */
+  --c-s1: #1F56C9;
+  --c-s2: #C2620F;
+  --c-s3: #00897A;
+  --c-band: #1F56C9;
+  /* status: never alone, always with a label */
+  --c-warn: #B98208;
+  --c-warn-ink: #7A5605;
+  --c-crit: #B3303D;
+  --c-ok: #1E7F4F;
+  --c-neutral: #8A97A8;
+  /* sequential blue for magnitude (maps) */
+  --q1: #DCE9FC; --q2: #B6D5F8; --q3: #84B9F3; --q4: #519CED; --q5: #2370CD; --q6: #1757AC; --q7: #0E3D7E;
+  }
+  @page { margin: 14mm 12mm; }
+  html, body { background: #fff !important; }
+  section, li, tr { break-inside: avoid; }
+  a { text-decoration: none; }
+}
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

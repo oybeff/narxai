@@ -1,4 +1,5 @@
 import { get, fmt } from '../api.js'
+import { StatusChip } from '../components/table.jsx'
 import { DemoBadge, PageHead, Section, Status, useApi } from '../components/ui.jsx'
 import { formatWhen, useT } from '../i18n/index.jsx'
 
@@ -34,8 +35,8 @@ function SourceRow({ id, meta, imports }) {
   return (
     <li className="border-b border-line py-5 first:pt-0">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h3 className="min-w-0 break-words text-[17px] font-semibold">{t(meta.title)}</h3>
-        {demo ? <DemoBadge /> : <span className="rounded-full border border-teal px-2.5 py-0.5 text-xs font-medium text-teal">{t('Реальные данные')}</span>}
+        <h3 className="min-w-0 break-words font-serif text-[19px] font-bold leading-snug">{t(meta.title)}</h3>
+        {demo ? <DemoBadge /> : <StatusChip tone="ok">{t('Реальные данные')}</StatusChip>}
       </div>
       <dl className="mt-3 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <div>
@@ -90,10 +91,8 @@ export default function Sources() {
 
   return (
     <>
-      <PageHead title={t('Источники данных')} />
-      <p className="mb-6 max-w-[70ch] text-muted">
-        {t('Откуда взяты цифры, как свежи они и всё ли загрузилось. Ряды разной периодичности не смешиваются: месячные цены SIAT и ежедневные цены магазинов показываются раздельно.')}
-      </p>
+      <PageHead title={t('Источники данных')}
+        lead={t('Откуда взяты цифры, как свежи они и всё ли загрузилось. Ряды разной периодичности не смешиваются: месячные цены SIAT и ежедневные цены магазинов показываются раздельно.')} />
 
       <Section title={t('Состояние системы')}>
         <Status state={health}>
@@ -111,16 +110,16 @@ export default function Sources() {
               </div>
               <div>
                 <dt className="text-muted">{t('Ошибки последнего импорта')}</dt>
-                <dd className={`text-lg font-semibold ${h.import_errors_last_run ? 'text-pomegranate' : 'text-teal'}`}>
+                <dd className="mt-0.5"><StatusChip tone={h.import_errors_last_run ? 'crit' : 'ok'}>
                   {h.import_errors_last_run ? fmt(h.import_errors_last_run) : t('Нет')}
-                </dd>
+                </StatusChip></dd>
                 <dd className="text-muted">{h.import_errors_last_run ? t('см. источники ниже') : t('все источники загрузились')}</dd>
               </div>
               <div>
                 <dt className="text-muted">{t('Модель объяснений')}</dt>
-                <dd className={`text-lg font-semibold ${h.llm.reachable ? 'text-teal' : 'text-[#8a6100]'}`}>
+                <dd className="mt-0.5"><StatusChip tone={h.llm.reachable ? 'ok' : 'warn'}>
                   {h.llm.reachable ? t('Доступна') : t('Недоступна')}
-                </dd>
+                </StatusChip></dd>
                 <dd className="text-muted">
                   {h.llm.reachable ? h.llm.model : t('показываются шаблоны по тем же цифрам; сайт работает без неё')}
                 </dd>
@@ -130,7 +129,7 @@ export default function Sources() {
         </Status>
       </Section>
 
-      <Section title={t('Источники')} className="mt-10" note={h?.status === 'no_data' ? t('База пуста') : undefined}>
+      <Section title={t('Источники')} className="mt-6" note={h?.status === 'no_data' ? t('База пуста') : undefined}>
         <Status state={src} empty={(d) => !Object.keys(d.sources).length}>
           {(d) => (
             <ul>

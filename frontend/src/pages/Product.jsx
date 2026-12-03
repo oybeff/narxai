@@ -1,17 +1,18 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useQueryState } from '../url.js'
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { get, NATIONAL, fmt, pct } from '../api.js'
-import { Explain, PageHead, Section, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
+import { AXIS, ChartFrame, DataTable, Explain, PageHead, Section, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
 import { Corridor, Supply } from '../components/market.jsx'
 import { useT } from '../i18n/index.jsx'
 
 const FACTOR_COLOR = {
-  trend: '#1F4E8C',
-  usd: '#4F7DB8',
-  market: '#2A8C82',
-  season: '#7DB8B0',
-  unexplained: '#D9A21B',
+  trend: 'var(--c-s1)',
+  usd: 'var(--q4)',
+  market: 'var(--c-s3)',
+  season: 'color-mix(in srgb, var(--c-s3) 55%, var(--c-surface))',
+  unexplained: 'var(--c-warn)',
 }
 
 /** The signature element: where the price change came from, factor by factor. */
@@ -43,7 +44,7 @@ function Waterfall({ dec, info }) {
               <span className="text-sm underline sm:text-[15px] decoration-line decoration-dotted underline-offset-4 group-open:decoration-cobalt">
                 {t(r.label)}
               </span>
-              <span className="relative h-7 rounded-sm bg-paper">
+              <span className="relative h-7 rounded-sm bg-sunken">
                 <span className="absolute top-0 bottom-0 w-px bg-muted/50" style={{ left: `${x(0)}%` }} />
                 <span
                   className="absolute top-1 bottom-1 rounded-sm"
@@ -55,7 +56,7 @@ function Waterfall({ dec, info }) {
                   }}
                 />
               </span>
-              <span className={`whitespace-nowrap text-right font-semibold ${r.factor === 'unexplained' && r.pp > 2 ? 'text-[#8a6100]' : ''}`}>
+              <span className={`whitespace-nowrap text-right font-semibold ${r.factor === 'unexplained' && r.pp > 2 ? 'text-warn-ink' : ''}`}>
                 {r.pp > 0 ? '+' : ''}
                 {fmt(r.pp, 1)} {t('п.п.')}
               </span>
@@ -90,25 +91,25 @@ function ForecastChart({ fc, scenario }) {
   const lastHist = fc.history.length - 1
   const label = (i) => data[Math.round(i)]?.period ?? ''
   return (
-    <div className="h-80">
+    <div className="h-72">
       <ResponsiveContainer>
         <ComposedChart data={data} margin={{ left: 4, right: 8, top: 8 }}>
-          <CartesianGrid stroke="#DCE2E9" vertical={false} />
+          <CartesianGrid stroke="var(--c-grid)" vertical={false} />
           <XAxis dataKey="i" type="number" domain={[0, data.length - 1]} tickFormatter={label}
-            tick={{ fontSize: 12, fill: '#5B6878' }} minTickGap={40} />
-          <YAxis tick={{ fontSize: 12, fill: '#5B6878' }} width={64} tickFormatter={(v) => fmt(v)} domain={['auto', 'auto']} />
+            tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--c-line)' }} minTickGap={40} />
+          <YAxis tick={AXIS} tickLine={false} axisLine={false} width={64} tickFormatter={(v) => fmt(v)} domain={['auto', 'auto']} />
           <Tooltip
             labelFormatter={label}
             formatter={(v, n) => [Array.isArray(v) ? `${fmt(v[0])} – ${fmt(v[1])}` : fmt(v), {
               price: t('Факт'), p50: t('Прогноз модели'), band: t('Интервал 80%'), sc: t('Сценарий'), scband: t('Диапазон сценария'),
             }[n] || n]}
           />
-          <Area isAnimationActive={false} dataKey="scband" stroke="none" fill="#D9A21B" fillOpacity={0.12} />
-          <Area isAnimationActive={false} dataKey="band" stroke="none" fill="#1F4E8C" fillOpacity={0.15} />
-          <Line isAnimationActive={false} dataKey="price" stroke="#14202E" strokeWidth={2} dot={false} />
-          <Line isAnimationActive={false} dataKey="p50" stroke="#1F4E8C" strokeWidth={2} strokeDasharray="5 3" dot={false} />
-          <Line isAnimationActive={false} dataKey="sc" stroke="#b07f0a" strokeWidth={2} strokeDasharray="2 3" dot={false} />
-          {lastHist >= 0 && <ReferenceLine x={lastHist} stroke="#5B6878" strokeDasharray="3 3" />}
+          <Area isAnimationActive={false} dataKey="scband" stroke="none" fill="var(--c-warn)" fillOpacity={0.14} />
+          <Area isAnimationActive={false} dataKey="band" stroke="none" fill="var(--c-band)" fillOpacity={0.16} />
+          <Line isAnimationActive={false} dataKey="price" stroke="var(--c-ink)" strokeWidth={2} dot={false} />
+          <Line isAnimationActive={false} dataKey="p50" stroke="var(--c-s1)" strokeWidth={2} strokeDasharray="5 3" dot={false} />
+          <Line isAnimationActive={false} dataKey="sc" stroke="var(--c-warn-ink)" strokeWidth={2} strokeDasharray="2 3" dot={false} />
+          {lastHist >= 0 && <ReferenceLine x={lastHist} stroke="var(--c-muted)" strokeDasharray="3 3" />}
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -120,8 +121,8 @@ export default function Product() {
   const [params, setParams] = useSearchParams()
   const pid = params.get('pid') || 'siat-0036'
   const region = params.get('region') || NATIONAL
-  const [months, setMonths] = useState('12')
-  const [scenario, setScenario] = useState('base')
+  const [months, setMonths] = useQueryState('months', '12')
+  const [scenario, setScenario] = useQueryState('scenario', 'base')
   const set = (k, v) => setParams((p) => { p.set(k, v); return p })
 
   const products = useApi(() => get('/products'), [])
@@ -132,7 +133,8 @@ export default function Product() {
 
   return (
     <>
-      <PageHead title={pn(products.data?.find((p) => p.product_id === pid)?.name_ru) || t('Карточка товара')}>
+      <PageHead title={pn(products.data?.find((p) => p.product_id === pid)?.name_ru) || t('Карточка товара')}
+        lead={t('Откуда взялось изменение цены, что будет дальше и как цена расходится по регионам.')}>
         {products.data && (
           <Select label={t('Товар')} value={pid} onChange={(v) => set('pid', v)}
             options={products.data.map((p) => ({ value: p.product_id, label: pn(p.name_ru) }))} />
@@ -160,33 +162,44 @@ export default function Product() {
         </Status>
       </Section>
 
-      <Section title={t('Прогноз и сценарии до 2029 года')} className="mt-10">
-        <Status state={fc} empty={(d) => d.status !== 'ok'}>
-          {(d) => {
-            const h1 = d.metrics?.horizons?.['1']
-            const h12 = d.metrics?.horizons?.['12']
-            return (
-              <>
-                <div className="mb-3 flex flex-wrap items-end gap-4">
-                  <Select label={t('Сценарий после 12 месяцев')} value={scenario} onChange={setScenario}
-                    options={Object.entries(d.scenario_labels).map(([value, label]) => ({ value, label: t(label) }))} />
-                </div>
-                <ForecastChart fc={d} scenario={scenario} />
+      <Status state={fc} empty={(d) => d.status !== 'ok'}>
+        {(d) => {
+          const h1 = d.metrics?.horizons?.['1']
+          const h12 = d.metrics?.horizons?.['12']
+          const table = [
+            ...d.history.slice(-12).map((h) => ({ period: h.period, kind: t('Факт'), p50: h.price })),
+            ...d.forecast.map((f) => ({ period: f.period.slice(0, 7), kind: t('Прогноз модели'), p50: f.p50, lo: f.p10, hi: f.p90 })),
+            ...(d.scenarios[scenario] || []).map((x) => ({ period: x.period.slice(0, 7), kind: t('Сценарий'), p50: x.p50, lo: x.p10, hi: x.p90 })),
+          ]
+          return (
+            <ChartFrame className="mt-6"
+              title={t('Прогноз и сценарии до 2029 года')}
+              subtitle={t('Сплошная линия: факт. Пунктир: прогноз модели на 12 месяцев с интервалом 80%. Дальше: сценарий.')}
+              controls={<Select label={t('Сценарий после 12 месяцев')} value={scenario} onChange={setScenario}
+                options={Object.entries(d.scenario_labels).map(([value, label]) => ({ value, label: t(label) }))} />}
+              views={[
+                { id: 'line', label: 'Линия', icon: 'line', render: () => <ForecastChart fc={d} scenario={scenario} /> },
+                { id: 'table', label: 'Таблица', icon: 'table', render: () => (
+                  <DataTable columns={[['period', t('Месяц')], ['kind', t('Ряд')], ['p50', t('Цена, сум'), (v) => fmt(v)],
+                    ['lo', t('Интервал 80%'), (v, r) => (r.lo == null ? '—' : `${fmt(r.lo)} – ${fmt(r.hi)}`)]]} rows={table} />
+                ) },
+              ]}
+              footer={<>
                 <SourceLine source="SIAT + курс ЦБ" period={d.history.at(-1)?.period} unit={d.unit_label} />
-                <p className="mt-2 max-w-[80ch] text-sm leading-relaxed text-ink/85">{t(d.note)}</p>
+                <p className="mt-1 max-w-[80ch] text-xs leading-relaxed text-muted">{t(d.note)}</p>
                 {h1 && (
-                  <p className="mt-2 text-sm text-muted">
+                  <p className="mt-1 text-xs text-muted">
                     {t('Проверка на истории: ошибка на месяц вперёд {a}% ({m}; простое «как в прошлом месяце» — {b}%). На год вперёд — {c}% ({y}).', {
                       a: fmt(h1[h1.best].WAPE * 100, 1), m: h1.best, b: fmt(h1.naive.WAPE * 100, 1),
                       c: fmt(h12?.[h12?.best]?.WAPE * 100, 1), y: h12?.best,
                     })}
                   </p>
                 )}
-              </>
-            )
-          }}
-        </Status>
-      </Section>
+              </>}
+            />
+          )
+        }}
+      </Status>
 
       <Corridor pid={pid} />
       <Supply pid={pid} />
