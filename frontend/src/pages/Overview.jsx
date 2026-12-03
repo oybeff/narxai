@@ -72,6 +72,7 @@ export default function Overview() {
                 <dt className="text-sm text-muted">{t('Покрытие корзины')}</dt>
                 <dd className="text-2xl font-semibold">{fmt(d.last.coverage * 100)}%</dd>
                 <dd className="text-sm text-muted">{t('{a} из {b} товаров', { a: d.last.n_items, b: d.basket.length })}</dd>
+                  {d.basket_source && <dd className="text-xs text-muted">{d.basket_source.live ? t('Корзина: живой запрос к NarxStat') : t('Корзина: встроенная копия, NarxStat недоступен')}</dd>}
               </div>
             </dl>
           </div>

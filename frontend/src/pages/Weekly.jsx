@@ -32,13 +32,14 @@ export default function Weekly() {
                 {d.signals.map((s) => (
                   <tr key={`${s.canonical_id}${s.region}${s.last_week}`} className="border-b border-line">
                     <Td left>{name(s.canonical_id)}{s.group === 'volatile' && <span className="block text-xs text-muted">{t('сезонный товар: сигнал слабее')}</span>}</Td>
-                    <Td>{t(s.region)}</Td><Td>{s.last_week}</Td><Td>{fmt(s.price)}</Td><Td>{fmt(s.expected)}</Td><Td>{pct(s.excess_pct)}</Td>
+                    <Td>{t(s.region)}<span className="block text-xs text-muted">{t(s.scope_label)}</span></Td><Td>{s.last_week}</Td><Td>{fmt(s.price)}</Td><Td>{fmt(s.expected)}</Td><Td>{pct(s.excess_pct)}</Td>
                     <td className="px-2 py-2 text-left">{t(s.reason_1)}</td>
                   </tr>
                 ))}
               </Table>
               <p className="mt-3 max-w-[75ch] text-sm text-muted">
                 {t('Сигнал требует проверки и не означает нарушения. Ожидаемая цена: медиана других регионов и обычная разница за полгода.')}{' '}
+                {t('«Весь рынок»: за тот же период медиана других регионов выросла хотя бы наполовину так же.')}{' '}
                 {t('Проверка на искусственном росте +10% за 4 недели: найдено {a}% (простой рост за неделю: {b}%). Если цена выросла сразу везде, ложных сигналов {c}% (простой рост: {d}%). Это не точность в реальной жизни.', {
                   a: d.test.slow_boost, b: d.test.slow_simple, c: fmt(d.test.common_boost, 1), d: fmt(d.test.common_simple, 1),
                 })}

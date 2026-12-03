@@ -1,0 +1,432 @@
+{
+  "n": 94,
+  "tp": 13,
+  "fp": 29,
+  "fn": 1,
+  "tn": 51,
+  "precision": 0.31,
+  "recall": 0.929,
+  "f1": 0.464,
+  "errors": [
+    {
+      "raw": "Cгущенное цельное молоко Рогачевъ, с сахаром 8.5%, 270 г",
+      "canonical_id": "siat-027",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-027",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'moloko'",
+        "candidate": "siat-027",
+        "unit_class": "volume",
+        "qty_base": 270.0
+      }
+    },
+    {
+      "raw": "Принглес картошка чиплари 165 г Сметана и Лук",
+      "canonical_id": "siat-066",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-066",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'luk'",
+        "candidate": "siat-066",
+        "unit_class": "mass",
+        "qty_base": 165.0
+      }
+    },
+    {
+      "raw": "Принглес картошка чиплари 165 г Ударная сметана",
+      "canonical_id": "siat-069",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-069",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'kartoshka'",
+        "candidate": "siat-069",
+        "unit_class": "mass",
+        "qty_base": 165.0
+      }
+    },
+    {
+      "raw": "деревянная лопата для яйца SK-3085 3086",
+      "canonical_id": "siat-034",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-034",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'yaytsa'",
+        "candidate": "siat-034",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "ёг'оч тухум белкурак    SK-3085 3086",
+      "canonical_id": "siat-034",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-034",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'tuxum'",
+        "candidate": "siat-034",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "Феликс шўрваси ҳўл мушук овқати, суюқ шўрва Мол гўшти 5 дона",
+      "canonical_id": "siat-017",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-017",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'mol go'shti'",
+        "candidate": "siat-017",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "Говядина Foodmaxx тушёная кусковая 325 г",
+      "canonical_id": "siat-017",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-017",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'govyadina'",
+        "candidate": "siat-017",
+        "unit_class": "mass",
+        "qty_base": 325.0
+      }
+    },
+    {
+      "raw": "Мол гўшти Фоодмахх пиширилган бўлаклари 325 г",
+      "canonical_id": "siat-017",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-017",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'mol go'shti'",
+        "candidate": "siat-017",
+        "unit_class": "mass",
+        "qty_base": 325.0
+      }
+    },
+    {
+      "raw": "Говядина тушеная 338 г",
+      "canonical_id": "siat-017",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-017",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'govyadina'",
+        "candidate": "siat-017",
+        "unit_class": "mass",
+        "qty_base": 338.0
+      }
+    },
+    {
+      "raw": "Мол гўшти гüвеç 338 г",
+      "canonical_id": "siat-017",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-017",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'mol go'shti'",
+        "candidate": "siat-017",
+        "unit_class": "mass",
+        "qty_base": 338.0
+      }
+    },
+    {
+      "raw": "Говядина Тушеная Ansor Halol 125 г",
+      "canonical_id": "siat-017",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-017",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'govyadina'",
+        "candidate": "siat-017",
+        "unit_class": "mass",
+        "qty_base": 125.0
+      }
+    },
+    {
+      "raw": "Говядина тушеная Барс высший сорт, 325 г",
+      "canonical_id": "siat-017",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-017",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'govyadina'",
+        "candidate": "siat-017",
+        "unit_class": "mass",
+        "qty_base": 325.0
+      }
+    },
+    {
+      "raw": "Қовурилган мол гўшти Барс премиум, 325 г",
+      "canonical_id": "siat-017",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-017",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'mol go'shti'",
+        "candidate": "siat-017",
+        "unit_class": "mass",
+        "qty_base": 325.0
+      }
+    },
+    {
+      "raw": "Говядина тушеная Beef Stew, 338 г",
+      "canonical_id": "siat-017",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-017",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'govyadina'",
+        "candidate": "siat-017",
+        "unit_class": "mass",
+        "qty_base": 338.0
+      }
+    },
+    {
+      "raw": "Говядина тушёная кусковая натуральная 338 г",
+      "canonical_id": "siat-017",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-017",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'govyadina'",
+        "candidate": "siat-017",
+        "unit_class": "mass",
+        "qty_base": 338.0
+      }
+    },
+    {
+      "raw": "Табиий пиширилган мол гўшти бўлаклари 338 г",
+      "canonical_id": "siat-017",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-017",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'mol go'shti'",
+        "candidate": "siat-017",
+        "unit_class": "mass",
+        "qty_base": 338.0
+      }
+    },
+    {
+      "raw": "Сутим Ластел Сутим, 2% (200мл)",
+      "canonical_id": "siat-027",
+      "label": 1,
+      "got": {
+        "canonical_id": null,
+        "score": 42.4,
+        "status": "none",
+        "reason": "best alias 'yangi sog'ilgan sut' below threshold",
+        "candidate": "siat-027",
+        "unit_class": "volume",
+        "qty_base": 200.0
+      }
+    },
+    {
+      "raw": "Мясные консервы \"Говядина тушеная  338 гр. нетто, высший сорт",
+      "canonical_id": "siat-017",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-017",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'govyadina'",
+        "candidate": "siat-017",
+        "unit_class": "mass",
+        "qty_base": 338.0
+      }
+    },
+    {
+      "raw": "Но молоко, к счастью... 41530 215х145",
+      "canonical_id": "siat-027",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-027",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'moloko'",
+        "candidate": "siat-027",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "Аммо сут, хайриятки...  215х145 41530",
+      "canonical_id": "siat-027",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-027",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'sut'",
+        "candidate": "siat-027",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "Ноль дан бошланган бизнес Эрик Рис",
+      "canonical_id": "siat-001",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-001",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'ris'",
+        "candidate": "siat-001",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "нож для яблоки DH2627",
+      "canonical_id": "siat-0040",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-0040",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'yabloki'",
+        "candidate": "siat-0040",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "олма учун пичоқ    DH2627",
+      "canonical_id": "siat-0040",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-0040",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'olma'",
+        "candidate": "siat-0040",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "О.Генри; Короли и капуста",
+      "canonical_id": "siat-055",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-055",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'kapusta'",
+        "candidate": "siat-055",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "Сахар и золото 57298",
+      "canonical_id": "siat-073",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-073",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'saxar'",
+        "candidate": "siat-073",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "Шакар ва олтин    57298",
+      "canonical_id": "siat-073",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-073",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'shakar'",
+        "candidate": "siat-073",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "Vetiver Moloko W EDP 100 мл (Реплика)",
+      "canonical_id": "siat-027",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-027",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'moloko'",
+        "candidate": "siat-027",
+        "unit_class": "volume",
+        "qty_base": 100.0
+      }
+    },
+    {
+      "raw": "Vetiver Moloko W EDP 100 мл (Нусхаси)",
+      "canonical_id": "siat-027",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-027",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'moloko'",
+        "candidate": "siat-027",
+        "unit_class": "volume",
+        "qty_base": 100.0
+      }
+    },
+    {
+      "raw": "Мушуклар учун ҳўл овқат Феликс мол гўшти желе 5 дона",
+      "canonical_id": "siat-017",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-017",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'mol go'shti'",
+        "candidate": "siat-017",
+        "unit_class": null,
+        "qty_base": null
+      }
+    },
+    {
+      "raw": "Золотые яблоки Солнца 65835",
+      "canonical_id": "siat-0040",
+      "label": 0,
+      "got": {
+        "canonical_id": "siat-0040",
+        "score": 100.0,
+        "status": "match",
+        "reason": "best alias 'yabloki'",
+        "candidate": "siat-0040",
+        "unit_class": null,
+        "qty_base": null
+      }
+    }
+  ]
+}

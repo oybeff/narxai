@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { get } from '../api.js'
 import { Link } from 'react-router-dom'
 import { fmt, pct } from '../api.js'
-import { PageHead, Section, Select, SourceLine, Status, Table, Td, TwoLines } from '../components/ui.jsx'
-import { useData, useName } from '../components/market.jsx'
+import { PageHead, Section, Select, SourceLine, Status, Table, Td, TwoLines, useApi } from '../components/ui.jsx'
+import { useApiText, useData, useName } from '../components/market.jsx'
 import { useT } from '../i18n/index.jsx'
 
 /** J8: where production fell while the price outran other goods. */
@@ -119,6 +120,38 @@ function World() {
   )
 }
 
+/** J9: neighbours (FAO FPMA, prices of the countries' statistics offices), in dollars to remove devaluation. */
+function Neighbours() {
+  const { t, pn } = useT()
+  const tx = useApiText()
+  const st = useApi(() => get('/market/neighbours/overview'), [])
+  return (
+    <Section title={t('Цены у соседей')} className="mt-10">
+      <Status state={st} empty={(d) => !d.products?.length}>
+        {(d) => (
+          <>
+            <Table head={[t('Товар'), t('Узбекистан за год, в $'), t('Соседи за год, медиана'), t('Разница, п.п.'), t('Данные соседей до'), t('Вывод')]}>
+              {d.products.map((r) => {
+                const others = r.countries.filter((c) => c.country !== 'UZB' && c.yoy_usd_pct != null)
+                const oldest = others.map((c) => c.period).sort()[0] ?? '—'
+                return (
+                  <tr key={r.product_id} className="border-b border-line">
+                    <Td left>{pn(r.name)}</Td><Td>{pct(r.uz_yoy_usd_pct)}</Td><Td>{pct(r.neighbours_median_yoy_usd_pct)}</Td><Td>{fmt(r.gap_pp, 1)}</Td>
+                    <Td>{oldest}</Td><td className="px-2 py-2 text-left">{tx(r.text)}</td>
+                  </tr>
+                )
+              })}
+            </Table>
+            <p className="mt-3 max-w-[75ch] text-sm text-muted">
+              {t('Источник: FAO GIEWS FPMA, данные статистических служб Казахстана, Кыргызстана, Таджикистана и России. Это дополнительный источник, его нет в хранилище; часть рядов соседей старше наших.')}
+            </p>
+          </>
+        )}
+      </Status>
+    </Section>
+  )
+}
+
 export default function Market() {
   const { t } = useT()
   return (
@@ -127,6 +160,7 @@ export default function Market() {
       <SupplyOverview />
       <Inflation />
       <World />
+      <Neighbours />
     </>
   )
 }
