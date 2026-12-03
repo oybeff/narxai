@@ -1,0 +1,43 @@
+{
+  "file": "sealed_2026-11-25.csv",
+  "sha256": "6856b2b78050fe69d2049311791b9e658f7027876ed643bc851ba77040354065",
+  "sealed_at_utc": "2026-12-02T21:42:57+00:00",
+  "last_observed_week": "2026-11-25",
+  "narxstat_snapshot_sha256": "3cddf1663d95d2bce8dca69ef180d61bf30e9836d76b2f3d393e2933911964f4",
+  "rows": 1380,
+  "backtest_2026": {
+    "1w": {
+      "wape_naive": 0.9,
+      "wape_seasonal_naive": 1.32,
+      "wape_model": 0.76,
+      "interval_target": 0.9,
+      "interval_coverage_2026": 0.893,
+      "n_test": 15870
+    },
+    "2w": {
+      "wape_naive": 1.6,
+      "wape_seasonal_naive": 2.21,
+      "wape_model": 1.31,
+      "interval_target": 0.9,
+      "interval_coverage_2026": 0.892,
+      "n_test": 15525
+    },
+    "3w": {
+      "wape_naive": 2.24,
+      "wape_seasonal_naive": 2.96,
+      "wape_model": 1.82,
+      "interval_target": 0.9,
+      "interval_coverage_2026": 0.888,
+      "n_test": 15180
+    },
+    "4w": {
+      "wape_naive": 2.85,
+      "wape_seasonal_naive": 3.67,
+      "wape_model": 2.22,
+      "interval_target": 0.9,
+      "interval_coverage_2026": 0.888,
+      "n_test": 14835
+    }
+  },
+  "note": "Pre-registered before the next NarxStat week was loaded. A miss is reported as a miss."
+}

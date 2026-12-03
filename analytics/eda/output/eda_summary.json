@@ -1,0 +1,91 @@
+{
+  "weekly": {
+    "rows": 132051,
+    "products": 30,
+    "regions": 14,
+    "weeks": 306,
+    "from": "2021-01-06",
+    "to": "2026-11-25",
+    "duplicates": 0,
+    "max_gap_days": 112,
+    "changes_over_50pct": 132
+  },
+  "monthly": {
+    "rows": 85477,
+    "products": 42,
+    "regions": 15,
+    "from": "2013-01-01",
+    "to": "2026-10-01",
+    "duplicates": 0
+  },
+  "fx": {
+    "rows": 1308,
+    "from": "2021-01-01",
+    "to": "2026-12-02",
+    "max_gap_days": 7,
+    "currency": [
+      "USD"
+    ]
+  },
+  "world_bank": {
+    "series": 13,
+    "from": "2013-01",
+    "to": "2026-10",
+    "ended_before_2026": [
+      "Barley"
+    ]
+  },
+  "agreement_weekly_vs_siat": {
+    "pairs": 29384,
+    "mean": 0.0021,
+    "median": 0.0,
+    "p95": 0.0125
+  },
+  "model_ready_products": {
+    "siat-001": "Guruch",
+    "siat-0012": "Birinchi navli bug'doy uni",
+    "siat-0020": "Qo'y go'shti",
+    "siat-0036": "Kungaboqar yog'i, 1 litr",
+    "siat-0040": "Olma",
+    "siat-0070": "Loviya",
+    "siat-0072": "Mosh",
+    "siat-011": "Oliy navli bug'doy uni",
+    "siat-017": "Mol go'shti",
+    "siat-022": "Tovuq go'shti",
+    "siat-027": "Yangi sog'ilgan sut",
+    "siat-034": "Tuxum, 10 donasi",
+    "siat-035": "Paxta yog'i, 1 litr",
+    "siat-037": "Sariyog'",
+    "siat-041": "Nok",
+    "siat-055": "Karam",
+    "siat-057": "Bodring",
+    "siat-058": "Pomidor",
+    "siat-063": "Sabzi",
+    "siat-066": "Piyoz",
+    "siat-069": "Kartoshka",
+    "siat-071": "No'xat",
+    "siat-073": "Shakar"
+  },
+  "with_external_price": {
+    "siat-001": "Rice, Thai 5%",
+    "siat-0012": "Wheat, US HRW",
+    "siat-0020": "Lamb",
+    "siat-0036": "Sunflower oil",
+    "siat-011": "Wheat, US HRW",
+    "siat-017": "Beef",
+    "siat-022": "Chicken",
+    "siat-073": "Sugar, world"
+  },
+  "volatile": {
+    "siat-055": "Karam",
+    "siat-057": "Bodring",
+    "siat-058": "Pomidor",
+    "siat-063": "Sabzi"
+  },
+  "rules": {
+    "min_coverage": 0.98,
+    "max_gap_days": 21,
+    "max_dev_p95": 0.05,
+    "jump": 0.5
+  }
+}

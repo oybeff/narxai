@@ -1,0 +1,277 @@
+{
+  "design": "fit < 2024, thresholds 2024, test 2025-2026; artificial rises added to real held-out series",
+  "target_weekly_alarm_rate": {
+    "regional": 0.005,
+    "national": 0.01
+  },
+  "regional": [
+    {
+      "group": "stable",
+      "method": "boosting",
+      "alarm_rate_2025_26": 0.004,
+      "step_5": 0.622,
+      "step_10": 0.866,
+      "step_20": 0.986,
+      "ramp4_5": 0.273,
+      "ramp4_10": 0.733,
+      "ramp4_20": 0.89,
+      "spike2_5": 0.575,
+      "spike2_10": 0.869,
+      "spike2_20": 0.981,
+      "step_10_sd_over_seeds": 0.009
+    },
+    {
+      "group": "stable",
+      "method": "isolation forest",
+      "alarm_rate_2025_26": 0.005,
+      "step_5": 0.553,
+      "step_10": 0.864,
+      "step_20": 0.997,
+      "ramp4_5": 0.088,
+      "ramp4_10": 0.4,
+      "ramp4_20": 0.806,
+      "spike2_5": 0.543,
+      "spike2_10": 0.87,
+      "spike2_20": 0.995,
+      "step_10_sd_over_seeds": 0.031
+    },
+    {
+      "group": "stable",
+      "method": "others' deviation",
+      "alarm_rate_2025_26": 0.005,
+      "step_5": 0.652,
+      "step_10": 0.874,
+      "step_20": 0.993,
+      "ramp4_5": 0.067,
+      "ramp4_10": 0.263,
+      "ramp4_20": 0.7,
+      "spike2_5": 0.636,
+      "spike2_10": 0.86,
+      "spike2_20": 0.99,
+      "step_10_sd_over_seeds": 0.023
+    },
+    {
+      "group": "stable",
+      "method": "weekly rise",
+      "alarm_rate_2025_26": 0.004,
+      "step_5": 0.514,
+      "step_10": 0.751,
+      "step_20": 0.889,
+      "ramp4_5": 0.04,
+      "ramp4_10": 0.112,
+      "ramp4_20": 0.519,
+      "spike2_5": 0.53,
+      "spike2_10": 0.748,
+      "spike2_20": 0.886,
+      "step_10_sd_over_seeds": 0.046
+    },
+    {
+      "group": "volatile",
+      "method": "boosting",
+      "alarm_rate_2025_26": 0.006,
+      "step_5": 0.09,
+      "step_10": 0.279,
+      "step_20": 0.677,
+      "ramp4_5": 0.083,
+      "ramp4_10": 0.123,
+      "ramp4_20": 0.401,
+      "spike2_5": 0.08,
+      "spike2_10": 0.292,
+      "spike2_20": 0.668,
+      "step_10_sd_over_seeds": 0.07
+    },
+    {
+      "group": "volatile",
+      "method": "isolation forest",
+      "alarm_rate_2025_26": 0.007,
+      "step_5": 0.047,
+      "step_10": 0.116,
+      "step_20": 0.687,
+      "ramp4_5": 0.039,
+      "ramp4_10": 0.079,
+      "ramp4_20": 0.132,
+      "spike2_5": 0.069,
+      "spike2_10": 0.081,
+      "spike2_20": 0.679,
+      "step_10_sd_over_seeds": 0.051
+    },
+    {
+      "group": "volatile",
+      "method": "others' deviation",
+      "alarm_rate_2025_26": 0.008,
+      "step_5": 0.091,
+      "step_10": 0.354,
+      "step_20": 0.793,
+      "ramp4_5": 0.073,
+      "ramp4_10": 0.123,
+      "ramp4_20": 0.222,
+      "spike2_5": 0.091,
+      "spike2_10": 0.305,
+      "spike2_20": 0.782,
+      "step_10_sd_over_seeds": 0.113
+    },
+    {
+      "group": "volatile",
+      "method": "weekly rise",
+      "alarm_rate_2025_26": 0.016,
+      "step_5": 0.082,
+      "step_10": 0.136,
+      "step_20": 0.531,
+      "ramp4_5": 0.093,
+      "ramp4_10": 0.094,
+      "ramp4_20": 0.089,
+      "spike2_5": 0.077,
+      "spike2_10": 0.151,
+      "spike2_20": 0.502,
+      "step_10_sd_over_seeds": 0.054
+    }
+  ],
+  "calibration": [
+    {
+      "method": "others' deviation",
+      "group": "stable",
+      "target": 0.005,
+      "realised": 0.004545454545454545
+    },
+    {
+      "method": "others' deviation",
+      "group": "stable",
+      "target": 0.01,
+      "realised": 0.007905138339920948
+    },
+    {
+      "method": "others' deviation",
+      "group": "stable",
+      "target": 0.02,
+      "realised": 0.016600790513833993
+    },
+    {
+      "method": "others' deviation",
+      "group": "volatile",
+      "target": 0.005,
+      "realised": 0.007971014492753623
+    },
+    {
+      "method": "others' deviation",
+      "group": "volatile",
+      "target": 0.01,
+      "realised": 0.012898550724637681
+    },
+    {
+      "method": "others' deviation",
+      "group": "volatile",
+      "target": 0.02,
+      "realised": 0.024927536231884057
+    },
+    {
+      "method": "boosting",
+      "group": "stable",
+      "target": 0.005,
+      "realised": 0.004110671936758893
+    },
+    {
+      "method": "boosting",
+      "group": "stable",
+      "target": 0.01,
+      "realised": 0.007865612648221344
+    },
+    {
+      "method": "boosting",
+      "group": "stable",
+      "target": 0.02,
+      "realised": 0.015770750988142294
+    },
+    {
+      "method": "boosting",
+      "group": "volatile",
+      "target": 0.005,
+      "realised": 0.005942028985507246
+    },
+    {
+      "method": "boosting",
+      "group": "volatile",
+      "target": 0.01,
+      "realised": 0.011159420289855072
+    },
+    {
+      "method": "boosting",
+      "group": "volatile",
+      "target": 0.02,
+      "realised": 0.01898550724637681
+    }
+  ],
+  "hard_negative_15pct_in_all_regions": {
+    "weekly rise": 0.735,
+    "others' deviation": 0.027,
+    "isolation forest": 0.032,
+    "boosting": 0.017,
+    "weekly rise (no rise added)": 0.025,
+    "others' deviation (no rise added)": 0.027,
+    "isolation forest (no rise added)": 0.021,
+    "boosting (no rise added)": 0.019
+  },
+  "national": [
+    {
+      "method": "weekly rise",
+      "group": "stable",
+      "target": 0.01,
+      "alarm_rate_2025_26": 0.01647058823529412,
+      "step_5": 0.8294117647058824,
+      "step_10": 0.9607843137254902,
+      "step_20": 1.0,
+      "ramp8_5": 0.13725490196078433,
+      "ramp8_10": 0.1980392156862745,
+      "ramp8_20": 0.5607843137254902
+    },
+    {
+      "method": "forecast residual",
+      "group": "stable",
+      "target": 0.01,
+      "alarm_rate_2025_26": 0.011764705882352941,
+      "step_5": 0.9019607843137255,
+      "step_10": 0.996078431372549,
+      "step_20": 1.0,
+      "ramp8_5": 0.13529411764705881,
+      "ramp8_10": 0.18627450980392157,
+      "ramp8_20": 0.707843137254902
+    },
+    {
+      "method": "weekly rise",
+      "group": "volatile",
+      "target": 0.01,
+      "alarm_rate_2025_26": 0.041666666666666664,
+      "step_5": 0.2388888888888889,
+      "step_10": 0.6,
+      "step_20": 0.7833333333333333,
+      "ramp8_5": 0.20555555555555555,
+      "ramp8_10": 0.22777777777777777,
+      "ramp8_20": 0.2833333333333333
+    },
+    {
+      "method": "forecast residual",
+      "group": "volatile",
+      "target": 0.01,
+      "alarm_rate_2025_26": 0.043333333333333335,
+      "step_5": 0.35555555555555557,
+      "step_10": 0.6777777777777778,
+      "step_20": 0.8333333333333334,
+      "ramp8_5": 0.25555555555555554,
+      "ramp8_10": 0.2833333333333333,
+      "ramp8_20": 0.3
+    }
+  ],
+  "signals": {
+    "weekly_alarms": 191,
+    "episodes": 152,
+    "by_scope": {
+      "region": 120,
+      "national": 32
+    }
+  },
+  "limits": [
+    "no labelled real cases: these are detection rates, not precision",
+    "the boosting model is trained on the same three shapes it is tested on",
+    "slow nationwide rises are not detected",
+    "shop-level behaviour is not observable"
+  ]
+}

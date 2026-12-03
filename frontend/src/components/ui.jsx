@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { fmt } from '../api.js'
 import { useT } from '../i18n/index.jsx'
 
 export function useApi(fn, deps) {
@@ -186,5 +188,61 @@ export function Export({ s }) {
       </a>
       <a className="text-cobalt underline underline-offset-4" href={`${base}?format=csv`}>CSV</a>
     </span>
+  )
+}
+
+// shared by the market and weekly pages
+export const AXIS = { fontSize: 12, fill: '#5B6878' }
+
+export function Table({ head, children }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[640px] border-collapse text-sm">
+        <thead>
+          <tr className="border-b border-line text-left text-muted">
+            {head.map((h, i) => <th key={h} className={`px-2 py-2 font-medium ${i ? 'text-right' : ''}`}>{h}</th>)}
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
+  )
+}
+
+export const Td = ({ children, left }) => <td className={`px-2 py-2 ${left ? '' : 'whitespace-nowrap text-right'}`}>{children}</td>
+
+export function Tip({ active, payload, render }) {
+  if (!active || !payload?.length) return null
+  return <div className="rounded-md border border-line bg-white px-3 py-2 text-sm">{render(payload[0].payload)}</div>
+}
+
+export function Legend2({ items }) {
+  return (
+    <ul className="mb-2 flex flex-wrap gap-4 text-sm">
+      {items.map(([label, color]) => (
+        <li key={label} className="flex items-center gap-2"><span className="inline-block h-0.5 w-5" style={{ background: color }} />{label}</li>
+      ))}
+    </ul>
+  )
+}
+
+export function TwoLines({ rows, a, b, labelA, labelB, unit = '' }) {
+  const f = (v) => `${fmt(v, 1)}${unit}`
+  return (
+    <>
+      <Legend2 items={[[labelA, '#1F4E8C'], [labelB, '#B86A10']]} />
+      <div className="h-64">
+        <ResponsiveContainer>
+          <LineChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
+            <CartesianGrid stroke="#DCE2E9" vertical={false} />
+            <XAxis dataKey="x" tick={AXIS} minTickGap={40} />
+            <YAxis tick={AXIS} width={52} tickFormatter={f} domain={['auto', 'auto']} />
+            <Tooltip content={<Tip render={(r) => <><p className="font-medium">{r.x}</p><p>{labelA}: {f(r[a])}</p><p>{labelB}: {f(r[b])}</p></>} />} />
+            <Line isAnimationActive={false} dataKey={a} stroke="#1F4E8C" strokeWidth={2} dot={false} />
+            <Line isAnimationActive={false} dataKey={b} stroke="#B86A10" strokeWidth={2} dot={false} />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    </>
   )
 }

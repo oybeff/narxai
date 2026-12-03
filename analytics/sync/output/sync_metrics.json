@@ -1,0 +1,30 @@
+{
+  "is_demo": 1,
+  "split_date": "2026-09-26",
+  "params": {
+    "min_rise": 0.07,
+    "window_days": 2,
+    "min_shops": 3
+  },
+  "tune": {
+    "alerts": 5,
+    "true_events": 5,
+    "found": 5,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "alerts_on_common_cost_rise": 0,
+    "other_false_alerts": 0
+  },
+  "test": {
+    "alerts": 22,
+    "true_events": 20,
+    "found": 20,
+    "precision": 0.909,
+    "recall": 1.0,
+    "f1": 0.952,
+    "alerts_on_common_cost_rise": 0,
+    "other_false_alerts": 2
+  },
+  "note": "Synthetic test bench only; says nothing about real sellers."
+}
