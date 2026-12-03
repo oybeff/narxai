@@ -30,7 +30,7 @@ function Flag({ lang }) {
 export default function LangSwitch() {
   const { lang, setLang } = useT()
   return (
-    <div className="flex h-9 items-center rounded-md border border-line p-0.5" role="group" aria-label="Язык / Til">
+    <div className="flex h-8 items-center rounded-md border border-line bg-surface p-0.5" role="group" aria-label="Язык / Til">
       {LANGS.map((l) => {
         const on = l === lang
         return (

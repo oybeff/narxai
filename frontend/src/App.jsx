@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import Header from './components/Header.jsx'
 import { useT } from './i18n/index.jsx'
 const Overview = lazy(() => import('./pages/Overview.jsx'))
+const OverviewHero = lazy(() => import('./pages/Overview.jsx').then((m) => ({ default: m.OverviewHero })))
 const Monitoring = lazy(() => import('./pages/Monitoring.jsx'))
 const Product = lazy(() => import('./pages/Product.jsx'))
 const Signals = lazy(() => import('./pages/Signals.jsx'))
@@ -27,10 +28,16 @@ function PrintStamp() {
 
 export default function App() {
   const { t } = useT()
+  const home = useLocation().pathname === '/'
   return (
-    <div className="min-h-screen">
+    // the overview sits on white under its hero; working pages keep the cool paper ground
+    <div className={`min-h-screen ${home ? 'bg-surface' : ''}`}>
       <Header />
       <PrintStamp />
+      {/* the overview hero runs edge to edge, outside the page column */}
+      <Suspense fallback={null}>
+        <Routes><Route path="/" element={<OverviewHero />} /><Route path="*" element={null} /></Routes>
+      </Suspense>
       <main className="mx-auto w-full max-w-[1280px] px-4 py-6 md:px-8 md:py-8">
         <Suspense fallback={<p className="py-10 text-muted">{t('Загружаем страницу…')}</p>}>
         <Routes>

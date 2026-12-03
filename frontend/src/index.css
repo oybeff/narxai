@@ -27,6 +27,11 @@
   --c-ok: #1E7F4F;
   --c-neutral: #8A97A8;
   /* sequential blue for magnitude (maps) */
+  /* site frame after Our World in Data: navy bar, thin red rule (the red of the national flag), pale-blue strip */
+  --c-nav: #0F2A4D;
+  --c-nav-line: #CE1126;
+  --c-strip: #E6EEF8;
+  --c-gold: #E8B84A;
   --q1: #DCE9FC; --q2: #B6D5F8; --q3: #84B9F3; --q4: #519CED; --q5: #2370CD; --q6: #1757AC; --q7: #0E3D7E;
 }
 
@@ -51,6 +56,10 @@
   --c-crit: #E06571;
   --c-ok: #4CC08A;
   --c-neutral: #66758A;
+  --c-nav: #0B1E38;
+  --c-nav-line: #CE1126;
+  --c-strip: #111D2D;
+  --c-gold: #E8B84A;
   --q1: #1A2B45; --q2: #1B3D6E; --q3: #1F5099; --q4: #2B67C4; --q5: #4A85E3; --q6: #7FA9F0; --q7: #B9D0F8;
 }
 
@@ -71,6 +80,10 @@
   --color-saffron: var(--c-warn);
   --color-warn-ink: var(--c-warn-ink);
   --color-pomegranate: var(--c-crit);
+  --color-nav: var(--c-nav);
+  --color-nav-line: var(--c-nav-line);
+  --color-strip: var(--c-strip);
+  --color-gold: var(--c-gold);
 }
 
 html { background: var(--c-paper); color: var(--c-ink); }

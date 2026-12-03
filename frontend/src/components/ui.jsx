@@ -34,44 +34,12 @@ export function Status({ state, empty, emptyText, children }) {
   return children(state.data)
 }
 
-/** Copy the current address: the filters live in it. Works on plain http too (no clipboard API there). */
-function copyText(text) {
-  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text)
-  const ta = document.createElement('textarea')
-  ta.value = text
-  ta.style.position = 'fixed'
-  ta.style.opacity = '0'
-  document.body.appendChild(ta)
-  ta.select()
-  document.execCommand('copy')
-  ta.remove()
-  return Promise.resolve()
-}
-
-function PageActions() {
-  const { t } = useT()
-  const [copied, setCopied] = useState(false)
-  const btn = 'inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-muted hover:bg-sunken hover:text-ink'
-  return (
-    <div className="mt-2 flex flex-wrap items-center gap-1 -ml-2 print:hidden">
-      <button type="button" className={btn} onClick={() => window.print()}>
-        <Icon name="print" size={16} />{t('Печать / PDF')}
-      </button>
-      <button type="button" className={btn} aria-live="polite"
-        onClick={() => copyText(window.location.href).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) })}>
-        <Icon name={copied ? 'check' : 'link'} size={16} />{copied ? t('Ссылка скопирована') : t('Ссылка с фильтрами')}
-      </button>
-    </div>
-  )
-}
-
 export function PageHead({ title, lead, children }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <div className="min-w-0">
         <h1 className="break-words text-[26px] font-bold leading-tight tracking-[-0.025em] md:text-[32px]">{title}</h1>
         {lead && <p className="mt-1.5 max-w-[68ch] text-[15px] leading-relaxed text-muted">{lead}</p>}
-        <PageActions />
       </div>
       <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-end">{children}</div>
     </header>
@@ -152,14 +120,15 @@ export function DataTable({ columns, rows, max = 'max-h-[360px]', name }) {
   return <SmartTable name={name} max={max} rows={rows} columns={columns.map(([key, label, fmt]) => ({ key, label, fmt }))} />
 }
 
-export function Select({ label, value, onChange, options }) {
+export function Select({ label, value, onChange, options, onDark = false, big = false }) {
   return (
-    <label className="flex min-w-0 flex-col gap-1 text-[13px] text-muted">
+    <label className={`flex min-w-0 flex-col gap-1 text-[13px] ${onDark ? 'text-white/75' : 'text-muted'}`}>
       {label}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full min-w-0 max-w-full truncate rounded-lg border border-line bg-surface px-3 text-base text-ink hover:border-muted/60 sm:w-auto sm:min-w-52 sm:text-sm"
+        className={`w-full min-w-0 max-w-full truncate rounded-lg border bg-surface px-3 text-base text-ink hover:border-muted/60 sm:w-auto sm:min-w-52 ${
+          big ? 'h-12 border-transparent sm:text-[15px]' : 'h-10 border-line sm:text-sm'}`}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>

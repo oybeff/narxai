@@ -37,9 +37,10 @@ function useOutside(ref, onOut) {
   }, [ref, onOut])
 }
 
+// links sit on the navy bar: white text, the active one on a lighter plate
 const linkCls = (active) =>
   `flex h-9 items-center gap-1 whitespace-nowrap rounded-md px-2.5 text-[15px] transition-colors duration-150 ${
-    active ? 'bg-cobalt-soft font-semibold text-cobalt' : 'text-ink/80 hover:bg-sunken hover:text-ink'}`
+    active ? 'bg-white/15 font-semibold text-white' : 'text-white/80 hover:bg-white/10 hover:text-white'}`
 
 function Group({ label, items, open, setOpen }) {
   const { t } = useT()
@@ -53,7 +54,7 @@ function Group({ label, items, open, setOpen }) {
       <button type="button" aria-expanded={isOpen} aria-haspopup="true" onClick={() => setOpen(isOpen ? null : label)}
         onKeyDown={(e) => e.key === 'Escape' && setOpen(null)} className={linkCls(active)}>
         {t(label)}
-        <Icon name="chevron" size={15} className={`text-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        <Icon name="chevron" size={15} className={`text-white/60 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
       {isOpen && (
         <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-[320px] rounded-xl border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(15_25_40/0.28)]"
@@ -76,7 +77,7 @@ function Group({ label, items, open, setOpen }) {
 }
 
 /** Product search: Russian or Uzbek name, arrows + Enter, opens the product card. */
-function Search() {
+export function Search({ hero = false }) {
   const { t, pn } = useT()
   const nav = useNavigate()
   const products = useApi(() => get('/products'), [])
@@ -94,8 +95,9 @@ function Search() {
   }, [q, products.data])
   const go = (p) => { nav(`/product?pid=${p.product_id}`); setQ(''); setOpen(false) }
   return (
-    <div ref={ref} className="relative w-full max-w-[480px]">
-      <label className="flex h-10 items-center gap-2.5 rounded-lg border border-line bg-surface px-3 text-muted focus-within:border-cobalt">
+    <div ref={ref} className={`relative w-full ${hero ? 'max-w-[620px]' : 'max-w-[480px]'}`}>
+      <label className={`flex items-center gap-2.5 rounded-lg border bg-surface px-3 text-muted focus-within:border-cobalt ${
+        hero ? 'h-12 border-transparent shadow-[0_8px_24px_-12px_rgb(0_0_0/0.5)]' : 'h-10 border-line'}`}>
         <Icon name="search" />
         <span className="sr-only">{t('Найти товар')}</span>
         <input value={q} placeholder={t('Найти товар: мука, говядина, лук…')}
@@ -108,7 +110,7 @@ function Search() {
             if (e.key === 'Escape') setOpen(false)
           }}
           role="combobox" aria-expanded={open && hits.length > 0} aria-controls="search-hits"
-          className="h-full w-full min-w-0 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted" />
+          className={`h-full w-full min-w-0 bg-transparent text-ink outline-none placeholder:text-muted ${hero ? 'text-base' : 'text-[15px]'}`} />
       </label>
       {open && q.trim() && (
         <ul id="search-hits" role="listbox" className="absolute inset-x-0 top-[calc(100%+6px)] z-40 max-h-80 overflow-auto rounded-xl border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(15_25_40/0.28)]">
@@ -134,9 +136,42 @@ function ThemeToggle() {
   const dark = theme === 'dark'
   return (
     <button type="button" onClick={toggle} aria-pressed={dark} title={dark ? t('Светлая тема') : t('Тёмная тема')}
-      className="grid h-9 w-9 place-items-center rounded-md border border-line text-ink/80 hover:bg-sunken hover:text-ink">
+      className="grid h-8 w-8 place-items-center rounded-md border border-line bg-surface text-ink/80 hover:text-ink">
       <Icon name={dark ? 'sun' : 'moon'} label={dark ? t('Светлая тема') : t('Тёмная тема')} />
     </button>
+  )
+}
+
+/** Page actions: print / PDF and the link with the current filters. One instance, at the right of the bar. */
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text)
+  const ta = document.createElement('textarea')
+  ta.value = text
+  ta.style.position = 'fixed'
+  ta.style.opacity = '0'
+  document.body.appendChild(ta)
+  ta.select()
+  document.execCommand('copy')
+  ta.remove()
+  return Promise.resolve()
+}
+
+function PageActions() {
+  const { t } = useT()
+  const [copied, setCopied] = useState(false)
+  const btn = 'inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-[14px] font-medium text-white/85 hover:bg-white/10 hover:text-white'
+  return (
+    <div className="flex items-center gap-0.5">
+      <button type="button" className={btn} onClick={() => window.print()} title={t('Печать / PDF')}>
+        <Icon name="print" size={17} /><span className="hidden 2xl:inline">{t('Печать / PDF')}</span>
+        <span className="sr-only 2xl:hidden">{t('Печать / PDF')}</span>
+      </button>
+      <button type="button" className={btn} aria-live="polite" title={copied ? t('Ссылка скопирована') : t('Ссылка с фильтрами')}
+        onClick={() => copyText(window.location.href).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) })}>
+        <Icon name={copied ? 'check' : 'link'} size={17} />
+        <span className={copied ? '' : 'sr-only'}>{copied ? t('Ссылка скопирована') : t('Ссылка с фильтрами')}</span>
+      </button>
+    </div>
   )
 }
 
@@ -162,54 +197,56 @@ export default function Header() {
   const [open, setOpen] = useState(null)
   const [mobile, setMobile] = useState(false)
   const { pathname } = useLocation()
+  const home = pathname === '/'
   useEffect(() => { setOpen(null); setMobile(false) }, [pathname])
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-sm print:hidden">
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-5 px-4 md:px-8">
-        <Link to="/" className="text-[22px] font-bold tracking-[-0.03em]" aria-label="NarxAI">
-          Narx<span className="text-cobalt">AI</span>
-        </Link>
-        <nav className="hidden items-center gap-0.5 xl:flex" aria-label={t('Разделы')}>
-          {NAV.map(([label, v]) =>
-            Array.isArray(v)
-              ? <Group key={label} label={label} items={v} open={open} setOpen={setOpen} />
-              : <NavLink key={label} to={v} end={v === '/'} className={({ isActive }) => linkCls(isActive)}>{t(label)}</NavLink>,
-          )}
-        </nav>
-        {/* on wide screens language and theme sit in the second row, so the sections never overflow */}
-        <div className="ml-auto flex items-center gap-2 xl:hidden">
-          <LangSwitch />
-          <ThemeToggle />
-          <button type="button" onClick={() => setMobile((m) => !m)} aria-expanded={mobile}
-            className="grid h-9 w-9 place-items-center rounded-md border border-line xl:hidden">
-            <Icon name={mobile ? 'close' : 'menu'} label={t('Меню')} />
-          </button>
+    <header className="sticky top-0 z-30 print:hidden">
+      <div className="border-b-[3px] border-nav-line bg-nav text-white">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-5 px-4 md:px-8">
+          <Link to="/" className="text-[22px] font-bold tracking-[-0.03em] text-white" aria-label="NarxAI">
+            Narx<span className="text-gold">AI</span>
+          </Link>
+          <nav className="hidden items-center gap-0.5 xl:flex" aria-label={t('Разделы')}>
+            {NAV.map(([label, v]) =>
+              Array.isArray(v)
+                ? <Group key={label} label={label} items={v} open={open} setOpen={setOpen} />
+                : <NavLink key={label} to={v} end={v === '/'} className={({ isActive }) => linkCls(isActive)}>{t(label)}</NavLink>,
+            )}
+          </nav>
+          <div className="ml-auto flex items-center gap-1">
+            <PageActions />
+            <button type="button" onClick={() => setMobile((m) => !m)} aria-expanded={mobile}
+              className="ml-1 grid h-9 w-9 place-items-center rounded-md border border-white/25 text-white xl:hidden">
+              <Icon name={mobile ? 'close' : 'menu'} label={t('Меню')} />
+            </button>
+          </div>
         </div>
+        {mobile && (
+          <nav className="max-h-[70vh] overflow-auto border-t border-white/10 px-4 py-3 xl:hidden" aria-label={t('Разделы')}>
+            {NAV.map(([label, v]) => (
+              <div key={label} className="py-1">
+                {Array.isArray(v) ? (
+                  <>
+                    <p className="px-3 pt-2 pb-1 text-[13px] font-semibold text-white/55">{t(label)}</p>
+                    {v.map(([to, name]) => (
+                      <NavLink key={to} to={to} className={({ isActive }) => `${linkCls(isActive)} h-10`}>{t(name)}</NavLink>
+                    ))}
+                  </>
+                ) : (
+                  <NavLink to={v} end={v === '/'} className={({ isActive }) => `${linkCls(isActive)} h-10`}>{t(label)}</NavLink>
+                )}
+              </div>
+            ))}
+          </nav>
+        )}
       </div>
-      {mobile && (
-        <nav className="max-h-[70vh] overflow-auto border-t border-line px-4 py-3 xl:hidden" aria-label={t('Разделы')}>
-          {NAV.map(([label, v]) => (
-            <div key={label} className="py-1">
-              {Array.isArray(v) ? (
-                <>
-                  <p className="px-3 pt-2 pb-1 text-[13px] font-semibold text-muted">{t(label)}</p>
-                  {v.map(([to, name]) => (
-                    <NavLink key={to} to={to} className={({ isActive }) => `${linkCls(isActive)} h-10`}>{t(name)}</NavLink>
-                  ))}
-                </>
-              ) : (
-                <NavLink to={v} end={v === '/'} className={({ isActive }) => `${linkCls(isActive)} h-10`}>{t(label)}</NavLink>
-              )}
-            </div>
-          ))}
-        </nav>
-      )}
-      <div className="border-t border-line bg-paper/60">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-2 px-4 py-2.5 md:flex-row md:items-center md:justify-between md:px-8">
-          <Search />
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 md:flex-nowrap">
+      {/* pale-blue strip: search (on the overview it moves into the hero), data freshness, language, theme */}
+      <div className="border-b border-line bg-strip">
+        <div className={`mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2 md:px-8 ${home ? 'justify-end' : 'justify-between'}`}>
+          {!home && <Search />}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Freshness />
-            <div className="hidden items-center gap-2 xl:flex">
+            <div className="flex items-center gap-2">
               <LangSwitch />
               <ThemeToggle />
             </div>

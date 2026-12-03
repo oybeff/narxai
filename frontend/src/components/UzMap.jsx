@@ -34,6 +34,17 @@ const SHAPES = BORDERS.objects.regions.geometries
  * points: [{ region, ... }]; fill(point) -> colour; label(point) -> number text; tip(point) -> hover text.
  * Regions without a point are drawn as "no data", never coloured.
  */
+/** The country as a quiet silhouette (hero background): regions only, no data, no labels. */
+export function UzSilhouette({ className = '' }) {
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className={className} aria-hidden="true" focusable="false">
+      {SHAPES.map(({ region, d }) => (
+        <path key={region} d={d} fill="#fff" fillOpacity="0.05" stroke="#fff" strokeOpacity="0.16" strokeWidth="1.2" strokeLinejoin="round" />
+      ))}
+    </svg>
+  )
+}
+
 export default function UzMap({ points, fill, label, tip, onPick, picked, t, ariaLabel }) {
   const byName = Object.fromEntries(points.map((p) => [p.region, p]))
   const short = (region) => t(region).replace(' область', '').replace('Республика ', '').replace(' viloyati', '').replace(' Respublikasi', '')
