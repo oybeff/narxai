@@ -7,22 +7,24 @@ import Icon from './icons.jsx'
 import LangSwitch from './LangSwitch.jsx'
 import { useApi } from './ui.jsx'
 
-/** Menu in groups. A group is a single link when it has one page. */
+/**
+ * Menu in the order of an inspector's day: what to check (panel, signals), one product in depth,
+ * then the price context and the discount checks. Everyday pages are one click; only reference
+ * pages sit in the two dropdowns, and each dropdown name says what is inside.
+ */
 export const NAV = [
   ['Обзор', '/'],
-  ['Цены', [
-    ['/product', 'Карточка товара', 'почему изменилась цена, прогноз, коридор'],
-    ['/monitoring', 'Мониторинг', 'цены по регионам, месяц к месяцу'],
-    ['/weekly', 'Неделя', 'недельные цены NarxStat'],
-    ['/market', 'Рынок', 'производство, вклад в корзину, мировые цены'],
+  ['Панель инспектора', '/dashboard'],
+  ['Сигналы', '/signals'],
+  ['Карточка товара', '/product'],
+  ['Цены и рынок', [
+    ['/monitoring', 'Цены по регионам', 'ежемесячные цены SIAT: сравнение регионов'],
+    ['/weekly', 'Недельные цены', 'NarxStat: последняя неделя по всем товарам'],
+    ['/market', 'Рынок', 'производство, вклад в корзину, ИПЦ, мировые цены, соседи'],
   ]],
-  ['Контроль', [
-    ['/dashboard', 'Панель инспектора', 'карта регионов и очередь проверки'],
-    ['/signals', 'Сигналы', 'эпизоды, которые требуют проверки'],
-  ]],
-  ['Инструменты', [
-    ['/promo', 'Проверка акций', 'скидки магазинов против истории цены'],
-    ['/marketplaces', 'Маркетплейсы', 'скидки и реклама рассрочки'],
+  ['Скидки и реклама', [
+    ['/promo', 'Проверка акций', 'скидка магазина против истории цены'],
+    ['/marketplaces', 'Маркетплейсы', 'скидки на маркетплейсах и реклама рассрочки'],
   ]],
   ['Источники', '/sources'],
 ]
@@ -36,7 +38,7 @@ function useOutside(ref, onOut) {
 }
 
 const linkCls = (active) =>
-  `flex h-9 items-center gap-1 rounded-md px-3 text-[15px] transition-colors duration-150 ${
+  `flex h-9 items-center gap-1 whitespace-nowrap rounded-md px-2.5 text-[15px] transition-colors duration-150 ${
     active ? 'bg-cobalt-soft font-semibold text-cobalt' : 'text-ink/80 hover:bg-sunken hover:text-ink'}`
 
 function Group({ label, items, open, setOpen }) {
@@ -92,7 +94,7 @@ function Search() {
   }, [q, products.data])
   const go = (p) => { nav(`/product?pid=${p.product_id}`); setQ(''); setOpen(false) }
   return (
-    <div ref={ref} className="relative w-full max-w-[520px]">
+    <div ref={ref} className="relative w-full max-w-[480px]">
       <label className="flex h-10 items-center gap-2.5 rounded-lg border border-line bg-surface px-3 text-muted focus-within:border-cobalt">
         <Icon name="search" />
         <span className="sr-only">{t('Найти товар')}</span>
@@ -142,14 +144,14 @@ function Freshness() {
   const { t } = useT()
   const health = useApi(() => get('/health'), [])
   const h = health.data
-  if (!h) return <p className="text-sm text-muted">{health.error ? t('Сервер API недоступен') : t('Подключение…')}</p>
+  if (!h) return <p className="text-[13px] text-muted">{health.error ? t('Сервер API недоступен') : t('Подключение…')}</p>
   const llm = h.llm.reachable
   return (
-    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
-      <span>{t('Данные SIAT по {d}', { d: h.last_observation })} · {t('{n} наблюдений', { n: fmt(h.rows_monthly) })}</span>
-      <span className="flex items-center gap-1.5">
+    <p className="flex items-center gap-x-4 whitespace-nowrap text-[13px] text-muted">
+      <span title={t('{n} наблюдений', { n: fmt(h.rows_monthly) })}>{t('Данные SIAT по {d}', { d: h.last_observation })}</span>
+      <span className="flex items-center gap-1.5" title={llm ? `${t('Модель объяснений')}: ${h.llm.model}` : t('недоступна, работают шаблоны')}>
         <span className={`inline-block h-2 w-2 rounded-full ${llm ? 'bg-[var(--c-ok)]' : 'bg-[var(--c-neutral)]'}`} />
-        {t('Модель объяснений')}: {llm ? h.llm.model : t('недоступна, работают шаблоны')}
+        {llm ? t('Объяснения: ИИ') : t('Объяснения: шаблоны')}
       </span>
     </p>
   )
@@ -163,28 +165,29 @@ export default function Header() {
   useEffect(() => { setOpen(null); setMobile(false) }, [pathname])
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-6 px-4 md:px-8">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-5 px-4 md:px-8">
         <Link to="/" className="text-[22px] font-bold tracking-[-0.03em]" aria-label="NarxAI">
           Narx<span className="text-cobalt">AI</span>
         </Link>
-        <nav className="hidden items-center gap-1 lg:flex" aria-label={t('Разделы')}>
+        <nav className="hidden items-center gap-0.5 xl:flex" aria-label={t('Разделы')}>
           {NAV.map(([label, v]) =>
             Array.isArray(v)
               ? <Group key={label} label={label} items={v} open={open} setOpen={setOpen} />
               : <NavLink key={label} to={v} end={v === '/'} className={({ isActive }) => linkCls(isActive)}>{t(label)}</NavLink>,
           )}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        {/* on wide screens language and theme sit in the second row, so the sections never overflow */}
+        <div className="ml-auto flex items-center gap-2 xl:hidden">
           <LangSwitch />
           <ThemeToggle />
           <button type="button" onClick={() => setMobile((m) => !m)} aria-expanded={mobile}
-            className="grid h-9 w-9 place-items-center rounded-md border border-line lg:hidden">
+            className="grid h-9 w-9 place-items-center rounded-md border border-line xl:hidden">
             <Icon name={mobile ? 'close' : 'menu'} label={t('Меню')} />
           </button>
         </div>
       </div>
       {mobile && (
-        <nav className="max-h-[70vh] overflow-auto border-t border-line px-4 py-3 lg:hidden" aria-label={t('Разделы')}>
+        <nav className="max-h-[70vh] overflow-auto border-t border-line px-4 py-3 xl:hidden" aria-label={t('Разделы')}>
           {NAV.map(([label, v]) => (
             <div key={label} className="py-1">
               {Array.isArray(v) ? (
@@ -204,7 +207,13 @@ export default function Header() {
       <div className="border-t border-line bg-paper/60">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-2 px-4 py-2.5 md:flex-row md:items-center md:justify-between md:px-8">
           <Search />
-          <Freshness />
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 md:flex-nowrap">
+            <Freshness />
+            <div className="hidden items-center gap-2 xl:flex">
+              <LangSwitch />
+              <ThemeToggle />
+            </div>
+          </div>
         </div>
       </div>
     </header>

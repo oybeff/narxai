@@ -12,7 +12,7 @@ export default function Weekly() {
   const [pid, setPid] = useState('siat-017')
   return (
     <>
-      <PageHead title={t('Неделя')}>
+      <PageHead title={t('Недельные цены')}>
         {st.data && (
           <Select label={t('Товар')} value={pid} onChange={setPid}
             options={st.data.items.map((r) => ({ value: r.canonical_id, label: name(r.canonical_id) }))} />

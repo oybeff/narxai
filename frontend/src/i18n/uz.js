@@ -492,6 +492,16 @@ const UZ = {
   "цены по регионам, месяц к месяцу": "hududlar bo'yicha narxlar, oyma-oy",
   "эпизоды, которые требуют проверки": "tekshiruv talab qiladigan holatlar",
   "Цифры по регионам — во вкладке «Таблица».": "Hududlar bo'yicha raqamlar — «Jadval» yorlig'ida.",
+  "Цены и рынок": "Narxlar va bozor",
+  "Скидки и реклама": "Chegirmalar va reklama",
+  "Недельные цены": "Haftalik narxlar",
+  "ежемесячные цены SIAT: сравнение регионов": "SIAT oylik narxlari: hududlarni taqqoslash",
+  "NarxStat: последняя неделя по всем товарам": "NarxStat: barcha tovarlar bo'yicha so'nggi hafta",
+  "производство, вклад в корзину, ИПЦ, мировые цены, соседи": "ishlab chiqarish, savatdagi hissa, ISI, jahon narxlari, qo'shnilar",
+  "скидка магазина против истории цены": "do'kon chegirmasi narx tarixiga nisbatan",
+  "скидки на маркетплейсах и реклама рассрочки": "marketpleyslardagi chegirmalar va muddatli to'lov reklamasi",
+  "Объяснения: ИИ": "Tushuntirish: SI",
+  "Объяснения: шаблоны": "Tushuntirish: shablonlar",
 }
 
 export default UZ
