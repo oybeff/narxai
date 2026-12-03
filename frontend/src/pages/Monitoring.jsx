@@ -2,11 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { get, NATIONAL, fmt, pct } from '../api.js'
+import { useQueryState } from '../url.js'
+import { SmartTable } from '../components/table.jsx'
 import { PageHead, Section, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
 import { useT } from '../i18n/index.jsx'
 
-const COLORS = ['var(--c-ink)', 'var(--c-s1)', 'var(--c-s3)', 'var(--c-warn)', 'var(--c-crit)']
-const MAX = 5
+// validated series colours (dataviz); a region keeps its colour while it stays on the chart
+const COLORS = ['var(--c-ink)', 'var(--c-s1)', 'var(--c-s2)', 'var(--c-s3)']
+const MAX = 4
 const TASHKENT = 'г. Ташкент'
 
 function monthsAgo(n) {
@@ -27,28 +30,35 @@ function RegionTrend({ pid, unit, rows, allRegions }) {
 
   const key = picked.join('|')
   const series = useApi(
-    () => Promise.all(picked.map((region) => get('/prices', { product_id: pid, region, date_from: monthsAgo(24) }))),
+    () => Promise.all(picked.map((region) => (region ? get('/prices', { product_id: pid, region, date_from: monthsAgo(24) }) : null))),
     [pid, key],
   )
   const data = useMemo(() => {
     if (!series.data) return []
     const byPeriod = new Map()
     series.data.forEach((s, i) =>
-      s.series.forEach((pt) => byPeriod.set(pt.period, { ...byPeriod.get(pt.period), period: pt.period, [picked[i]]: pt.price })),
+      s?.series.forEach((pt) => byPeriod.set(pt.period, { ...byPeriod.get(pt.period), period: pt.period, [picked[i]]: pt.price })),
     )
     return [...byPeriod.values()].sort((a, b) => a.period.localeCompare(b.period))
   }, [series.data, picked])
 
+  // slots, not a list: removing a region must not repaint the others
   const toggle = (region) =>
-    setPicked((p) => (p.includes(region) ? p.filter((r) => r !== region) : p.length < MAX ? [...p, region] : p))
+    setPicked((p) => {
+      if (p.includes(region)) return p.map((r) => (r === region ? null : r))
+      const free = p.indexOf(null)
+      if (free >= 0) return p.map((r, i) => (i === free ? region : r))
+      return p.length < MAX ? [...p, region] : p
+    })
+  const count = picked.filter(Boolean).length
 
   return (
-    <Section title={t('Динамика за 24 месяца')} note={t('выберите от 1 до {n} регионов', { n: MAX })} className="mb-10">
+    <Section title={t('Динамика за 24 месяца')} note={t('выберите от 1 до {n} регионов', { n: MAX })} className="mb-6">
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('Регионы на графике')}>
         {allRegions.map((r) => {
           const i = picked.indexOf(r)
           const on = i >= 0
-          const full = !on && picked.length >= MAX
+          const full = !on && count >= MAX
           return (
             <button
               key={r}
@@ -66,7 +76,7 @@ function RegionTrend({ pid, unit, rows, allRegions }) {
           )
         })}
       </div>
-      {!picked.length ? (
+      {!count ? (
         <p className="py-8 text-muted">{t('Выберите хотя бы один регион, чтобы увидеть график.')}</p>
       ) : (
         <Status state={series} empty={() => !data.length}>
@@ -79,7 +89,7 @@ function RegionTrend({ pid, unit, rows, allRegions }) {
                     <XAxis dataKey="period" tick={{ fontSize: 12, fill: 'var(--c-muted)' }} minTickGap={40} />
                     <YAxis tick={{ fontSize: 12, fill: 'var(--c-muted)' }} width={64} domain={['auto', 'auto']} tickFormatter={(v) => fmt(v)} />
                     <Tooltip formatter={(v, n) => [`${fmt(v)} ${t('сум')}`, t(n)]} />
-                    {picked.map((r, i) => (
+                    {picked.map((r, i) => r && (
                       <Line key={r} isAnimationActive={false} dataKey={r} stroke={COLORS[i]} strokeWidth={2} dot={false} connectNulls />
                     ))}
                   </LineChart>
@@ -97,7 +107,7 @@ function RegionTrend({ pid, unit, rows, allRegions }) {
 export default function Monitoring() {
   const { t, pn } = useT()
   const products = useApi(() => get('/products'), [])
-  const [pid, setPid] = useState('siat-017')
+  const [pid, setPid] = useQueryState('pid', 'siat-017')
   const cmp = useApi(() => get('/regions/compare', { product_id: pid }), [pid])
   const unit = products.data?.find((p) => p.product_id === pid)?.unit_label
 
@@ -120,40 +130,21 @@ export default function Monitoring() {
               {pn(d.name)}, {d.period}. {t('Средняя по республике')}: <b className="text-ink">{fmt(d.national_price)} {t(unit)}</b>
             </p>
             <RegionTrend pid={pid} unit={unit} rows={d.regions} allRegions={[NATIONAL, ...d.regions.map((r) => r.region).filter((r) => r !== NATIONAL)]} />
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-left text-[15px]">
-                <thead className="border-b border-line text-sm text-muted">
-                  <tr>
-                    <th className="py-2 font-medium">{t('Регион')}</th>
-                    <th className="py-2 text-right font-medium">{t('Цена')}, {t(unit)}</th>
-                    <th className="py-2 text-right font-medium">{t('К средней по стране')}</th>
-                    <th className="py-2 text-right font-medium">{t('За год')}</th>
-                    <th className="py-2"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.regions.map((r) => (
-                    <tr key={r.region} className="border-b border-line/70">
-                      <td className="py-2.5">{t(r.region)}</td>
-                      <td className="py-2.5 text-right font-medium">{fmt(r.price)}</td>
-                      <td className={`py-2.5 text-right ${r.vs_national_pct > 10 ? 'font-semibold text-pomegranate' : ''}`}>
-                        {pct(r.vs_national_pct)}
-                      </td>
-                      <td className="py-2.5 text-right">{pct(r.yoy_pct)}</td>
-                      <td className="py-2.5 text-right">
-                        <Link
-                          className="text-sm text-cobalt underline underline-offset-4"
-                          to={`/product?pid=${pid}&region=${encodeURIComponent(r.region)}`}
-                        >
-                          {t('Почему такая цена')}
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <SourceLine source="SIAT, дехканские рынки" period={d.period} unit={unit} />
+            <Section title={t('Все регионы')} note={t('отклонение от средней по стране больше 10% выделено жирным')}>
+              <SmartTable name={`regions-${pid}`} minW={620} rows={d.regions}
+                columns={[
+                  { key: 'region', label: t('Регион'), fmt: (v) => t(v) },
+                  { key: 'price', label: `${t('Цена')}, ${t(unit)}`, fmt: (v) => fmt(v) },
+                  { key: 'vs_national_pct', label: t('К средней по стране'), fmt: (v) => <span className={v > 10 ? 'font-semibold' : ''}>{pct(v)}</span> },
+                  { key: 'yoy_pct', label: t('За год'), fmt: (v) => pct(v) },
+                  { key: 'link', label: '', sort: false, csv: () => '', fmt: (v, r) => (
+                    <Link className="text-cobalt underline underline-offset-4" to={`/product?pid=${pid}&region=${encodeURIComponent(r.region)}`}>
+                      {t('Почему такая цена')}
+                    </Link>
+                  ) },
+                ]} />
+              <SourceLine source="SIAT, дехканские рынки" period={d.period} unit={unit} />
+            </Section>
           </>
         )}
       </Status>

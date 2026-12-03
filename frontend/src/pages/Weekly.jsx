@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useQueryState } from '../url.js'
+import { SmartTable } from '../components/table.jsx'
 import { fmt, pct } from '../api.js'
-import { PageHead, Section, Select, SourceLine, Status, Table, Td } from '../components/ui.jsx'
+import { PageHead, Section, Select, SourceLine, Status } from '../components/ui.jsx'
 import { useData, useName, WeekChart } from '../components/market.jsx'
 import { useT } from '../i18n/index.jsx'
 
@@ -9,7 +10,7 @@ export default function Weekly() {
   const { t } = useT()
   const st = useData('weekly')
   const name = useName(st.data?.names)
-  const [pid, setPid] = useState('siat-017')
+  const [pid, setPid] = useQueryState('pid', 'siat-017')
   return (
     <>
       <PageHead title={t('Недельные цены')}>
@@ -28,15 +29,17 @@ export default function Weekly() {
             </Section>
 
             <Section title={t('Сигналы: рост сильнее, чем в других регионах')} note={t('26 недель, новые сверху')} className="mt-6">
-              <Table head={[t('Товар'), t('Регион'), t('Неделя'), t('Цена'), t('Ожидаемая'), t('Превышение'), t('Почему')]}>
-                {d.signals.map((s) => (
-                  <tr key={`${s.canonical_id}${s.region}${s.last_week}`} className="border-b border-line">
-                    <Td left>{name(s.canonical_id)}{s.group === 'volatile' && <span className="block text-xs text-muted">{t('сезонный товар: сигнал слабее')}</span>}</Td>
-                    <Td>{t(s.region)}<span className="block text-xs text-muted">{t(s.scope_label)}</span></Td><Td>{s.last_week}</Td><Td>{fmt(s.price)}</Td><Td>{fmt(s.expected)}</Td><Td>{pct(s.excess_pct)}</Td>
-                    <td className="px-2 py-2 text-left">{t(s.reason_1)}</td>
-                  </tr>
-                ))}
-              </Table>
+              <SmartTable name="weekly-signals" minW={820} max="max-h-[480px]" rows={d.signals}
+                rowKey={(s) => `${s.canonical_id}${s.region}${s.last_week}`}
+                columns={[
+                  { key: 'canonical_id', label: t('Товар'), value: (s) => name(s.canonical_id), fmt: (v, s) => <>{name(v)}{s.group === 'volatile' && <span className="block text-xs text-muted">{t('сезонный товар: сигнал слабее')}</span>}</> },
+                  { key: 'region', label: t('Регион'), left: true, fmt: (v, s) => <>{t(v)}<span className="block text-xs text-muted">{t(s.scope_label)}</span></> },
+                  { key: 'last_week', label: t('Неделя') },
+                  { key: 'price', label: t('Цена'), fmt: (v) => fmt(v) },
+                  { key: 'expected', label: t('Ожидаемая'), fmt: (v) => fmt(v) },
+                  { key: 'excess_pct', label: t('Превышение'), fmt: (v) => pct(v) },
+                  { key: 'reason_1', label: t('Почему'), left: true, wrap: true, sort: false, fmt: (v) => t(v) },
+                ]} />
               <p className="mt-3 max-w-[75ch] text-sm text-muted">
                 {t('Сигнал требует проверки и не означает нарушения. Ожидаемая цена: медиана других регионов и обычная разница за полгода.')}{' '}
                 {t('«Весь рынок»: за тот же период медиана других регионов выросла хотя бы наполовину так же.')}{' '}
@@ -48,17 +51,19 @@ export default function Weekly() {
             </Section>
 
             <Section title={t('Все товары, последняя неделя')} note={d.week} className="mt-6">
-              <Table head={[t('Товар'), t('Цена'), t('За неделю'), t('За 4 недели'), t('За год'), t('Дешевле всего'), t('Дороже всего')]}>
-                {d.items.map((r) => (
-                  <tr key={r.canonical_id} className="border-b border-line">
-                    <Td left>
-                      <button className="text-left text-cobalt underline underline-offset-4" onClick={() => { setPid(r.canonical_id); window.scrollTo({ top: 0 }) }}>{name(r.canonical_id)}</button>
-                    </Td>
-                    <Td>{fmt(r.price)}</Td><Td>{pct(r.week_pct)}</Td><Td>{pct(r.month_pct)}</Td><Td>{pct(r.year_pct)}</Td>
-                    <Td>{t(r.min_region)}: {fmt(r.min_price)}</Td><Td>{t(r.max_region)}: {fmt(r.max_price)}</Td>
-                  </tr>
-                ))}
-              </Table>
+              <SmartTable name="weekly-all" minW={820} rows={d.items} rowKey={(r) => r.canonical_id}
+                isActive={(r) => r.canonical_id === pid}
+                columns={[
+                  { key: 'canonical_id', label: t('Товар'), value: (r) => name(r.canonical_id), fmt: (v) => (
+                    <button className="text-left text-cobalt underline underline-offset-4" onClick={() => { setPid(v); window.scrollTo({ top: 0 }) }}>{name(v)}</button>
+                  ) },
+                  { key: 'price', label: t('Цена'), fmt: (v) => fmt(v) },
+                  { key: 'week_pct', label: t('За неделю'), fmt: (v) => pct(v) },
+                  { key: 'month_pct', label: t('За 4 недели'), fmt: (v) => pct(v) },
+                  { key: 'year_pct', label: t('За год'), fmt: (v) => pct(v) },
+                  { key: 'min_price', label: t('Дешевле всего'), fmt: (v, r) => `${t(r.min_region)}: ${fmt(v)}`, csv: (v, r) => `${t(r.min_region)}: ${v}` },
+                  { key: 'max_price', label: t('Дороже всего'), fmt: (v, r) => `${t(r.max_region)}: ${fmt(v)}`, csv: (v, r) => `${t(r.max_region)}: ${v}` },
+                ]} />
               <SourceLine source="NarxStat" period={d.week} frequency="еженедельно" />
             </Section>
           </>

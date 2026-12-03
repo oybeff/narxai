@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import Header from './components/Header.jsx'
 import { useT } from './i18n/index.jsx'
 const Overview = lazy(() => import('./pages/Overview.jsx'))
@@ -13,11 +13,24 @@ const Market = lazy(() => import('./pages/Market.jsx'))
 const Weekly = lazy(() => import('./pages/Weekly.jsx'))
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
 
+/** Only on paper: what was printed, from which address (filters included) and when. */
+function PrintStamp() {
+  const { t } = useT()
+  useLocation() // re-render when the filters in the address change
+  return (
+    <div className="mx-auto hidden max-w-[1280px] border-b border-line px-4 pb-3 text-[12px] text-muted print:block">
+      <p className="text-[16px] font-bold text-ink">Narx<span className="text-cobalt">AI</span> · {t('система мониторинга цен')}</p>
+      <p>{t('Распечатано {d}', { d: new Date().toLocaleString('ru-RU') })} · {window.location.href}</p>
+    </div>
+  )
+}
+
 export default function App() {
   const { t } = useT()
   return (
     <div className="min-h-screen">
       <Header />
+      <PrintStamp />
       <main className="mx-auto w-full max-w-[1280px] px-4 py-6 md:px-8 md:py-8">
         <Suspense fallback={<p className="py-10 text-muted">{t('Загружаем страницу…')}</p>}>
         <Routes>
@@ -34,7 +47,7 @@ export default function App() {
         </Routes>
         </Suspense>
       </main>
-      <footer className="mx-auto max-w-[1280px] px-4 pb-10 text-[13px] text-muted md:px-8">
+      <footer className="mx-auto max-w-[1280px] px-4 pb-10 text-[13px] text-muted md:px-8 print:pb-0 print:font-medium print:text-ink">
         {t('Сигнал требует проверки специалистом и не является выводом о нарушении закона.')}
       </footer>
     </div>

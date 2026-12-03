@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from './icons.jsx'
+import { SmartTable, StatusChip } from './table.jsx'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { fmt } from '../api.js'
 import { useT } from '../i18n/index.jsx'
@@ -19,7 +20,7 @@ export function useApi(fn, deps) {
   return state
 }
 
-export function Status({ state, empty, children }) {
+export function Status({ state, empty, emptyText, children }) {
   const { t } = useT()
   if (state.loading) return <div className="py-6" aria-busy="true"><span className="sr-only">{t('Загружаем данные…')}</span><div className="h-3 w-2/5 animate-pulse rounded bg-sunken" /><div className="mt-3 h-40 animate-pulse rounded-lg bg-sunken" /></div>
   if (state.error)
@@ -29,8 +30,39 @@ export function Status({ state, empty, children }) {
         <p className="mt-1 text-muted">{t('Проверьте, что сервер запущен')}: <code>uvicorn backend.app.main:app --port 8000</code></p>
       </div>
     )
-  if (empty && empty(state.data)) return <p className="py-10 text-muted">{t('Нет данных для выбранных фильтров. Смените регион или товар.')}</p>
+  if (empty && empty(state.data)) return <p className="py-10 text-muted">{emptyText ?? t('Нет данных для выбранных фильтров. Смените регион или товар.')}</p>
   return children(state.data)
+}
+
+/** Copy the current address: the filters live in it. Works on plain http too (no clipboard API there). */
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text)
+  const ta = document.createElement('textarea')
+  ta.value = text
+  ta.style.position = 'fixed'
+  ta.style.opacity = '0'
+  document.body.appendChild(ta)
+  ta.select()
+  document.execCommand('copy')
+  ta.remove()
+  return Promise.resolve()
+}
+
+function PageActions() {
+  const { t } = useT()
+  const [copied, setCopied] = useState(false)
+  const btn = 'inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-muted hover:bg-sunken hover:text-ink'
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-1 -ml-2 print:hidden">
+      <button type="button" className={btn} onClick={() => window.print()}>
+        <Icon name="print" size={16} />{t('Печать / PDF')}
+      </button>
+      <button type="button" className={btn} aria-live="polite"
+        onClick={() => copyText(window.location.href).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) })}>
+        <Icon name={copied ? 'check' : 'link'} size={16} />{copied ? t('Ссылка скопирована') : t('Ссылка с фильтрами')}
+      </button>
+    </div>
+  )
 }
 
 export function PageHead({ title, lead, children }) {
@@ -39,6 +71,7 @@ export function PageHead({ title, lead, children }) {
       <div className="min-w-0">
         <h1 className="break-words text-[26px] font-bold leading-tight tracking-[-0.025em] md:text-[32px]">{title}</h1>
         {lead && <p className="mt-1.5 max-w-[68ch] text-[15px] leading-relaxed text-muted">{lead}</p>}
+        <PageActions />
       </div>
       <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-end">{children}</div>
     </header>
@@ -72,7 +105,7 @@ export function ChartFrame({ title, subtitle, views, footer, className = '', con
   const [on, setOn] = useState(views[0].id)
   const view = views.find((v) => v.id === on) ?? views[0]
   return (
-    <section className={`flex flex-col rounded-xl border border-line bg-surface p-4 md:p-6 ${className}`}>
+    <section className={`flex flex-col rounded-xl border border-line bg-surface p-4 md:p-6 break-inside-avoid ${className}`}>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 max-w-[70ch]">
           <h2 className="font-serif text-[20px] font-bold leading-snug tracking-[-0.01em]">{title}</h2>
@@ -81,7 +114,7 @@ export function ChartFrame({ title, subtitle, views, footer, className = '', con
         {controls}
       </div>
       {views.length > 1 && (
-        <div role="tablist" aria-label={t('Вид')} className="mt-4 inline-flex w-fit rounded-lg border border-line p-0.5">
+        <div role="tablist" aria-label={t('Вид')} className="mt-4 inline-flex w-fit rounded-lg border border-line p-0.5 print:hidden">
           {views.map((v) => (
             <button key={v.id} type="button" role="tab" aria-selected={v.id === view.id} onClick={() => setOn(v.id)}
               className={`flex h-8 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium transition-colors duration-150 ${
@@ -114,28 +147,9 @@ export function StatStrip({ items }) {
   )
 }
 
-/** The table view of an exhibit: columns = [[key, label, format?]]. */
-export function DataTable({ columns, rows, max = 'max-h-[360px]' }) {
-  return (
-    <div className={`overflow-auto rounded-lg border border-line ${max}`}>
-      <table className="w-full border-collapse text-sm">
-        <thead className="sticky top-0 bg-sunken">
-          <tr className="text-left text-muted">
-            {columns.map(([k, label], i) => <th key={k} className={`px-3 py-2 font-medium ${i ? 'text-right' : ''}`}>{label}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, j) => (
-            <tr key={j} className="border-t border-line">
-              {columns.map(([k, , f], i) => (
-                <td key={k} className={`px-3 py-1.5 ${i ? 'whitespace-nowrap text-right tabular-nums' : ''}`}>{f ? f(r[k], r) : r[k]}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
+/** The table view of an exhibit: columns = [[key, label, format?]]; sortable and downloadable. */
+export function DataTable({ columns, rows, max = 'max-h-[360px]', name }) {
+  return <SmartTable name={name} max={max} rows={rows} columns={columns.map(([key, label, fmt]) => ({ key, label, fmt }))} />
 }
 
 export function Select({ label, value, onChange, options }) {
@@ -175,16 +189,17 @@ export function DemoBadge() {
   )
 }
 
-const VERDICT = {
-  fake: ['Фиктивная скидка', 'bg-pomegranate text-white'],
-  suspicious: ['Требует проверки', 'bg-saffron text-ink'],
-  ok: ['Скидка подтверждена', 'bg-teal text-white'],
-  no_promo: ['Без акции', 'bg-line text-ink'],
+// Evidence wording, not a verdict: the inspector decides.
+export const VERDICT = {
+  fake: ['Скидка не подтверждается историей цены', 'crit'],
+  suspicious: ['Требует проверки', 'warn'],
+  ok: ['Скидка подтверждена', 'ok'],
+  no_promo: ['Без акции', 'neutral'],
 }
 export function Verdict({ v }) {
   const { t } = useT()
-  const [label, cls] = VERDICT[v] || [v, 'bg-line']
-  return <span className={`rounded px-2 py-0.5 text-xs font-medium ${cls}`}>{t(label)}</span>
+  const [label, tone] = VERDICT[v] || [v, 'neutral']
+  return <StatusChip tone={tone}>{t(label)}</StatusChip>
 }
 
 /** Explanation from the local LLM, streamed word by word; validated on the server before it is kept. */
@@ -232,7 +247,7 @@ export function Explain({ kind, facts }) {
   }
   if (state === 'idle')
     return (
-      <div className="mt-3">
+      <div className="mt-3 print:hidden">
         <button
           onClick={ask}
           className="h-9 rounded-lg border border-cobalt/40 px-3.5 text-sm font-medium text-cobalt transition-colors duration-150 hover:bg-cobalt-soft"

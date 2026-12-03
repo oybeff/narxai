@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useQueryState } from '../url.js'
+import { SmartTable, StatusChip } from '../components/table.jsx'
 import { Area, CartesianGrid, ComposedChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { get, NATIONAL, fmt, pct } from '../api.js'
-import { ChartFrame, DataTable, DemoBadge, PageHead, Section, Select, SourceLine, StatStrip, Status, useApi } from '../components/ui.jsx'
+import { ChartFrame, DemoBadge, PageHead, Section, Select, SourceLine, StatStrip, Status, useApi } from '../components/ui.jsx'
 import { AXIS } from '../components/ui.jsx'
 import { useT } from '../i18n/index.jsx'
 import UzMap from '../components/UzMap.jsx'
@@ -19,6 +21,12 @@ const LEVEL = [
   ['Наблюдать', 'var(--c-warn)'],
   ['Проверить первым', 'var(--c-crit)'],
 ]
+
+function LevelChip({ score, threshold, withScore }) {
+  const { t } = useT()
+  const lv = level(score, threshold)
+  return <StatusChip tone={['neutral', 'warn', 'crit'][lv]}>{withScore ? `${fmt(score)} · ` : ''}{t(LEVEL[lv][0])}</StatusChip>
+}
 
 function BandTip({ active, payload, t }) {
   if (!active || !payload?.length) return null
@@ -94,10 +102,11 @@ function Evidence({ row, threshold }) {
 
 export default function Dashboard() {
   const { t, pn } = useT()
-  const [productId, setProductId] = useState('siat-0036')
-  const [region, setRegion] = useState(NATIONAL)
-  const [threshold, setThreshold] = useState(60)
-  const [picked, setPicked] = useState(null)
+  const [productId, setProductId] = useQueryState('product', 'siat-0036')
+  const [region, setRegion] = useQueryState('region', NATIONAL)
+  const [thr, setThreshold] = useQueryState('threshold', '60')
+  const threshold = Number(thr) || 60
+  const [picked, setPicked] = useQueryState('open', '')
   const [usd, setUsd] = useState(5)
 
   const meta = useApi(() => get('/priceguard/meta'), [])
@@ -117,7 +126,7 @@ export default function Dashboard() {
           <>
             <Select label={t('Товар')} value={productId} onChange={setProductId}
               options={meta.data.products.map((p) => ({ value: p.canonical_product_id, label: pn(p.product_name) }))} />
-            <Select label={t('Регион')} value={region} onChange={(v) => { setRegion(v); setPicked(null) }}
+            <Select label={t('Регион')} value={region} onChange={(v) => { setRegion(v); setPicked('') }}
               options={[NATIONAL, ...meta.data.regions].map((r) => ({ value: r, label: t(r) }))} />
           </>
         )}
@@ -141,7 +150,7 @@ export default function Dashboard() {
                 views={[
                   { id: 'map', label: 'Карта', icon: 'map', render: () => (
                     <div className="mx-auto max-w-[860px]">
-                      <UzMap points={d.map} picked={region} onPick={(r) => { setRegion(r); setPicked(null) }} t={t}
+                      <UzMap points={d.map} picked={region} onPick={(r) => { setRegion(r); setPicked('') }} t={t}
                         ariaLabel={t('Карта регионов по наибольшему баллу')}
                         fill={(p) => `color-mix(in srgb, ${LEVEL[level(p.risk_score, threshold)][1]} ${level(p.risk_score, threshold) === 2 ? 85 : 55}%, var(--c-surface))`}
                         label={(p) => fmt(p.risk_score)}
@@ -149,9 +158,14 @@ export default function Dashboard() {
                     </div>
                   ) },
                   { id: 'table', label: 'Таблица', icon: 'table', render: () => (
-                    <DataTable columns={[['region', t('Регион'), (v) => t(v)], ['product_name', t('Товар'), (v) => pn(v)],
-                      ['risk_score', t('Балл'), (v) => fmt(v)], ['lvl', t('Уровень'), (v, r) => t(LEVEL[level(r.risk_score, threshold)][0])]]}
-                      rows={[...d.map].sort((a, b) => b.risk_score - a.risk_score)} />
+                    <SmartTable name="regions-score" max="max-h-[420px]" rows={[...d.map].sort((a, b) => b.risk_score - a.risk_score)}
+                      columns={[
+                        { key: 'region', label: t('Регион'), fmt: (v) => t(v) },
+                        { key: 'product_name', label: t('Товар'), left: true, fmt: (v) => pn(v), csv: (v) => pn(v) },
+                        { key: 'risk_score', label: t('Балл'), fmt: (v) => fmt(v) },
+                        { key: 'lvl', label: t('Уровень'), value: (r) => r.risk_score, csv: (v, r) => t(LEVEL[level(r.risk_score, threshold)][0]),
+                          fmt: (v, r) => <LevelChip score={r.risk_score} threshold={threshold} /> },
+                      ]} />
                   ) },
                 ]}
                 footer={
@@ -207,39 +221,24 @@ export default function Dashboard() {
           <input type="range" min="40" max="80" step="5" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="w-56 accent-[var(--c-accent)]" />
           {data.data && <span className="text-muted">{t('выше порога: {a}, под наблюдением: {b}, всего рядов: {c}', { a: data.data.counts.first, b: data.data.counts.watch, c: data.data.counts.series })}</span>}
         </label>
-        <Status state={queue} empty={(d) => !d.rows.length}>
+        <Status state={queue} empty={(d) => !d.rows.length}
+          emptyText={t('В этом регионе нет рядов с баллом выше порога за 4 недели. Понизьте порог или выберите «Республика Узбекистан».')}>
           {(d) => (
             <>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] border-collapse text-sm">
-                  <thead>
-                    <tr className="border-b border-line text-left text-muted">
-                      {['Товар', 'Регион', 'Цена, сум', '4 недели', 'Балл', 'Причины'].map((h) => <th key={h} className="py-2 pr-3 font-medium">{t(h)}</th>)}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {d.rows.map((r) => {
-                      const key = `${r.region}|${r.canonical_product_id}`
-                      const on = open && key === `${open.region}|${open.canonical_product_id}`
-                      return (
-                        <tr key={key} onClick={() => setPicked(key)} className={`cursor-pointer border-b border-line ${on ? 'bg-cobalt-soft' : 'hover:bg-sunken'}`}>
-                          <td className="py-2 pr-3"><button className="text-left underline underline-offset-4" onClick={() => setPicked(key)}>{pn(r.product_name)}</button></td>
-                          <td className="py-2 pr-3">{t(r.region)}</td>
-                          <td className="py-2 pr-3 tabular-nums">{fmt(r.current_price)}</td>
-                          <td className="py-2 pr-3 tabular-nums">{pct(r.change_4w_pct)}</td>
-                          <td className="py-2 pr-3 tabular-nums">
-                            <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full" style={{ background: LEVEL[level(r.risk_score, threshold)][1] }} />
-                            {fmt(r.risk_score)}
-                          </td>
-                          <td className="py-2 text-muted">{r.reasons}</td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <SmartTable name="queue" minW={760} max="max-h-[460px]" rows={d.rows}
+                rowKey={(r) => `${r.region}|${r.canonical_product_id}`}
+                onRow={(r) => setPicked(`${r.region}|${r.canonical_product_id}`)}
+                isActive={(r) => open && r.region === open.region && r.canonical_product_id === open.canonical_product_id}
+                columns={[
+                  { key: 'product_name', label: t('Товар'), fmt: (v) => <span className="font-medium">{pn(v)}</span>, csv: (v) => pn(v) },
+                  { key: 'region', label: t('Регион'), left: true, fmt: (v) => t(v) },
+                  { key: 'current_price', label: t('Цена, сум'), fmt: (v) => fmt(v) },
+                  { key: 'change_4w_pct', label: t('4 недели'), fmt: (v) => pct(v) },
+                  { key: 'risk_score', label: t('Балл'), fmt: (v) => <LevelChip score={v} threshold={threshold} withScore /> },
+                  { key: 'reasons', label: t('Причины'), left: true, wrap: true, sort: false, fmt: (v) => <span className="text-muted">{v}</span> },
+                ]} />
               <p className="mt-2 text-xs text-muted">{t(d.disclaimer)}</p>
-              {open && <div className="mt-4"><Evidence row={open} threshold={threshold} /></div>}
+              {open && <div className="mt-4" id="evidence"><Evidence row={open} threshold={threshold} /></div>}
             </>
           )}
         </Status>
@@ -266,25 +265,16 @@ export default function Dashboard() {
                     <p className="mt-3 text-sm leading-relaxed">{t('Для этого товара связь с курсом статистически не подтверждена, поэтому сценарий не считается.')}</p>
                   )}
                 </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[520px] border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-line text-left text-muted">
-                        {['Товар', 'Фактор', 'Перенос за 3 мес.', 't', 'Подтверждено'].map((h) => <th key={h} className="py-2 pr-3 font-medium">{t(h)}</th>)}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {d.rows.map((r) => (
-                        <tr key={r.canonical_product_id + r.driver} className={`border-b border-line ${r.canonical_product_id === productId ? 'bg-cobalt-soft' : ''}`}>
-                          <td className="py-1.5 pr-3">{pn(r.product_name)}</td>
-                          <td className="py-1.5 pr-3">{t(r.driver)}</td>
-                          <td className="py-1.5 pr-3 tabular-nums">{fmt(r.passthrough_3m, 2)}</td>
-                          <td className="py-1.5 pr-3 tabular-nums">{fmt(r.t_stat, 1)}</td>
-                          <td className="py-1.5">{r.significant_5pct ? t('да') : t('нет')}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="min-w-0">
+                  <SmartTable name="fx-passthrough" minW={520} max="max-h-[360px]" rows={d.rows}
+                    isActive={(r) => r.canonical_product_id === productId}
+                    columns={[
+                      { key: 'product_name', label: t('Товар'), fmt: (v) => pn(v), csv: (v) => pn(v) },
+                      { key: 'driver', label: t('Фактор'), left: true, fmt: (v) => t(v) },
+                      { key: 'passthrough_3m', label: t('Перенос за 3 мес.'), fmt: (v) => fmt(v, 2) },
+                      { key: 't_stat', label: 't', fmt: (v) => fmt(v, 1) },
+                      { key: 'significant_5pct', label: t('Подтверждено'), fmt: (v) => (v ? t('да') : t('нет')), csv: (v) => (v ? t('да') : t('нет')) },
+                    ]} />
                   <p className="mt-2 text-xs text-muted">{t(d.method)}</p>
                 </div>
               </div>
@@ -299,49 +289,25 @@ export default function Dashboard() {
           {(d) => (
             <>
               <p className="mb-3 max-w-[80ch] text-sm text-muted">{t(d.note)}</p>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[760px] border-collapse text-sm">
-                  <thead>
-                    <tr className="border-b border-line text-left text-muted">
-                      {['Дата', 'Товар', 'Магазин', 'Цена', 'Старая цена', 'Минимум 30 дней', 'Что проверить'].map((h) => <th key={h} className="py-2 pr-3 font-medium">{t(h)}</th>)}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {d.rows.map((r) => (
-                      <tr key={r.date + r.merchant_id + r.product_name} className="border-b border-line">
-                        <td className="whitespace-nowrap py-1.5 pr-3">{r.date}</td>
-                        <td className="py-1.5 pr-3">{pn(r.product_name)}</td>
-                        <td className="whitespace-nowrap py-1.5 pr-3">{r.merchant_id}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{fmt(r.current_price)}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{fmt(r.old_price)}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{fmt(r.min_price_30d)}</td>
-                        <td className="py-1.5">{t(r.action)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <SmartTable name="discounts-demo" minW={760} max="max-h-[420px]" rows={d.rows}
+                columns={[
+                  { key: 'date', label: t('Дата') },
+                  { key: 'product_name', label: t('Товар'), left: true, fmt: (v) => pn(v), csv: (v) => pn(v) },
+                  { key: 'merchant_id', label: t('Магазин'), left: true },
+                  { key: 'current_price', label: t('Цена'), fmt: (v) => fmt(v) },
+                  { key: 'old_price', label: t('Старая цена'), fmt: (v) => fmt(v) },
+                  { key: 'min_price_30d', label: t('Минимум 30 дней'), fmt: (v) => fmt(v) },
+                  { key: 'action', label: t('Что проверить'), left: true, wrap: true, fmt: (v) => t(v) },
+                ]} />
               <h3 className="mb-2 mt-5 text-sm font-semibold">{t('Качество на отложенном периоде тестового стенда')}</h3>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] border-collapse text-sm">
-                  <thead>
-                    <tr className="border-b border-line text-left text-muted">
-                      {['Метод', 'Что оценивали', 'Precision', 'Recall', 'F1'].map((h) => <th key={h} className="py-2 pr-3 font-medium">{t(h)}</th>)}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {d.metrics.map((m) => (
-                      <tr key={m.detector} className="border-b border-line">
-                        <td className="py-1.5 pr-3">{t(m.detector)}</td>
-                        <td className="py-1.5 pr-3 text-muted">{t(m.scope)}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{fmt(m.precision, 2)}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{fmt(m.recall, 2)}</td>
-                        <td className="py-1.5 tabular-nums">{fmt(m.f1, 2)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <SmartTable name="detector-quality" minW={520} rows={d.metrics} toolbar={false}
+                columns={[
+                  { key: 'detector', label: t('Метод'), fmt: (v) => t(v) },
+                  { key: 'scope', label: t('Что оценивали'), left: true, fmt: (v) => <span className="text-muted">{t(v)}</span> },
+                  { key: 'precision', label: 'Precision', fmt: (v) => fmt(v, 2) },
+                  { key: 'recall', label: 'Recall', fmt: (v) => fmt(v, 2) },
+                  { key: 'f1', label: 'F1', fmt: (v) => fmt(v, 2) },
+                ]} />
             </>
           )}
         </Status>

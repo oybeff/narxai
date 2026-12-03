@@ -93,4 +93,38 @@ a { text-decoration-thickness: 1px; }
 .recharts-text { fill: var(--c-muted); }
 .recharts-wrapper svg:focus, .recharts-surface:focus { outline: none; }
 
+/* Print / save as PDF: always the light palette, white paper, no navigation, panels do not split across pages. */
+@media print {
+  :root, :root[data-theme="dark"] {
+  color-scheme: light;
+  --c-paper: #F3F5F8;
+  --c-surface: #FFFFFF;
+  --c-sunken: #EEF1F5;
+  --c-ink: #111C2B;
+  --c-muted: #566375;
+  --c-line: #DFE4EB;
+  --c-grid: #E9EDF2;
+  --c-accent: #1F56C9;
+  --c-accent-ink: #FFFFFF;
+  --c-accent-soft: #E8EFFC;
+  /* chart series, validated (dataviz validate_palette: light, white surface) */
+  --c-s1: #1F56C9;
+  --c-s2: #C2620F;
+  --c-s3: #00897A;
+  --c-band: #1F56C9;
+  /* status: never alone, always with a label */
+  --c-warn: #B98208;
+  --c-warn-ink: #7A5605;
+  --c-crit: #B3303D;
+  --c-ok: #1E7F4F;
+  --c-neutral: #8A97A8;
+  /* sequential blue for magnitude (maps) */
+  --q1: #DCE9FC; --q2: #B6D5F8; --q3: #84B9F3; --q4: #519CED; --q5: #2370CD; --q6: #1757AC; --q7: #0E3D7E;
+  }
+  @page { margin: 14mm 12mm; }
+  html, body { background: #fff !important; }
+  section, li, tr { break-inside: avoid; }
+  a { text-decoration: none; }
+}
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -1,23 +1,25 @@
 import { useState } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { get, post, fmt } from '../api.js'
-import { AXIS, DemoBadge, Legend2, PageHead, Section, Status, Table, Td, useApi, Verdict } from '../components/ui.jsx'
+import { AXIS, DemoBadge, Legend2, PageHead, Section, Status, useApi, Verdict, VERDICT } from '../components/ui.jsx'
+import { SmartTable, StatusChip } from '../components/table.jsx'
 import { useT } from '../i18n/index.jsx'
 import { useApiText } from '../components/market.jsx'
 
 // J10. The data are synthetic; real company names would read as an accusation, so every name is replaced by a letter.
 const letters = (names) => Object.fromEntries([...new Set(names)].map((n, i) => [n, String.fromCharCode(65 + i)]))
 
+// Evidence wording: what the text lacks, never a ruling.
 const AD_VERDICT = {
-  violation_risk: ['Риск нарушения: требует проверки', 'bg-pomegranate text-white'],
-  incomplete: ['Раскрыто не полностью', 'bg-saffron text-ink'],
-  ok: ['Требования выполнены', 'bg-teal text-white'],
-  not_applicable: ['Не реклама кредита', 'bg-line'],
+  violation_risk: ['Есть несоответствия: требует проверки', 'crit'],
+  incomplete: ['Раскрыто не полностью', 'warn'],
+  ok: ['Требования выполнены', 'ok'],
+  not_applicable: ['Не реклама кредита', 'neutral'],
 }
 function AdVerdict({ v }) {
   const { t } = useT()
-  const [label, cls] = AD_VERDICT[v] || [v, 'bg-line']
-  return <span className={`rounded px-2 py-0.5 text-xs font-medium ${cls}`}>{t(label)}</span>
+  const [label, tone] = AD_VERDICT[v] || [v, 'neutral']
+  return <StatusChip tone={tone}>{t(label)}</StatusChip>
 }
 
 function History({ id }) {
@@ -62,17 +64,16 @@ function Offers() {
           const sel = d.offers.find((o) => o.id === on)
           return (
             <>
-              <Table head={[t('Площадка'), t('Товар'), t('Цена'), t('Заявленная скидка'), t('Скидка к минимуму за 30 дней'), t('Вывод')]}>
-                {d.offers.map((o) => (
-                  <tr key={o.id} className={`cursor-pointer border-b border-line ${o.id === on ? 'bg-cobalt-soft' : 'hover:bg-sunken'}`}
-                    onClick={() => setOpen(o.id)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setOpen(o.id)}>
-                    <Td left>{t('Маркетплейс {x}', { x: mp[o.marketplace] })}</Td><Td left>{t(o.item)}</Td><Td>{fmt(o.current_price)}</Td>
-                    <Td>{o.claimed_discount_pct == null ? '—' : `${fmt(o.claimed_discount_pct, 1)}%`}</Td>
-                    <Td>{o.real_discount_30_pct == null ? '—' : `${fmt(o.real_discount_30_pct, 1)}%`}</Td>
-                    <Td><Verdict v={o.verdict} /></Td>
-                  </tr>
-                ))}
-              </Table>
+              <SmartTable name="marketplace-offers" minW={760} rows={d.offers} rowKey={(o) => o.id}
+                onRow={(o) => setOpen(o.id)} isActive={(o) => o.id === on}
+                columns={[
+                  { key: 'marketplace', label: t('Площадка'), value: (o) => mp[o.marketplace], fmt: (v) => t('Маркетплейс {x}', { x: mp[v] }), csv: (v) => t('Маркетплейс {x}', { x: v }) },
+                  { key: 'item', label: t('Товар'), left: true, fmt: (v) => t(v) },
+                  { key: 'current_price', label: t('Цена'), fmt: (v) => fmt(v) },
+                  { key: 'claimed_discount_pct', label: t('Заявленная скидка'), fmt: (v) => (v == null ? '—' : `${fmt(v, 1)}%`) },
+                  { key: 'real_discount_30_pct', label: t('Скидка к минимуму за 30 дней'), fmt: (v) => (v == null ? '—' : `${fmt(v, 1)}%`) },
+                  { key: 'verdict', label: t('Что показывает история'), fmt: (v) => <Verdict v={v} />, csv: (v) => t(VERDICT[v]?.[0] ?? v) },
+                ]} />
               <h3 className="mt-6 mb-1 font-semibold">{t('Маркетплейс {x}', { x: mp[sel.marketplace] })}: {t(sel.item)}</h3>
               <p className="mb-3 text-sm text-muted">{t(sel.scenario)}</p>
               <History id={on} />

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQueryState } from '../url.js'
 import { Link } from 'react-router-dom'
 import { get, NATIONAL, fmt, pct } from '../api.js'
 import { Explain, Export, PageHead, Select, Status, useApi } from '../components/ui.jsx'
@@ -81,9 +82,9 @@ function Evidence({ s }) {
 
 export default function Signals() {
   const { t, pn } = useT()
-  const [region, setRegion] = useState(NATIONAL)
-  const [months, setMonths] = useState('12')
-  const [type, setType] = useState('')
+  const [region, setRegion] = useQueryState('region', NATIONAL)
+  const [months, setMonths] = useQueryState('months', '12')
+  const [type, setType] = useQueryState('type', '')
   const regions = useApi(() => get('/regions'), [])
   const st = useApi(() => get('/anomalies', { region, months }), [region, months])
 

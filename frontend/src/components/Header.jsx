@@ -164,7 +164,7 @@ export default function Header() {
   const { pathname } = useLocation()
   useEffect(() => { setOpen(null); setMobile(false) }, [pathname])
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-sm print:hidden">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-5 px-4 md:px-8">
         <Link to="/" className="text-[22px] font-bold tracking-[-0.03em]" aria-label="NarxAI">
           Narx<span className="text-cobalt">AI</span>

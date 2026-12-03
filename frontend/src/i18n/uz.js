@@ -502,6 +502,22 @@ const UZ = {
   "скидки на маркетплейсах и реклама рассрочки": "marketpleyslardagi chegirmalar va muddatli to'lov reklamasi",
   "Объяснения: ИИ": "Tushuntirish: SI",
   "Объяснения: шаблоны": "Tushuntirish: shablonlar",
+  "{n} г. подряд": "ketma-ket {n} yil",
+  "{n} строк · нажмите на заголовок, чтобы отсортировать": "{n} qator · saralash uchun sarlavhani bosing",
+  "Акция {a} – {b} (серая зона). Сплошная линия — цена на полке, пунктир — зачёркнутая «старая» цена.": "Aksiya {a} – {b} (kulrang zona). Uzluksiz chiziq — peshtaxtadagi narx, punktir — ustiga chizilgan «eski» narx.",
+  "Все регионы": "Barcha hududlar",
+  "Отмечено: производство снизилось, а цена росла быстрее медианы товаров за тот же год. Импорт, экспорт и запасы не учтены; это повод проверить, а не вывод о причине.": "Belgilangan: ishlab chiqarish kamaygan, narx esa o'sha yili tovarlar medianasidan tezroq o'sgan. Import, eksport va zaxiralar hisobga olinmagan; bu tekshirish uchun sabab, sabab haqidagi xulosa emas.",
+  "Печать / PDF": "Chop etish / PDF",
+  "Распечатано {d}": "Chop etilgan: {d}",
+  "Скачать CSV": "CSV yuklab olish",
+  "Ссылка с фильтрами": "Filtrlar bilan havola",
+  "Ссылка скопирована": "Havola nusxalandi",
+  "Что показывает история": "Tarix nimani ko'rsatadi",
+  "отклонение от средней по стране больше 10% выделено жирным": "mamlakat o'rtachasidan 10% dan ortiq farq qalin bilan belgilangan",
+  "система мониторинга цен": "narxlarni monitoring qilish tizimi",
+  "Скидка не подтверждается историей цены": "Chegirma narx tarixi bilan tasdiqlanmaydi",
+  "Есть несоответствия: требует проверки": "Nomuvofiqliklar bor: tekshiruv talab qiladi",
+  "В этом регионе нет рядов с баллом выше порога за 4 недели. Понизьте порог или выберите «Республика Узбекистан».": "Bu hududda so'nggi 4 haftada balli chegaradan yuqori qatorlar yo'q. Chegarani pasaytiring yoki «O'zbekiston Respublikasi»ni tanlang.",
 }
 
 export default UZ

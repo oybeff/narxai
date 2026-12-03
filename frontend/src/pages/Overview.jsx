@@ -5,6 +5,7 @@ import { get, NATIONAL, fmt, pct } from '../api.js'
 import { AXIS, ChartFrame, DataTable, PageHead, Section, Select, SourceLine, StatStrip, Status, Tip, useApi } from '../components/ui.jsx'
 import UzMap, { SeqLegend, seqColor } from '../components/UzMap.jsx'
 import Icon from '../components/icons.jsx'
+import { useQueryState } from '../url.js'
 import { useT } from '../i18n/index.jsx'
 
 function useNarrow(px = 640) {
@@ -59,7 +60,7 @@ function RegionBars({ d, narrow }) {
 export default function Overview() {
   const { t, pn } = useT()
   const narrow = useNarrow()
-  const [region, setRegion] = useState(NATIONAL)
+  const [region, setRegion] = useQueryState('region', NATIONAL)
   const regions = useApi(() => get('/regions'), [])
   const index = useApi(() => get('/index', { region }), [region])
   const byRegion = useApi(() => get('/index/regions', { months: 12 }), [])

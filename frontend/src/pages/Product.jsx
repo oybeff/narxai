@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useQueryState } from '../url.js'
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { get, NATIONAL, fmt, pct } from '../api.js'
 import { AXIS, ChartFrame, DataTable, Explain, PageHead, Section, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
@@ -120,8 +121,8 @@ export default function Product() {
   const [params, setParams] = useSearchParams()
   const pid = params.get('pid') || 'siat-0036'
   const region = params.get('region') || NATIONAL
-  const [months, setMonths] = useState('12')
-  const [scenario, setScenario] = useState('base')
+  const [months, setMonths] = useQueryState('months', '12')
+  const [scenario, setScenario] = useQueryState('scenario', 'base')
   const set = (k, v) => setParams((p) => { p.set(k, v); return p })
 
   const products = useApi(() => get('/products'), [])

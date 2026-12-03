@@ -11,6 +11,10 @@ const P = {
   map: <><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z" /><path d="M9 4v14M15 6v14" /></>,
   bars: <><path d="M4 6h9M4 12h16M4 18h6" /></>,
   arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
+  download: <><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5" /><path d="M5 19.5h14" /></>,
+  print: <><path d="M7 9V4h10v5" /><rect x="3.5" y="9" width="17" height="8" rx="1.5" /><path d="M7 14h10v6H7z" /></>,
+  link: <><path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.8-2.8a4.5 4.5 0 0 0-6.4-6.4L11.5 6" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-2.8 2.8a4.5 4.5 0 0 0 6.4 6.4l1.3-1.2" /></>,
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
 }
 
 export default function Icon({ name, size = 18, className = '', label }) {
