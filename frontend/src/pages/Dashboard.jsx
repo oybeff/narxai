@@ -3,6 +3,7 @@ import { Area, CartesianGrid, ComposedChart, Line, LineChart, ResponsiveContaine
 import { get, NATIONAL, fmt, pct } from '../api.js'
 import { DemoBadge, PageHead, Section, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
 import { useT } from '../i18n/index.jsx'
+import BORDERS from '../data/uz_regions.topo.json'
 
 const AXIS = { fontSize: 12, fill: '#5B6878' }
 const PART_LABELS = [
@@ -12,11 +13,18 @@ const PART_LABELS = [
   ['c_persist', 'Несколько повышений подряд'],
 ]
 
-// the Fergana valley and Tashkent sit close together: spread those marks apart (dx, dy in drawing units)
-const NUDGE = {
-  'г. Ташкент': [-26, -34], 'Ташкентская область': [14, -8], 'Наманганская область': [6, -34],
-  'Андижанская область': [40, 2], 'Ферганская область': [4, 28], 'Сырдарьинская область': [-8, 8],
-  'Джизакская область': [-24, 30], 'Навоийская область': [6, -14], 'Бухарская область': [-14, 10],
+// where each label sits (lon, lat): inside its region, kept apart from the neighbours
+const LABEL_AT = {
+  'Республика Каракалпакстан': [58.4, 43.6], 'Хорезмская область': [60.6, 41.45], 'Навоийская область': [64.2, 41.7],
+  'Бухарская область': [63.4, 40.1], 'Самаркандская область': [66.5, 39.85], 'Кашкадарьинская область': [66.1, 38.8],
+  'Сурхандарьинская область': [67.5, 38.0], 'Джизакская область': [67.6, 40.35], 'Сырдарьинская область': [69.3, 39.7],
+  'г. Ташкент': [68.2, 42.0], 'Ташкентская область': [69.9, 42.55], 'Наманганская область': [71.7, 42.05],
+  'Андижанская область': [72.9, 41.45], 'Ферганская область': [71.6, 39.6],
+}
+// small regions in the east: the label stands outside, a line leads to this point
+const LEADER_TO = {
+  'г. Ташкент': [69.25, 41.3], 'Ташкентская область': [69.9, 41.3], 'Наманганская область': [71.3, 41.05],
+  'Андижанская область': [72.35, 40.75], 'Ферганская область': [71.35, 40.45], 'Сырдарьинская область': [68.75, 40.45],
 }
 const level = (score, threshold) => (score >= threshold ? 2 : score >= threshold - 20 ? 1 : 0)
 const LEVEL = [
@@ -48,36 +56,55 @@ function BandTip({ active, payload, t }) {
   )
 }
 
-/* Regions placed by approximate coordinates. It is a schematic, so no borders are drawn. */
+/* Region borders: geoBoundaries / OpenStreetMap (ODbL), the same file the Power BI page uses. */
+const W = 900
+const H = 590
+// degrees of longitude are shorter than degrees of latitude at 41°N
+const x = (lon) => (lon - 55.9) * 0.755 * 66 + 6
+const y = (lat) => (45.65 - lat) * 66 + 6
+const SHAPES = BORDERS.objects.regions.geometries
+  .map((g) => ({
+    region: g.id,
+    d: g.arcs.flat(2).map((i) => `M${BORDERS.arcs[i].map(([lon, lat]) => `${x(lon).toFixed(1)},${y(lat).toFixed(1)}`).join('L')}Z`).join(''),
+  }))
+  // the city lies inside Tashkent region: draw it last so it is not covered
+  .sort((a, b) => (a.region === 'г. Ташкент') - (b.region === 'г. Ташкент'))
+
 function RegionMap({ points, threshold, onPick, picked, t }) {
-  const W = 620
-  const H = 380
-  const lons = [59, 73.6]
-  const lats = [36.9, 43]
-  const x = (lon) => ((lon - lons[0]) / (lons[1] - lons[0])) * (W - 60) + 24
-  const y = (lat) => H - 30 - ((lat - lats[0]) / (lats[1] - lats[0])) * (H - 60)
+  const byName = Object.fromEntries(points.map((p) => [p.region, p]))
+  const short = (region) => t(region).replace(' область', '').replace('Республика ', '').replace(' viloyati', '').replace(' Respublikasi', '')
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t('Схема регионов по наибольшему баллу')}>
-      {points.filter((p) => p.lat).sort((a, b) => a.risk_score - b.risk_score).map((p) => {
-        const [name, color] = LEVEL[level(p.risk_score, threshold)]
-        const on = picked === p.region
-        const [dx, dy] = NUDGE[p.region] ?? [0, 0]
-        const cx = x(p.lon) + dx
-        const cy = y(p.lat) + dy
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t('Карта регионов по наибольшему баллу')}>
+      {SHAPES.map(({ region, d }) => {
+        const p = byName[region]
+        const [name, color] = p ? LEVEL[level(p.risk_score, threshold)] : [null, '#E7EBF0']
         return (
-          <g key={p.region} tabIndex={0} role="button" className="cursor-pointer"
-            onClick={() => onPick(p.region)} onKeyDown={(e) => e.key === 'Enter' && onPick(p.region)}>
-            <title>{`${t(p.region)}: ${fmt(p.risk_score)} (${t(name)}), ${p.product_name}`}</title>
-            <circle cx={cx} cy={cy} r={9 + p.risk_score / 9} fill={color} stroke={on ? '#14202E' : '#fff'} strokeWidth={on ? 3 : 2} />
-            <text x={cx} y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="600" fill={color === '#D9A21B' ? '#14202E' : '#fff'}>
-              {fmt(p.risk_score)}
-            </text>
-            <text x={cx} y={cy + 21 + p.risk_score / 9} textAnchor="middle" fontSize="11" fill="#5B6878">
-              {t(p.region).replace(' область', '').replace('Республика ', '').replace(' viloyati', '')}
-            </text>
+          <g key={region} tabIndex={0} role="button" className="cursor-pointer hover:opacity-80"
+            onClick={() => onPick(region)} onKeyDown={(e) => e.key === 'Enter' && onPick(region)}>
+            <title>{p ? `${t(region)}: ${fmt(p.risk_score)} (${t(name)}), ${p.product_name}` : t(region)}</title>
+            <path d={d} fill={color} fillOpacity={!p ? 1 : level(p.risk_score, threshold) === 2 ? 0.85 : 0.55} stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
           </g>
         )
       })}
+      {/* outline of the chosen region and all labels go on top, and let clicks through to the shapes */}
+      <g pointerEvents="none">
+        {SHAPES.filter((s) => s.region === picked).map((s) => (
+          <path key={s.region} d={s.d} fill="none" stroke="#14202E" strokeWidth="2.5" strokeLinejoin="round" />
+        ))}
+        {points.filter((p) => LABEL_AT[p.region]).map((p) => {
+          const [lon, lat] = LABEL_AT[p.region]
+          const to = LEADER_TO[p.region]
+          // the line stops under or above the two-line label, whichever side the region is on
+          const from = to && y(lat) + (to[1] < lat ? 18 : -16)
+          return (
+            <g key={p.region} className="label" textAnchor="middle" fill="#14202E" stroke="#fff" strokeWidth="3" strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>
+              {to && <line x1={x(lon)} y1={from} x2={x(to[0])} y2={y(to[1])} stroke="#5B6878" strokeWidth="1" />}
+              <text x={x(lon)} y={y(lat)} fontSize="16" fontWeight="700">{fmt(p.risk_score)}</text>
+              <text x={x(lon)} y={y(lat) + 14} fontSize="12">{short(p.region)}</text>
+            </g>
+          )
+        })}
+      </g>
     </svg>
   )
 }
@@ -184,6 +211,18 @@ export default function Dashboard() {
                 <Figure label={t('Дороже всего')} value={fmt(last.max)} note={t(last.max_region)} />
               </dl>
 
+              <Section title={t('Регионы: что смотреть в первую очередь')} note={t('наибольший балл за 4 недели, по всем товарам')} className="mb-8">
+                <div className="mx-auto max-w-[900px]">
+                  <RegionMap points={d.map} threshold={threshold} picked={region} onPick={(r) => { setRegion(r); setPicked(null) }} t={t} />
+                </div>
+                <div className="mt-2 flex flex-wrap gap-4 text-xs text-muted">
+                  {LEVEL.map(([name, color]) => (
+                    <span key={name}><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full" style={{ background: color }} />{t(name)}</span>
+                  ))}
+                  <span>{t('Границы: geoBoundaries / OpenStreetMap (ODbL).')}</span>
+                </div>
+              </Section>
+
               <div className="grid gap-8 lg:grid-cols-2">
                 <Section title={t('Индекс корзины')} note={t(d.region)}>
                   <div className="h-64">
@@ -216,18 +255,6 @@ export default function Dashboard() {
                   <p className="mt-2 text-xs text-muted">{t('Линия: медиана регионов. Полоса: от минимума до максимума. Цены в сумах.')}</p>
                 </Section>
               </div>
-
-              <Section title={t('Регионы: что смотреть в первую очередь')} note={t('наибольший балл за 4 недели, по всем товарам')} className="mt-8">
-                <div className="mx-auto max-w-[760px]">
-                  <RegionMap points={d.map} threshold={threshold} picked={region} onPick={(r) => { setRegion(r); setPicked(null) }} t={t} />
-                </div>
-                <div className="mt-2 flex flex-wrap gap-4 text-xs text-muted">
-                  {LEVEL.map(([name, color]) => (
-                    <span key={name}><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full" style={{ background: color }} />{t(name)}</span>
-                  ))}
-                  <span>{t('Расположение регионов схематичное.')}</span>
-                </div>
-              </Section>
             </>
           )
         }}
