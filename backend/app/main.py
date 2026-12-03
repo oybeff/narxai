@@ -505,4 +505,8 @@ if _DIST.exists():
         if path.startswith("api/"):
             raise HTTPException(404, "unknown API endpoint")
         f = _DIST / path
-        return FileResponse(f if path and f.is_file() else _DIST / "index.html")
+        if path and f.is_file():
+            return FileResponse(f)
+        # index.html must never be cached: after a deploy the browser has to pick up the new
+        # hashed /assets bundle, otherwise teammates keep seeing the old site
+        return FileResponse(_DIST / "index.html", headers={"Cache-Control": "no-cache, no-store, must-revalidate"})
