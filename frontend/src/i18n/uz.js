@@ -148,6 +148,7 @@ const UZ = {
   'Покупателям': 'Xaridorlar uchun',
   'Честному бизнесу': 'Halol biznes uchun',
   'Внутренний индекс фиксированной корзины (Ласпейрес) на ценах SIAT. Не официальный ИПЦ. Веса корзины — временные, утверждает экономист.': "SIAT narxlaridagi qat'iy savatning ichki indeksi (Laspeyres). Rasmiy ISI emas. Savat vaznlari vaqtinchalik, iqtisodchi tasdiqlaydi.",
+  'Внутренний индекс фиксированной корзины (индекс Лоу) на ценах SIAT, веса — официальная потребительская корзина NarxStat. Не официальный ИПЦ.': "SIAT narxlaridagi qat'iy savatning ichki indeksi (Lowe indeksi), vaznlar — NarxStat rasmiy iste'mol savati. Rasmiy ISI emas.",
   'Сигнал требует проверки специалистом и не является выводом о нарушении закона.': "Signal mutaxassis tomonidan tekshirilishi kerak va qonun buzilganligi haqidagi xulosa emas.",
   'Видно не только ЧТО подорожало, но и ПОЧЕМУ: вклад курса, инфляции, сезона и необъяснённая часть.': "Faqat NIMA qimmatlashgani emas, balki NEGA ekani ham ko'rinadi: kurs, inflyatsiya, mavsum hissasi va tushuntirilmagan qism.",
   'Проверки направляются туда, где рост не объясняется экономикой, — меньше ручного мониторинга.': "Tekshiruvlar o'sish iqtisodiyot bilan tushuntirilmaydigan joyga yo'naltiriladi — qo'lda monitoring kamayadi.",
@@ -490,6 +491,7 @@ const UZ = {
   "скидки магазинов против истории цены": "do'kon chegirmalari narx tarixiga nisbatan",
   "цены по регионам, месяц к месяцу": "hududlar bo'yicha narxlar, oyma-oy",
   "эпизоды, которые требуют проверки": "tekshiruv talab qiladigan holatlar",
+  "Цифры по регионам — во вкладке «Таблица».": "Hududlar bo'yicha raqamlar — «Jadval» yorlig'ida.",
 }
 
 export default UZ

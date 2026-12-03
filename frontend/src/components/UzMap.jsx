@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import BORDERS from '../data/uz_regions.topo.json'
 
 /* Shared map of the 14 regions (Islom, I-map): the inspector panel and the overview exhibit use it. */
@@ -36,8 +37,24 @@ const SHAPES = BORDERS.objects.regions.geometries
 export default function UzMap({ points, fill, label, tip, onPick, picked, t, ariaLabel }) {
   const byName = Object.fromEntries(points.map((p) => [p.region, p]))
   const short = (region) => t(region).replace(' область', '').replace('Республика ', '').replace(' viloyati', '').replace(' Respublikasi', '')
+  // labels keep their size on screen (~13 / 10.5 px) whatever the map width; below 480 px they would
+  // collide, so they are hidden and the Таблица view carries the numbers
+  const ref = useRef(null)
+  const [w, setW] = useState(W)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width || W))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const k = W / w
+  const big = Math.max(16, 13.5 * k)
+  const small = Math.max(12, 10.5 * k)
+  const showLabels = w >= 480
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={ariaLabel}>
+    <>
+    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={ariaLabel}>
       {SHAPES.map(({ region, d }) => {
         const p = byName[region]
         const interactive = Boolean(onPick)
@@ -56,21 +73,23 @@ export default function UzMap({ points, fill, label, tip, onPick, picked, t, ari
         {SHAPES.filter((s) => s.region === picked).map((s) => (
           <path key={s.region} d={s.d} fill="none" stroke="var(--c-ink)" strokeWidth="2.5" strokeLinejoin="round" />
         ))}
-        {points.filter((p) => LABEL_AT[p.region]).map((p) => {
+        {showLabels && points.filter((p) => LABEL_AT[p.region]).map((p) => {
           const [lon, lat] = LABEL_AT[p.region]
           const to = LEADER_TO[p.region]
           // the line stops under or above the two-line label, whichever side the region is on
-          const from = to && y(lat) + (to[1] < lat ? 18 : -16)
+          const from = to && y(lat) + (to[1] < lat ? small * 1.5 : -big)
           return (
-            <g key={p.region} textAnchor="middle" fill="var(--c-ink)" stroke="var(--c-surface)" strokeWidth="3" strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>
+            <g key={p.region} textAnchor="middle" fill="var(--c-ink)" stroke="var(--c-surface)" strokeWidth={3 * Math.min(k, 1.6)} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>
               {to && <line x1={x(lon)} y1={from} x2={x(to[0])} y2={y(to[1])} stroke="var(--c-muted)" strokeWidth="1" />}
-              <text x={x(lon)} y={y(lat)} fontSize="16" fontWeight="700">{label(p)}</text>
-              <text x={x(lon)} y={y(lat) + 14} fontSize="12">{short(p.region)}</text>
+              <text x={x(lon)} y={y(lat)} fontSize={big} fontWeight="700">{label(p)}</text>
+              <text x={x(lon)} y={y(lat) + small * 1.2} fontSize={small}>{short(p.region)}</text>
             </g>
           )
         })}
       </g>
     </svg>
+    {!showLabels && <p className="mt-1 text-xs text-muted">{t('Цифры по регионам — во вкладке «Таблица».')}</p>}
+    </>
   )
 }
 
@@ -88,7 +107,7 @@ export function SeqLegend({ lo, hi, format, t }) {
         <div className="flex">{SEQ.map((c) => <span key={c} className="h-2.5 w-8 first:rounded-l-[3px] last:rounded-r-[3px]" style={{ background: c }} />)}</div>
         <div className="mt-1 flex justify-between tabular-nums"><span>{format(lo)}</span><span>{format((lo + hi) / 2)}</span><span>{format(hi)}</span></div>
       </div>
-      <span className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-5 rounded-[3px] bg-[var(--c-grid)]" />{t('нет данных')}</span>
+      <span className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-5 rounded-[3px] border border-muted/60 bg-[var(--c-grid)]" />{t('нет данных')}</span>
     </div>
   )
 }

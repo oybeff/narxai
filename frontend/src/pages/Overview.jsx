@@ -107,7 +107,7 @@ export default function Overview() {
         )}
       </Status>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-start">
         <Status state={byRegion} empty={(x) => !x.length}>
           {(x) => {
             const vals = x.filter((r) => r.region !== NATIONAL).map((r) => r.change_pct)
@@ -146,7 +146,7 @@ export default function Overview() {
                   {t('эпизодов, где рост цены не объясняется курсом, общей инфляцией и сезоном, или регион ушёл выше своей обычной наценки.')}
                 </p>
                 <ul className="mt-5 divide-y divide-line border-y border-line">
-                  {s.signals.slice(0, 4).map((x) => (
+                  {s.signals.slice(0, 7).map((x) => (
                     <li key={`${x.type}-${x.product_id}-${x.region}`}>
                       <Link to={`/product?pid=${x.product_id}&region=${encodeURIComponent(x.region)}`}
                         className="flex items-baseline justify-between gap-3 py-2.5 text-sm hover:text-cobalt">
