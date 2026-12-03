@@ -5,7 +5,7 @@ import { get, NATIONAL, fmt, pct } from '../api.js'
 import { PageHead, Section, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
 import { useT } from '../i18n/index.jsx'
 
-const COLORS = ['#14202E', '#1F4E8C', '#2A8C82', '#D9A21B', '#A8323E']
+const COLORS = ['var(--c-ink)', 'var(--c-s1)', 'var(--c-s3)', 'var(--c-warn)', 'var(--c-crit)']
 const MAX = 5
 const TASHKENT = 'г. Ташкент'
 
@@ -57,7 +57,7 @@ function RegionTrend({ pid, unit, rows, allRegions }) {
               disabled={full}
               onClick={() => toggle(r)}
               className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm disabled:opacity-40 ${
-                on ? 'border-ink bg-white font-medium text-ink' : 'border-line text-muted hover:border-muted'
+                on ? 'border-ink bg-surface font-medium text-ink' : 'border-line text-muted hover:border-muted'
               }`}
             >
               {on && <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: COLORS[i] }} />}
@@ -75,9 +75,9 @@ function RegionTrend({ pid, unit, rows, allRegions }) {
               <div className="h-72">
                 <ResponsiveContainer>
                   <LineChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
-                    <CartesianGrid stroke="#DCE2E9" vertical={false} />
-                    <XAxis dataKey="period" tick={{ fontSize: 12, fill: '#5B6878' }} minTickGap={40} />
-                    <YAxis tick={{ fontSize: 12, fill: '#5B6878' }} width={64} domain={['auto', 'auto']} tickFormatter={(v) => fmt(v)} />
+                    <CartesianGrid stroke="var(--c-grid)" vertical={false} />
+                    <XAxis dataKey="period" tick={{ fontSize: 12, fill: 'var(--c-muted)' }} minTickGap={40} />
+                    <YAxis tick={{ fontSize: 12, fill: 'var(--c-muted)' }} width={64} domain={['auto', 'auto']} tickFormatter={(v) => fmt(v)} />
                     <Tooltip formatter={(v, n) => [`${fmt(v)} ${t('сум')}`, t(n)]} />
                     {picked.map((r, i) => (
                       <Line key={r} isAnimationActive={false} dataKey={r} stroke={COLORS[i]} strokeWidth={2} dot={false} connectNulls />

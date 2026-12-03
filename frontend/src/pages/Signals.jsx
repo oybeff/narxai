@@ -50,9 +50,9 @@ function News({ s }) {
 
 /** Download links. They need a signal id from the backend (task H2); until then nothing is shown. */
 const TYPE = {
-  unexplained: ['Рост без объясняющих факторов', '#D9A21B'],
-  price_jump: ['Резкое изменение против истории', '#1F4E8C'],
-  regional_outlier: ['Регион дороже своей обычной нормы', '#A8323E'],
+  unexplained: ['Рост без объясняющих факторов', 'var(--c-warn)'],
+  price_jump: ['Резкое изменение против истории', 'var(--c-s1)'],
+  regional_outlier: ['Регион дороже своей обычной нормы', 'var(--c-crit)'],
 }
 
 function Evidence({ s }) {
@@ -89,7 +89,7 @@ export default function Signals() {
 
   return (
     <>
-      <PageHead title={t('Сигналы для проверки')}>
+      <PageHead title={t('Сигналы для проверки')} lead={t('Каждый сигнал — числа, источник и дата. Это повод для проверки специалистом, а не вывод о нарушении.')}>
         {regions.data && (
           <Select label={t('Регион')} value={region} onChange={setRegion}
             options={regions.data.map((r) => ({ value: r.region, label: t(r.region) }))} />
@@ -113,19 +113,21 @@ export default function Signals() {
                 {list.map((s) => {
                   const [label, color] = TYPE[s.type]
                   return (
-                    <li key={`${s.type}-${s.product_id}-${s.region}`} className="border-l-4 bg-white py-4 pr-4 pl-5" style={{ borderColor: color }}>
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="min-w-0 break-words text-[17px] font-semibold">
-                          {pn(s.name)}, {t(s.region)}
-                        </h3>
-                        <span className="text-sm text-muted">
+                    <li key={`${s.type}-${s.product_id}-${s.region}`} className="rounded-xl border border-line bg-surface p-4 md:p-6">
+                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                        <span className="inline-flex items-center gap-2 rounded-full bg-sunken px-2.5 py-1 text-[13px] font-medium">
+                          <span className="inline-block h-2 w-2 rounded-full" style={{ background: color }} />{t(label)}
+                        </span>
+                        <span className="text-[13px] tabular-nums text-muted">
                           {s.period}
                           {s.months_flagged > 1 ? `, ${t('держится с {d}', { d: s.first_flagged })}` : ''} · z = {fmt(s.z, 1)}
                         </span>
                       </div>
-                      <p className="text-sm font-medium" style={{ color }}>{t(label)}</p>
-                      <div className="mt-2 text-[15px] leading-relaxed"><Evidence s={s} /></div>
-                      <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-muted">
+                      <h3 className="mt-3 min-w-0 break-words font-serif text-[19px] font-bold leading-snug">
+                        {pn(s.name)}, {t(s.region)}
+                      </h3>
+                      <div className="mt-2 max-w-[75ch] text-[15px] leading-relaxed"><Evidence s={s} /></div>
+                      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-3 text-[13px] text-muted">
                         <span>{t('Источник')}: {s.source}</span>
                         <Link className="text-cobalt underline underline-offset-4"
                           to={`/product?pid=${s.product_id}&region=${encodeURIComponent(s.region)}`}>

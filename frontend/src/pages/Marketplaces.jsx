@@ -29,16 +29,16 @@ function History({ id }) {
         const rows = d.history.map((h) => ({ date: h.observed_at, price: h.price_uzs, crossed: h.regular_price_uzs ?? null }))
         return (
           <>
-            <Legend2 items={[[t('Цена продажи'), '#1F4E8C'], [t('Зачёркнутая цена'), '#B86A10']]} />
+            <Legend2 items={[[t('Цена продажи'), 'var(--c-s1)'], [t('Зачёркнутая цена'), 'var(--c-s2)']]} />
             <div className="h-64">
               <ResponsiveContainer>
                 <LineChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
-                  <CartesianGrid stroke="#DCE2E9" vertical={false} />
-                  <XAxis dataKey="date" tick={AXIS} minTickGap={40} />
-                  <YAxis tick={AXIS} width={72} tickFormatter={(v) => fmt(v)} domain={['auto', 'auto']} />
+                  <CartesianGrid stroke="var(--c-grid)" vertical={false} />
+                  <XAxis dataKey="date" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--c-line)' }} minTickGap={40} />
+                  <YAxis tick={AXIS} tickLine={false} axisLine={false} width={72} tickFormatter={(v) => fmt(v)} domain={['auto', 'auto']} />
                   <Tooltip formatter={(v, n) => [fmt(v), n === 'price' ? t('Цена продажи') : t('Зачёркнутая цена')]} />
-                  <Line isAnimationActive={false} type="stepAfter" dataKey="price" stroke="#1F4E8C" strokeWidth={2} dot={false} />
-                  <Line isAnimationActive={false} type="stepAfter" dataKey="crossed" stroke="#B86A10" strokeWidth={2} strokeDasharray="4 3" dot={false} connectNulls={false} />
+                  <Line isAnimationActive={false} type="stepAfter" dataKey="price" stroke="var(--c-s1)" strokeWidth={2} dot={false} />
+                  <Line isAnimationActive={false} type="stepAfter" dataKey="crossed" stroke="var(--c-s2)" strokeWidth={2} strokeDasharray="4 3" dot={false} connectNulls={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -64,7 +64,7 @@ function Offers() {
             <>
               <Table head={[t('Площадка'), t('Товар'), t('Цена'), t('Заявленная скидка'), t('Скидка к минимуму за 30 дней'), t('Вывод')]}>
                 {d.offers.map((o) => (
-                  <tr key={o.id} className={`cursor-pointer border-b border-line ${o.id === on ? 'bg-cobalt-soft' : 'hover:bg-paper'}`}
+                  <tr key={o.id} className={`cursor-pointer border-b border-line ${o.id === on ? 'bg-cobalt-soft' : 'hover:bg-sunken'}`}
                     onClick={() => setOpen(o.id)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setOpen(o.id)}>
                     <Td left>{t('Маркетплейс {x}', { x: mp[o.marketplace] })}</Td><Td left>{t(o.item)}</Td><Td>{fmt(o.current_price)}</Td>
                     <Td>{o.claimed_discount_pct == null ? '—' : `${fmt(o.claimed_discount_pct, 1)}%`}</Td>
@@ -99,7 +99,7 @@ function Ads() {
     try { setRes(await post('/marketplaces/ads/check', { text })) } catch (e) { setRes({ error: e.message }) } finally { setBusy(false) }
   }
   return (
-    <Section title={t('Реклама кредитов и рассрочки')} note={<DemoBadge />} className="mt-10">
+    <Section title={t('Реклама кредитов и рассрочки')} note={<DemoBadge />} className="mt-6">
       <Status state={st} empty={(d) => !d.ads?.length}>
         {(d) => {
           const adv = letters(d.ads.map((a) => a.advertiser))
@@ -117,7 +117,7 @@ function Ads() {
               </ul>
               <h3 className="mt-6 mb-2 font-semibold">{t('Проверить свой текст рекламы')}</h3>
               <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3}
-                className="w-full max-w-[75ch] rounded-md border border-line bg-white p-3 text-sm" placeholder={t('Вставьте текст рекламы кредита или рассрочки')} />
+                className="w-full max-w-[75ch] rounded-md border border-line bg-surface p-3 text-sm" placeholder={t('Вставьте текст рекламы кредита или рассрочки')} />
               <div className="mt-2">
                 <button onClick={check} disabled={busy || !text.trim()}
                   className="rounded-md border border-cobalt px-3 py-1.5 text-sm font-medium text-cobalt hover:bg-cobalt-soft disabled:opacity-50">

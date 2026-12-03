@@ -118,7 +118,7 @@ export default function Sources() {
               </div>
               <div>
                 <dt className="text-muted">{t('Модель объяснений')}</dt>
-                <dd className={`text-lg font-semibold ${h.llm.reachable ? 'text-teal' : 'text-[#8a6100]'}`}>
+                <dd className={`text-lg font-semibold ${h.llm.reachable ? 'text-teal' : 'text-[var(--c-warn-ink)]'}`}>
                   {h.llm.reachable ? t('Доступна') : t('Недоступна')}
                 </dd>
                 <dd className="text-muted">
@@ -130,7 +130,7 @@ export default function Sources() {
         </Status>
       </Section>
 
-      <Section title={t('Источники')} className="mt-10" note={h?.status === 'no_data' ? t('База пуста') : undefined}>
+      <Section title={t('Источники')} className="mt-6" note={h?.status === 'no_data' ? t('База пуста') : undefined}>
         <Status state={src} empty={(d) => !Object.keys(d.sources).length}>
           {(d) => (
             <ul>

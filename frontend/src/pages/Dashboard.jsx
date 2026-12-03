@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Area, CartesianGrid, ComposedChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { get, NATIONAL, fmt, pct } from '../api.js'
-import { DemoBadge, PageHead, Section, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
+import { ChartFrame, DataTable, DemoBadge, PageHead, Section, Select, SourceLine, StatStrip, Status, useApi } from '../components/ui.jsx'
+import { AXIS } from '../components/ui.jsx'
 import { useT } from '../i18n/index.jsx'
-import BORDERS from '../data/uz_regions.topo.json'
+import UzMap from '../components/UzMap.jsx'
 
-const AXIS = { fontSize: 12, fill: '#5B6878' }
 const PART_LABELS = [
   ['c_local', 'Рост сильнее, чем в других регионах'],
   ['c_move', 'Необычно быстрый рост за 4 недели'],
@@ -13,99 +13,23 @@ const PART_LABELS = [
   ['c_persist', 'Несколько повышений подряд'],
 ]
 
-// where each label sits (lon, lat): inside its region, kept apart from the neighbours
-const LABEL_AT = {
-  'Республика Каракалпакстан': [58.4, 43.6], 'Хорезмская область': [60.6, 41.45], 'Навоийская область': [64.2, 41.7],
-  'Бухарская область': [63.4, 40.1], 'Самаркандская область': [66.5, 39.85], 'Кашкадарьинская область': [66.1, 38.8],
-  'Сурхандарьинская область': [67.5, 38.0], 'Джизакская область': [67.6, 40.35], 'Сырдарьинская область': [69.3, 39.7],
-  'г. Ташкент': [68.2, 42.0], 'Ташкентская область': [69.9, 42.55], 'Наманганская область': [71.7, 42.05],
-  'Андижанская область': [72.9, 41.45], 'Ферганская область': [71.6, 39.6],
-}
-// small regions in the east: the label stands outside, a line leads to this point
-const LEADER_TO = {
-  'г. Ташкент': [69.25, 41.3], 'Ташкентская область': [69.9, 41.3], 'Наманганская область': [71.3, 41.05],
-  'Андижанская область': [72.35, 40.75], 'Ферганская область': [71.35, 40.45], 'Сырдарьинская область': [68.75, 40.45],
-}
 const level = (score, threshold) => (score >= threshold ? 2 : score >= threshold - 20 ? 1 : 0)
 const LEVEL = [
-  ['Норма', '#8C99A8'],
-  ['Наблюдать', '#D9A21B'],
-  ['Проверить первым', '#A8323E'],
+  ['Норма', 'var(--c-neutral)'],
+  ['Наблюдать', 'var(--c-warn)'],
+  ['Проверить первым', 'var(--c-crit)'],
 ]
-
-function Figure({ label, value, note }) {
-  return (
-    <div className="min-w-0 border-l border-line pl-4 first:border-l-0 first:pl-0">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 text-[26px] font-semibold leading-tight">{value}</dd>
-      {note && <dd className="mt-0.5 text-sm text-muted">{note}</dd>}
-    </div>
-  )
-}
 
 function BandTip({ active, payload, t }) {
   if (!active || !payload?.length) return null
   const r = payload[0].payload
   return (
-    <div className="rounded-md border border-line bg-white px-3 py-2 text-sm">
+    <div className="rounded-md border border-line bg-surface px-3 py-2 text-sm">
       <p className="font-medium">{r.date}</p>
       <p>{t('Максимум')}: {fmt(r.max)}, {t(r.max_region)}</p>
       <p>{t('Медиана')}: {fmt(r.median)}</p>
       <p>{t('Минимум')}: {fmt(r.min)}, {t(r.min_region)}</p>
     </div>
-  )
-}
-
-/* Region borders: geoBoundaries / OpenStreetMap (ODbL), the same file the Power BI page uses. */
-const W = 900
-const H = 590
-// degrees of longitude are shorter than degrees of latitude at 41°N
-const x = (lon) => (lon - 55.9) * 0.755 * 66 + 6
-const y = (lat) => (45.65 - lat) * 66 + 6
-const SHAPES = BORDERS.objects.regions.geometries
-  .map((g) => ({
-    region: g.id,
-    d: g.arcs.flat(2).map((i) => `M${BORDERS.arcs[i].map(([lon, lat]) => `${x(lon).toFixed(1)},${y(lat).toFixed(1)}`).join('L')}Z`).join(''),
-  }))
-  // the city lies inside Tashkent region: draw it last so it is not covered
-  .sort((a, b) => (a.region === 'г. Ташкент') - (b.region === 'г. Ташкент'))
-
-function RegionMap({ points, threshold, onPick, picked, t }) {
-  const byName = Object.fromEntries(points.map((p) => [p.region, p]))
-  const short = (region) => t(region).replace(' область', '').replace('Республика ', '').replace(' viloyati', '').replace(' Respublikasi', '')
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t('Карта регионов по наибольшему баллу')}>
-      {SHAPES.map(({ region, d }) => {
-        const p = byName[region]
-        const [name, color] = p ? LEVEL[level(p.risk_score, threshold)] : [null, '#E7EBF0']
-        return (
-          <g key={region} tabIndex={0} role="button" className="cursor-pointer hover:opacity-80"
-            onClick={() => onPick(region)} onKeyDown={(e) => e.key === 'Enter' && onPick(region)}>
-            <title>{p ? `${t(region)}: ${fmt(p.risk_score)} (${t(name)}), ${p.product_name}` : t(region)}</title>
-            <path d={d} fill={color} fillOpacity={!p ? 1 : level(p.risk_score, threshold) === 2 ? 0.85 : 0.55} stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
-          </g>
-        )
-      })}
-      {/* outline of the chosen region and all labels go on top, and let clicks through to the shapes */}
-      <g pointerEvents="none">
-        {SHAPES.filter((s) => s.region === picked).map((s) => (
-          <path key={s.region} d={s.d} fill="none" stroke="#14202E" strokeWidth="2.5" strokeLinejoin="round" />
-        ))}
-        {points.filter((p) => LABEL_AT[p.region]).map((p) => {
-          const [lon, lat] = LABEL_AT[p.region]
-          const to = LEADER_TO[p.region]
-          // the line stops under or above the two-line label, whichever side the region is on
-          const from = to && y(lat) + (to[1] < lat ? 18 : -16)
-          return (
-            <g key={p.region} className="label" textAnchor="middle" fill="#14202E" stroke="#fff" strokeWidth="3" strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>
-              {to && <line x1={x(lon)} y1={from} x2={x(to[0])} y2={y(to[1])} stroke="#5B6878" strokeWidth="1" />}
-              <text x={x(lon)} y={y(lat)} fontSize="16" fontWeight="700">{fmt(p.risk_score)}</text>
-              <text x={x(lon)} y={y(lat) + 14} fontSize="12">{short(p.region)}</text>
-            </g>
-          )
-        })}
-      </g>
-    </svg>
   )
 }
 
@@ -115,7 +39,7 @@ function Evidence({ row, threshold }) {
     [row.region, row.canonical_product_id])
   const [name, color] = LEVEL[level(row.risk_score, threshold)]
   return (
-    <div className="rounded-lg border border-line bg-white p-4 md:p-5">
+    <div className="rounded-lg bg-sunken p-4 md:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-lg font-semibold">{pn(row.product_name)}, {t(row.region)}</h3>
         <p className="text-sm font-medium">
@@ -135,18 +59,18 @@ function Evidence({ row, threshold }) {
               <div className="h-52">
                 <ResponsiveContainer>
                   <LineChart data={h.rows} margin={{ left: 4, right: 8, top: 4 }}>
-                    <CartesianGrid stroke="#E7EBF0" vertical={false} />
-                    <XAxis dataKey="date" tick={AXIS} minTickGap={48} />
-                    <YAxis tick={AXIS} width={52} domain={['auto', 'auto']} />
+                    <CartesianGrid stroke="var(--c-grid)" vertical={false} />
+                    <XAxis dataKey="date" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--c-line)' }} minTickGap={48} />
+                    <YAxis tick={AXIS} tickLine={false} axisLine={false} width={52} domain={['auto', 'auto']} />
                     <Tooltip formatter={(v, n) => [fmt(v), n]} />
-                    <Line isAnimationActive={false} name={t(row.region)} dataKey="current_price" stroke="#1F4E8C" strokeWidth={2} dot={false} />
-                    <Line isAnimationActive={false} name={t('Медиана регионов')} dataKey="median_regions" stroke="#8C99A8" strokeWidth={2} dot={false} />
+                    <Line isAnimationActive={false} name={t(row.region)} dataKey="current_price" stroke="var(--c-s1)" strokeWidth={2} dot={false} />
+                    <Line isAnimationActive={false} name={t('Медиана регионов')} dataKey="median_regions" stroke="var(--c-neutral)" strokeWidth={2} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
               <p className="mt-1 text-xs text-muted">
                 <span className="mr-1 inline-block h-0.5 w-4 bg-cobalt align-middle" />{t(row.region)}
-                <span className="ml-4 mr-1 inline-block h-0.5 w-4 bg-[#8C99A8] align-middle" />{t('Медиана регионов')}
+                <span className="ml-4 mr-1 inline-block h-0.5 w-4 bg-[var(--c-neutral)] align-middle" />{t('Медиана регионов')}
               </p>
               <p className="mt-1 text-xs text-muted">{t(h.source)}</p>
             </div>
@@ -188,7 +112,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHead title={t('Панель инспектора')}>
+      <PageHead title={t('Панель инспектора')} lead={t('Где цены ведут себя необычно и с чего начать проверку. Балл — повод проверить, не вывод о нарушении.')}>
         {meta.data && (
           <>
             <Select label={t('Товар')} value={productId} onChange={setProductId}
@@ -204,35 +128,52 @@ export default function Dashboard() {
           const last = d.band[d.band.length - 1]
           return (
             <>
-              <dl className="mb-8 grid grid-cols-2 gap-5 md:grid-cols-4">
-                <Figure label={t('Индекс корзины, 8 товаров')} value={fmt(d.last_index.basket_index, 1)} note={t('первая неделя 2023 = 100')} />
-                <Figure label={t('За год')} value={pct(d.last_index.change_year_pct)} note={d.last_index.date} />
-                <Figure label={t('Дешевле всего')} value={fmt(last.min)} note={t(last.min_region)} />
-                <Figure label={t('Дороже всего')} value={fmt(last.max)} note={t(last.max_region)} />
-              </dl>
+              <StatStrip items={[
+                { label: t('Индекс корзины, 8 товаров'), value: fmt(d.last_index.basket_index, 1), note: t('первая неделя 2023 = 100') },
+                { label: t('За год'), value: pct(d.last_index.change_year_pct), note: d.last_index.date },
+                { label: t('Дешевле всего'), value: fmt(last.min), note: t(last.min_region) },
+                { label: t('Дороже всего'), value: fmt(last.max), note: t(last.max_region) },
+              ]} />
 
-              <Section title={t('Регионы: что смотреть в первую очередь')} note={t('наибольший балл за 4 недели, по всем товарам')} className="mb-8">
-                <div className="mx-auto max-w-[900px]">
-                  <RegionMap points={d.map} threshold={threshold} picked={region} onPick={(r) => { setRegion(r); setPicked(null) }} t={t} />
-                </div>
-                <div className="mt-2 flex flex-wrap gap-4 text-xs text-muted">
-                  {LEVEL.map(([name, color]) => (
-                    <span key={name}><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full" style={{ background: color }} />{t(name)}</span>
-                  ))}
-                  <span>{t('Границы: geoBoundaries / OpenStreetMap (ODbL).')}</span>
-                </div>
-              </Section>
+              <ChartFrame className="mb-6"
+                title={t('Регионы: что смотреть в первую очередь')}
+                subtitle={t('Наибольший балл за 4 недели, по всем товарам. Нажмите на регион, чтобы открыть его очередь.')}
+                views={[
+                  { id: 'map', label: 'Карта', icon: 'map', render: () => (
+                    <div className="mx-auto max-w-[860px]">
+                      <UzMap points={d.map} picked={region} onPick={(r) => { setRegion(r); setPicked(null) }} t={t}
+                        ariaLabel={t('Карта регионов по наибольшему баллу')}
+                        fill={(p) => `color-mix(in srgb, ${LEVEL[level(p.risk_score, threshold)][1]} ${level(p.risk_score, threshold) === 2 ? 85 : 55}%, var(--c-surface))`}
+                        label={(p) => fmt(p.risk_score)}
+                        tip={(p) => `${t(p.region)}: ${fmt(p.risk_score)} (${t(LEVEL[level(p.risk_score, threshold)][0])}), ${pn(p.product_name)}`} />
+                    </div>
+                  ) },
+                  { id: 'table', label: 'Таблица', icon: 'table', render: () => (
+                    <DataTable columns={[['region', t('Регион'), (v) => t(v)], ['product_name', t('Товар'), (v) => pn(v)],
+                      ['risk_score', t('Балл'), (v) => fmt(v)], ['lvl', t('Уровень'), (v, r) => t(LEVEL[level(r.risk_score, threshold)][0])]]}
+                      rows={[...d.map].sort((a, b) => b.risk_score - a.risk_score)} />
+                  ) },
+                ]}
+                footer={
+                  <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+                    {LEVEL.map(([name, color]) => (
+                      <span key={name} className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: color }} />{t(name)}</span>
+                    ))}
+                    <span>{t('Границы: geoBoundaries / OpenStreetMap (ODbL).')}</span>
+                  </div>
+                }
+              />
 
-              <div className="grid gap-8 lg:grid-cols-2">
+              <div className="grid gap-6 lg:grid-cols-2">
                 <Section title={t('Индекс корзины')} note={t(d.region)}>
                   <div className="h-64">
                     <ResponsiveContainer>
                       <LineChart data={d.index} margin={{ left: 0, right: 8, top: 4 }}>
-                        <CartesianGrid stroke="#E7EBF0" vertical={false} />
-                        <XAxis dataKey="date" tick={AXIS} minTickGap={48} />
-                        <YAxis tick={AXIS} width={40} domain={['auto', 'auto']} />
+                        <CartesianGrid stroke="var(--c-grid)" vertical={false} />
+                        <XAxis dataKey="date" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--c-line)' }} minTickGap={48} />
+                        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={40} domain={['auto', 'auto']} />
                         <Tooltip formatter={(v) => [fmt(v, 1), t('Индекс')]} />
-                        <Line isAnimationActive={false} dataKey="basket_index" stroke="#1F4E8C" strokeWidth={2} dot={false} />
+                        <Line isAnimationActive={false} dataKey="basket_index" stroke="var(--c-s1)" strokeWidth={2} dot={false} />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
@@ -243,12 +184,12 @@ export default function Dashboard() {
                   <div className="h-64">
                     <ResponsiveContainer>
                       <ComposedChart data={d.band.map((r) => ({ ...r, range: [r.min, r.max] }))} margin={{ left: 4, right: 8, top: 4 }}>
-                        <CartesianGrid stroke="#E7EBF0" vertical={false} />
-                        <XAxis dataKey="date" tick={AXIS} minTickGap={48} />
-                        <YAxis tick={AXIS} width={52} domain={['auto', 'auto']} />
+                        <CartesianGrid stroke="var(--c-grid)" vertical={false} />
+                        <XAxis dataKey="date" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--c-line)' }} minTickGap={48} />
+                        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={52} domain={['auto', 'auto']} />
                         <Tooltip content={<BandTip t={t} />} />
-                        <Area isAnimationActive={false} dataKey="range" stroke="none" fill="#1F4E8C" fillOpacity={0.16} />
-                        <Line isAnimationActive={false} dataKey="median" stroke="#1F4E8C" strokeWidth={2} dot={false} />
+                        <Area isAnimationActive={false} dataKey="range" stroke="none" fill="var(--c-s1)" fillOpacity={0.16} />
+                        <Line isAnimationActive={false} dataKey="median" stroke="var(--c-s1)" strokeWidth={2} dot={false} />
                       </ComposedChart>
                     </ResponsiveContainer>
                   </div>
@@ -260,10 +201,10 @@ export default function Dashboard() {
         }}
       </Status>
 
-      <Section title={t('Очередь проверки')} note={t('последние 4 недели')} className="mt-8">
+      <Section title={t('Очередь проверки')} note={t('последние 4 недели')} className="mt-6">
         <label className="mb-3 flex flex-wrap items-center gap-3 text-sm">
           {t('Порог проверки')}: <b className="tabular-nums">{threshold}</b>
-          <input type="range" min="40" max="80" step="5" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="w-56 accent-[#1F4E8C]" />
+          <input type="range" min="40" max="80" step="5" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="w-56 accent-[var(--c-accent)]" />
           {data.data && <span className="text-muted">{t('выше порога: {a}, под наблюдением: {b}, всего рядов: {c}', { a: data.data.counts.first, b: data.data.counts.watch, c: data.data.counts.series })}</span>}
         </label>
         <Status state={queue} empty={(d) => !d.rows.length}>
@@ -281,7 +222,7 @@ export default function Dashboard() {
                       const key = `${r.region}|${r.canonical_product_id}`
                       const on = open && key === `${open.region}|${open.canonical_product_id}`
                       return (
-                        <tr key={key} onClick={() => setPicked(key)} className={`cursor-pointer border-b border-line ${on ? 'bg-cobalt-soft' : 'hover:bg-white'}`}>
+                        <tr key={key} onClick={() => setPicked(key)} className={`cursor-pointer border-b border-line ${on ? 'bg-cobalt-soft' : 'hover:bg-sunken'}`}>
                           <td className="py-2 pr-3"><button className="text-left underline underline-offset-4" onClick={() => setPicked(key)}>{pn(r.product_name)}</button></td>
                           <td className="py-2 pr-3">{t(r.region)}</td>
                           <td className="py-2 pr-3 tabular-nums">{fmt(r.current_price)}</td>
@@ -304,7 +245,7 @@ export default function Dashboard() {
         </Status>
       </Section>
 
-      <Section title={t('Курс доллара и цены')} note={t('эконометрика по данным SIAT')} className="mt-8">
+      <Section title={t('Курс доллара и цены')} note={t('эконометрика по данным SIAT')} className="mt-6">
         <Status state={pass}>
           {(d) => {
             const fx = d.rows.find((r) => r.canonical_product_id === productId && r.driver === 'курс USD/UZS')
@@ -315,7 +256,7 @@ export default function Dashboard() {
                 <div>
                   <label className="block text-sm">
                     {t('Сценарий: курс растёт на')} <b>{usd}%</b>
-                    <input type="range" min="0" max="20" step="1" value={usd} onChange={(e) => setUsd(Number(e.target.value))} className="mt-2 block w-full accent-[#1F4E8C]" />
+                    <input type="range" min="0" max="20" step="1" value={usd} onChange={(e) => setUsd(Number(e.target.value))} className="mt-2 block w-full accent-[var(--c-accent)]" />
                   </label>
                   {confirmed && price ? (
                     <p className="mt-3 text-sm leading-relaxed">
@@ -352,7 +293,7 @@ export default function Dashboard() {
         </Status>
       </Section>
 
-      <Section title={t('Скидки и одновременный рост цен')} className="mt-8">
+      <Section title={t('Скидки и одновременный рост цен')} className="mt-6">
         <div className="mb-3"><DemoBadge /></div>
         <Status state={demo}>
           {(d) => (

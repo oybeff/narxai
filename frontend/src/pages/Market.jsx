@@ -41,7 +41,7 @@ function Inflation() {
   const st = useData('inflation')
   const name = useName(st.data?.names)
   return (
-    <Section title={t('Что изменило стоимость корзины за месяц')} className="mt-10">
+    <Section title={t('Что изменило стоимость корзины за месяц')} className="mt-6">
       <Status state={st}>
         {(d) => {
           const top = d.contribution.slice(0, 10)
@@ -57,12 +57,12 @@ function Inflation() {
                 {top.map((r) => (
                   <li key={r.canonical_id} className="grid grid-cols-[minmax(110px,200px)_1fr_76px] items-center gap-3 text-sm">
                     <span className="truncate">{name(r.canonical_id)}</span>
-                    <span className="relative h-5 bg-paper">
+                    <span className="relative h-5 bg-sunken">
                       <span className="absolute inset-y-0 left-1/2 w-px bg-muted/50" />
                       <span className="absolute inset-y-0.5 rounded-sm"
                         style={{
                           left: r.contribution_pp >= 0 ? '50%' : `${50 - (Math.abs(r.contribution_pp) / max) * 50}%`,
-                          width: `${(Math.abs(r.contribution_pp) / max) * 50}%`, background: r.contribution_pp >= 0 ? '#B86A10' : '#2A8C82',
+                          width: `${(Math.abs(r.contribution_pp) / max) * 50}%`, background: r.contribution_pp >= 0 ? 'var(--c-s2)' : 'var(--c-s3)',
                         }} />
                     </span>
                     <span className="text-right font-semibold">{r.contribution_pp > 0 ? '+' : ''}{fmt(r.contribution_pp, 2)}</span>
@@ -92,7 +92,7 @@ function World() {
   const name = useName(st.data?.names)
   const [pid, setPid] = useState('siat-017')
   return (
-    <Section title={t('Мировая цена и наша')} className="mt-10">
+    <Section title={t('Мировая цена и наша')} className="mt-6">
       <Status state={st} empty={(d) => !d.latest.length}>
         {(d) => {
           const on = d.series[pid] ? pid : d.latest[0].canonical_id
@@ -126,7 +126,7 @@ function Neighbours() {
   const tx = useApiText()
   const st = useApi(() => get('/market/neighbours/overview'), [])
   return (
-    <Section title={t('Цены у соседей')} className="mt-10">
+    <Section title={t('Цены у соседей')} className="mt-6">
       <Status state={st} empty={(d) => !d.products?.length}>
         {(d) => (
           <>
@@ -156,7 +156,7 @@ export default function Market() {
   const { t } = useT()
   return (
     <>
-      <PageHead title={t('Рынок')} />
+      <PageHead title={t('Рынок')} lead={t('Производство, вклад товаров в корзину, официальный ИПЦ, мировые цены и цены у соседей.')} />
       <SupplyOverview />
       <Inflation />
       <World />

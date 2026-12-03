@@ -28,14 +28,14 @@ function PriceTrail({ cid, store, c }) {
           <div className="h-56">
             <ResponsiveContainer>
               <LineChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
-                <CartesianGrid stroke="#DCE2E9" vertical={false} />
+                <CartesianGrid stroke="var(--c-grid)" vertical={false} />
                 <XAxis dataKey="i" type="number" domain={[0, rows.length - 1]} tickFormatter={label}
-                  tick={{ fontSize: 11, fill: '#5B6878' }} minTickGap={30} />
-                <YAxis tick={{ fontSize: 11, fill: '#5B6878' }} width={60} tickFormatter={(v) => fmt(v)} domain={['auto', 'auto']} />
+                  tick={{ fontSize: 11, fill: 'var(--c-muted)' }} minTickGap={30} />
+                <YAxis tick={{ fontSize: 11, fill: 'var(--c-muted)' }} width={60} tickFormatter={(v) => fmt(v)} domain={['auto', 'auto']} />
                 <Tooltip labelFormatter={label} formatter={(v, n) => [`${fmt(v)} ${t('сум')}`, n === 'paid' ? t('Цена на полке') : t('Зачёркнутая цена')]} />
-                <ReferenceArea x1={idx(c.promo_start)} x2={idx(c.promo_end)} fill="#D9A21B" fillOpacity={0.12} />
-                <Line isAnimationActive={false} dataKey="paid" stroke="#14202E" strokeWidth={2} dot={false} type="stepAfter" />
-                <Line isAnimationActive={false} dataKey="crossed" stroke="#A8323E" strokeWidth={2} strokeDasharray="4 3" dot={false} type="stepAfter" />
+                <ReferenceArea x1={idx(c.promo_start)} x2={idx(c.promo_end)} fill="var(--c-warn)" fillOpacity={0.12} />
+                <Line isAnimationActive={false} dataKey="paid" stroke="var(--c-ink)" strokeWidth={2} dot={false} type="stepAfter" />
+                <Line isAnimationActive={false} dataKey="crossed" stroke="var(--c-crit)" strokeWidth={2} strokeDasharray="4 3" dot={false} type="stepAfter" />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -49,7 +49,7 @@ function PromoCard({ c }) {
   const { t } = useT()
   const [open, setOpen] = useState(c.verdict !== 'ok')
   return (
-    <li className="bg-white p-5">
+    <li className="bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="min-w-0 break-words text-[17px] font-semibold">
           {c.name_raw} <span className="font-normal text-muted">{t('в магазине «{s}»', { s: c.store.replace('Магазин ', '') })}</span>
@@ -106,11 +106,11 @@ export default function Promo() {
               {d.promo_checks.map((c) => <PromoCard key={`${c.store}-${c.canonical_id}-${c.promo_start}`} c={c} />)}
             </ul>
 
-            <Section title={t('Скачки цены в одном магазине')} className="mt-10"
+            <Section title={t('Скачки цены в одном магазине')} className="mt-6"
               note={t('рост больше 15% за неделю, когда у других магазинов цена стоит')}>
               <ul className="space-y-3">
                 {d.store_spikes.map((s) => (
-                  <li key={`${s.store}-${s.canonical_id}`} className="bg-white p-4 text-[15px]">
+                  <li key={`${s.store}-${s.canonical_id}`} className="bg-surface p-4 text-[15px]">
                     <b>{pn(s.name)}</b>, {t(s.store)}, {s.date}: {fmt(s.price_before)} → <b>{fmt(s.price_after)} {t('сум')}</b> ({t('{p} за {n} дней', { p: pct(s.change_pct), n: s.window_days })}).{' '}
                     {t('У других магазинов')} {pct(s.peers_median_change_pct)}, {t('медиана')} {fmt(s.peers_price_median)} {t('сум')}.
                     <div className="mt-2"><Export s={s} /></div>

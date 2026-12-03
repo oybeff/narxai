@@ -27,7 +27,7 @@ export default function Weekly() {
               <SourceLine source="NarxStat" period={d.week} frequency="еженедельно" />
             </Section>
 
-            <Section title={t('Сигналы: рост сильнее, чем в других регионах')} note={t('26 недель, новые сверху')} className="mt-10">
+            <Section title={t('Сигналы: рост сильнее, чем в других регионах')} note={t('26 недель, новые сверху')} className="mt-6">
               <Table head={[t('Товар'), t('Регион'), t('Неделя'), t('Цена'), t('Ожидаемая'), t('Превышение'), t('Почему')]}>
                 {d.signals.map((s) => (
                   <tr key={`${s.canonical_id}${s.region}${s.last_week}`} className="border-b border-line">
@@ -47,7 +47,7 @@ export default function Weekly() {
               <p className="mt-1 text-sm text-muted">{t('Проверки данных: {a} из {b} пройдено.', { a: d.checks.passed, b: d.checks.total })}</p>
             </Section>
 
-            <Section title={t('Все товары, последняя неделя')} note={d.week} className="mt-10">
+            <Section title={t('Все товары, последняя неделя')} note={d.week} className="mt-6">
               <Table head={[t('Товар'), t('Цена'), t('За неделю'), t('За 4 недели'), t('За год'), t('Дешевле всего'), t('Дороже всего')]}>
                 {d.items.map((r) => (
                   <tr key={r.canonical_id} className="border-b border-line">

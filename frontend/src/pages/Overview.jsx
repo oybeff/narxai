@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { get, NATIONAL, fmt, pct } from '../api.js'
-import { PageHead, Section, Select, SourceLine, Status, useApi } from '../components/ui.jsx'
+import { AXIS, ChartFrame, DataTable, PageHead, Section, Select, SourceLine, StatStrip, Status, Tip, useApi } from '../components/ui.jsx'
+import UzMap, { SeqLegend, seqColor } from '../components/UzMap.jsx'
+import Icon from '../components/icons.jsx'
 import { useT } from '../i18n/index.jsx'
 
 function useNarrow(px = 640) {
@@ -17,8 +19,45 @@ function useNarrow(px = 640) {
   return n
 }
 
-export default function Overview() {
+function IndexLine({ d }) {
   const { t } = useT()
+  return (
+    <div className="h-80">
+      <ResponsiveContainer>
+        <LineChart data={d.series} margin={{ left: 0, right: 12, top: 8 }}>
+          <CartesianGrid stroke="var(--c-grid)" vertical={false} />
+          <XAxis dataKey="period" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--c-line)' }} minTickGap={48} />
+          <YAxis tick={AXIS} tickLine={false} axisLine={false} domain={['auto', 'auto']} width={44} />
+          <Tooltip content={<Tip render={(r) => <><p className="font-medium">{r.period}</p><p>{t('Индекс')}: <b>{fmt(r.index, 1)}</b></p></>} />} />
+          <Line isAnimationActive={false} dataKey="index" stroke="var(--c-s1)" strokeWidth={2} dot={false}
+            activeDot={{ r: 5, stroke: 'var(--c-surface)', strokeWidth: 2 }} />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+function RegionBars({ d, narrow }) {
+  const { t } = useT()
+  return (
+    <div style={{ height: d.length * 30 + 24 }}>
+      <ResponsiveContainer>
+        <BarChart data={d} layout="vertical" margin={{ left: 4, right: 40 }} barCategoryGap={6}>
+          <XAxis type="number" tick={AXIS} tickLine={false} axisLine={false} unit="%" />
+          <YAxis type="category" dataKey="region" tickFormatter={(v) => t(v)} width={narrow ? 110 : 190}
+            tick={{ fontSize: narrow ? 11 : 13, fill: 'var(--c-ink)' }} tickLine={false} axisLine={false} interval={0} />
+          <Tooltip cursor={{ fill: 'var(--c-sunken)' }} content={<Tip render={(r) => <><p className="font-medium">{t(r.region)}</p><p>{t('Рост корзины')}: <b>{pct(r.change_pct)}</b></p><p className="text-muted">{r.from} – {r.to}</p></>} />} />
+          <Bar isAnimationActive={false} dataKey="change_pct" radius={[0, 4, 4, 0]} label={{ position: 'right', fontSize: 12, fill: 'var(--c-muted)', formatter: (v) => pct(v) }}>
+            {d.map((r) => <Cell key={r.region} fill={r.region === NATIONAL ? 'var(--c-ink)' : 'var(--c-s1)'} />)}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+export default function Overview() {
+  const { t, pn } = useT()
   const narrow = useNarrow()
   const [region, setRegion] = useState(NATIONAL)
   const regions = useApi(() => get('/regions'), [])
@@ -27,114 +66,118 @@ export default function Overview() {
   const signals = useApi(() => get('/anomalies', { months: 3 }), [])
   const info = useApi(() => get('/factors/info'), [])
 
+  const d = index.data?.status === 'unavailable' ? null : index.data
+  const sig = signals.data
+
   return (
     <>
-      <PageHead title={t('Индекс цен продуктовой корзины')}>
+      <PageHead title={t('Обзор рынка')}
+        lead={t('Как меняется стоимость корзины основных продуктов по регионам и что из этого стоит проверить.')}>
         {regions.data && (
-          <Select
-            label={t('Регион')}
-            value={region}
-            onChange={setRegion}
-            options={regions.data.map((r) => ({ value: r.region, label: t(r.region) }))}
-          />
+          <Select label={t('Регион')} value={region} onChange={setRegion}
+            options={regions.data.map((r) => ({ value: r.region, label: t(r.region) }))} />
         )}
       </PageHead>
 
-      <Status state={index} empty={(d) => d.status === 'unavailable'}>
-        {(d) => (
-          <div className="mb-10 grid gap-8 lg:grid-cols-[1fr_260px]">
-            <div>
-              <div className="h-72">
-                <ResponsiveContainer>
-                  <LineChart data={d.series} margin={{ left: 0, right: 8, top: 8 }}>
-                    <CartesianGrid stroke="#DCE2E9" vertical={false} />
-                    <XAxis dataKey="period" tick={{ fontSize: 12, fill: '#5B6878' }} minTickGap={40} />
-                    <YAxis tick={{ fontSize: 12, fill: '#5B6878' }} domain={['auto', 'auto']} width={44} />
-                    <Tooltip formatter={(v) => [fmt(v, 1), t('Индекс')]} />
-                    <Line isAnimationActive={false} dataKey="index" stroke="#1F4E8C" strokeWidth={2} dot={false} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-              <SourceLine source="SIAT, средние цены на дехканских рынках" period={d.last.period} />
-              <p className="mt-1 max-w-[70ch] text-xs text-muted">{t(d.note)}</p>
-            </div>
-            <dl className="grid content-start gap-5">
-              <div>
-                <dt className="text-sm text-muted">{t('Индекс на {p}', { p: d.last.period })}</dt>
-                <dd className="text-3xl font-semibold md:text-4xl">{fmt(d.last.index, 1)}</dd>
-                <dd className="text-sm text-muted">{t('база {p} = 100', { p: d.base_period })}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted">{t('За 12 месяцев')}</dt>
-                <dd className="text-2xl font-semibold">{pct(d.yoy_pct)}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted">{t('Покрытие корзины')}</dt>
-                <dd className="text-2xl font-semibold">{fmt(d.last.coverage * 100)}%</dd>
-                <dd className="text-sm text-muted">{t('{a} из {b} товаров', { a: d.last.n_items, b: d.basket.length })}</dd>
-                  {d.basket_source && <dd className="text-xs text-muted">{d.basket_source.live ? t('Корзина: живой запрос к NarxStat') : t('Корзина: встроенная копия, NarxStat недоступен')}</dd>}
-              </div>
-            </dl>
-          </div>
+      <StatStrip items={[
+        { label: d ? t('Индекс на {p}', { p: d.last.period }) : t('Индекс'), value: d ? fmt(d.last.index, 1) : '—', note: d && t('база {p} = 100', { p: d.base_period }) },
+        { label: t('За 12 месяцев'), value: d ? pct(d.yoy_pct) : '—', note: t(region) },
+        { label: t('Покрытие корзины'), value: d ? `${fmt(d.last.coverage * 100)}%` : '—', note: d && t('{a} из {b} товаров', { a: d.last.n_items, b: d.basket.length }) },
+        { label: t('Сигналы за последние 3 месяца'), value: sig ? fmt(sig.count) : '—', note: t('открыть список'), to: '/signals' },
+      ]} />
+
+      <Status state={index} empty={(x) => x.status === 'unavailable'}>
+        {(x) => (
+          <ChartFrame
+            title={t('Индекс цен продуктовой корзины')}
+            subtitle={t('Фиксированная корзина на ценах SIAT, {r}. База {p} = 100.', { r: t(region), p: x.base_period })}
+            views={[
+              { id: 'line', label: 'Линия', icon: 'line', render: () => <IndexLine d={x} /> },
+              { id: 'table', label: 'Таблица', icon: 'table', render: () => (
+                <DataTable columns={[['period', t('Месяц')], ['index', t('Индекс'), (v) => fmt(v, 1)]]} rows={[...x.series].reverse()} />
+              ) },
+            ]}
+            footer={<>
+              <SourceLine source="SIAT, средние цены на дехканских рынках" period={x.last.period} />
+              <p className="mt-1 max-w-[80ch] text-xs text-muted">
+                {t(x.note)}{x.basket_source && <> {x.basket_source.live ? t('Корзина: живой запрос к NarxStat') : t('Корзина: встроенная копия, NarxStat недоступен')}.</>}
+              </p>
+            </>}
+          />
         )}
       </Status>
 
-      <div className="grid gap-10 lg:grid-cols-2">
-        <Section title={t('Где корзина подорожала сильнее')} note={t('изменение за 12 месяцев')}>
-          <Status state={byRegion} empty={(d) => !d.length}>
-            {(d) => (
-              <div className="h-[420px]">
-                <ResponsiveContainer>
-                  <BarChart data={d} layout="vertical" margin={{ left: 8, right: 24 }}>
-                    <XAxis type="number" tick={{ fontSize: 12, fill: '#5B6878' }} unit="%" />
-                    <YAxis type="category" dataKey="region" tickFormatter={(v) => t(v)} width={narrow ? 104 : 170} tick={{ fontSize: narrow ? 11 : 12, fill: '#14202E' }} interval={0} />
-                    <Tooltip formatter={(v) => [pct(v), t('Рост корзины')]} />
-                    <Bar isAnimationActive={false} dataKey="change_pct" radius={[0, 3, 3, 0]}>
-                      {d.map((r) => (
-                        <Cell key={r.region} fill={r.region === NATIONAL ? '#14202E' : '#1F4E8C'} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </Status>
-        </Section>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+        <Status state={byRegion} empty={(x) => !x.length}>
+          {(x) => {
+            const vals = x.filter((r) => r.region !== NATIONAL).map((r) => r.change_pct)
+            const lo = Math.floor(Math.min(...vals))
+            const hi = Math.ceil(Math.max(...vals))
+            return (
+              <ChartFrame
+                title={t('Где корзина подорожала сильнее')}
+                subtitle={t('Изменение стоимости корзины за 12 месяцев, {a} – {b}.', { a: x[0].from, b: x[0].to })}
+                views={[
+                  { id: 'map', label: 'Карта', icon: 'map', render: () => (
+                    <>
+                      <UzMap points={x.filter((r) => r.region !== NATIONAL)} t={t} ariaLabel={t('Карта: рост корзины по регионам')}
+                        fill={(p) => seqColor(p.change_pct, lo, hi)} label={(p) => pct(p.change_pct, 1)}
+                        tip={(p) => `${t(p.region)}: ${pct(p.change_pct)}`} />
+                      <SeqLegend lo={lo} hi={hi} format={(v) => `${fmt(v, 0)}%`} t={t} />
+                    </>
+                  ) },
+                  { id: 'bars', label: 'Столбцы', icon: 'bars', render: () => <RegionBars d={x} narrow={narrow} /> },
+                  { id: 'table', label: 'Таблица', icon: 'table', render: () => (
+                    <DataTable columns={[['region', t('Регион'), (v) => t(v)], ['change_pct', t('Рост корзины'), (v) => pct(v)], ['coverage', t('Покрытие'), (v) => `${fmt(v * 100)}%`]]} rows={x} />
+                  ) },
+                ]}
+                footer={<SourceLine source="SIAT, средние цены на дехканских рынках" period={x[0].to} />}
+              />
+            )
+          }}
+        </Status>
 
         <Section title={t('Сигналы за последние 3 месяца')}>
           <Status state={signals}>
-            {(d) => (
+            {(s) => (
               <>
-                <p className="text-5xl font-semibold">{d.count}</p>
-                <p className="mt-1 max-w-[52ch] text-muted">
+                <p className="text-[15px] leading-relaxed">
+                  <b className="text-[40px] font-semibold leading-none tracking-[-0.02em]">{s.count}</b>{' '}
                   {t('эпизодов, где рост цены не объясняется курсом, общей инфляцией и сезоном, или регион ушёл выше своей обычной наценки.')}
                 </p>
-                <Link to="/signals" className="mt-4 inline-block font-medium text-cobalt underline underline-offset-4">
-                  {t('Открыть сигналы')}
+                <ul className="mt-5 divide-y divide-line border-y border-line">
+                  {s.signals.slice(0, 4).map((x) => (
+                    <li key={`${x.type}-${x.product_id}-${x.region}`}>
+                      <Link to={`/product?pid=${x.product_id}&region=${encodeURIComponent(x.region)}`}
+                        className="flex items-baseline justify-between gap-3 py-2.5 text-sm hover:text-cobalt">
+                        <span className="min-w-0 truncate">{pn(x.name)}, {t(x.region)}</span>
+                        <span className="shrink-0 tabular-nums text-muted">{x.period}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link to="/signals" className="mt-4 inline-flex items-center gap-1.5 font-medium text-cobalt hover:underline hover:underline-offset-4">
+                  {t('Открыть сигналы')}<Icon name="arrow" size={16} />
                 </Link>
-                <p className="mt-6 text-sm text-muted">{t(d.disclaimer)}</p>
+                <p className="mt-5 text-[13px] leading-relaxed text-muted">{t(s.disclaimer)}</p>
               </>
             )}
           </Status>
         </Section>
       </div>
 
-      <Section title={t('Зачем это специалисту и людям')} className="mt-10">
+      <Section title={t('Зачем это специалисту и людям')} className="mt-6">
         <Status state={info}>
-          {(d) => (
-            <div className="grid gap-6 md:grid-cols-3">
-              {[['Комитету', d.value.committee], ['Покупателям', d.value.citizens], ['Честному бизнесу', d.value.business]].map(
-                ([title, items]) => (
-                  <div key={title}>
-                    <h3 className="mb-2 font-semibold">{t(title)}</h3>
-                    <ul className="space-y-2 text-sm leading-relaxed text-ink/85">
-                      {items.map((x) => (
-                        <li key={x}>{t(x)}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ),
-              )}
+          {(x) => (
+            <div className="grid gap-6 md:grid-cols-3 md:gap-8">
+              {[['Комитету', x.value.committee], ['Покупателям', x.value.citizens], ['Честному бизнесу', x.value.business]].map(([title, items]) => (
+                <div key={title}>
+                  <h3 className="mb-2 font-semibold">{t(title)}</h3>
+                  <ul className="space-y-2 text-sm leading-relaxed text-ink/85">
+                    {items.map((i) => <li key={i}>{t(i)}</li>)}
+                  </ul>
+                </div>
+              ))}
             </div>
           )}
         </Status>

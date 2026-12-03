@@ -2,7 +2,7 @@
 import { useMemo } from 'react'
 import { Area, Bar, BarChart, CartesianGrid, ComposedChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { get, fmt, pct } from '../api.js'
-import { AXIS, DemoBadge, Section, SourceLine, Status, Tip, useApi } from './ui.jsx'
+import { AXIS, ChartFrame, DataTable, DemoBadge, Section, SourceLine, Status, Tip, useApi } from './ui.jsx'
 import { useT } from '../i18n/index.jsx'
 
 const load = {
@@ -23,48 +23,58 @@ export function useName(names) {
 export function Corridor({ pid }) {
   const { t } = useT()
   const st = useData('corridor')
+  const has = st.data?.series?.[pid]?.length
+  if (!st.loading && !st.error && !has) return null
   return (
-    <Section title={t('Коридор цены по регионам')} className="mt-10">
-      <Status state={st} empty={(d) => !d.series[pid]?.length}>
-        {(d) => {
-          const rows = d.series[pid].map(([period, avg, min, max, a, b, n]) => ({ period, avg, band: [min, max], min, max, n, minR: d.regions[a], maxR: d.regions[b] }))
-          const hi = rows.reduce((x, r) => (r.max > x.max ? r : x))
-          const lo = rows.reduce((x, r) => (r.min < x.min ? r : x))
-          const change = (rows.at(-1).avg / rows[0].avg - 1) * 100
-          return (
-            <>
-              <dl className="mb-4 grid gap-4 sm:grid-cols-3">
-                <div><dt className="text-sm text-muted">{t('Самая высокая цена')}</dt><dd className="text-lg font-semibold">{fmt(hi.max)}</dd><dd className="text-sm text-muted">{t(hi.maxR)}, {hi.period}</dd></div>
-                <div><dt className="text-sm text-muted">{t('Самая низкая цена')}</dt><dd className="text-lg font-semibold">{fmt(lo.min)}</dd><dd className="text-sm text-muted">{t(lo.minR)}, {lo.period}</dd></div>
-                <div><dt className="text-sm text-muted">{t('Изменение средней цены')}</dt><dd className="text-lg font-semibold">{pct(change)}</dd><dd className="text-sm text-muted">{rows[0].period} – {rows.at(-1).period}</dd></div>
-              </dl>
-              <div className="h-72">
-                <ResponsiveContainer>
-                  <ComposedChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
-                    <CartesianGrid stroke="#DCE2E9" vertical={false} />
-                    <XAxis dataKey="period" tick={AXIS} minTickGap={40} />
-                    <YAxis tick={AXIS} width={64} tickFormatter={(v) => fmt(v)} domain={['auto', 'auto']} />
-                    <Tooltip content={<Tip render={(r) => (
-                      <>
-                        <p className="font-medium">{r.period}</p>
-                        <p>{t('Максимум')}: {fmt(r.max)}, {t(r.maxR)}</p>
-                        <p>{t('Средняя')}: {fmt(r.avg)} ({r.n} / 14)</p>
-                        <p>{t('Минимум')}: {fmt(r.min)}, {t(r.minR)}</p>
-                      </>
-                    )} />} />
-                    <Area isAnimationActive={false} dataKey="band" stroke="none" fill="#1F4E8C" fillOpacity={0.15} />
-                    <Line isAnimationActive={false} dataKey="avg" stroke="#1F4E8C" strokeWidth={2} dot={false} />
-                  </ComposedChart>
-                </ResponsiveContainer>
-              </div>
-              <p className="mt-2 text-sm text-muted">{t('Линия: средняя цена регионов (в месяце не менее 12 из 14). Полоса: от самой низкой до самой высокой.')}</p>
-              <SourceLine source="SIAT" period={rows.at(-1).period} />
-              <Stores pid={pid} />
-            </>
-          )
-        }}
-      </Status>
-    </Section>
+    <Status state={st}>
+      {(d) => {
+        const rows = d.series[pid].map(([period, avg, min, max, a, b, n]) => ({ period, avg, band: [min, max], min, max, n, minR: d.regions[a], maxR: d.regions[b] }))
+        const hi = rows.reduce((x, r) => (r.max > x.max ? r : x))
+        const lo = rows.reduce((x, r) => (r.min < x.min ? r : x))
+        const change = (rows.at(-1).avg / rows[0].avg - 1) * 100
+        return (
+          <ChartFrame className="mt-6"
+            title={t('Коридор цены по регионам')}
+            subtitle={t('Линия: средняя цена регионов (в месяце не менее 12 из 14). Полоса: от самой низкой до самой высокой.')}
+            views={[
+              { id: 'line', label: 'Линия', icon: 'line', render: () => (
+                <>
+                  <dl className="mb-4 grid gap-4 sm:grid-cols-3">
+                    <div><dt className="text-[13px] text-muted">{t('Самая высокая цена')}</dt><dd className="text-lg font-semibold">{fmt(hi.max)}</dd><dd className="text-[13px] text-muted">{t(hi.maxR)}, {hi.period}</dd></div>
+                    <div><dt className="text-[13px] text-muted">{t('Самая низкая цена')}</dt><dd className="text-lg font-semibold">{fmt(lo.min)}</dd><dd className="text-[13px] text-muted">{t(lo.minR)}, {lo.period}</dd></div>
+                    <div><dt className="text-[13px] text-muted">{t('Изменение средней цены')}</dt><dd className="text-lg font-semibold">{pct(change)}</dd><dd className="text-[13px] text-muted">{rows[0].period} – {rows.at(-1).period}</dd></div>
+                  </dl>
+                  <div className="h-72">
+                    <ResponsiveContainer>
+                      <ComposedChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
+                        <CartesianGrid stroke="var(--c-grid)" vertical={false} />
+                        <XAxis dataKey="period" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--c-line)' }} minTickGap={40} />
+                        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={64} tickFormatter={(v) => fmt(v)} domain={['auto', 'auto']} />
+                        <Tooltip content={<Tip render={(r) => (
+                          <>
+                            <p className="font-medium">{r.period}</p>
+                            <p>{t('Максимум')}: {fmt(r.max)}, {t(r.maxR)}</p>
+                            <p>{t('Средняя')}: {fmt(r.avg)} ({r.n} / 14)</p>
+                            <p>{t('Минимум')}: {fmt(r.min)}, {t(r.minR)}</p>
+                          </>
+                        )} />} />
+                        <Area isAnimationActive={false} dataKey="band" stroke="none" fill="var(--c-band)" fillOpacity={0.16} />
+                        <Line isAnimationActive={false} dataKey="avg" stroke="var(--c-s1)" strokeWidth={2} dot={false} />
+                      </ComposedChart>
+                    </ResponsiveContainer>
+                  </div>
+                </>
+              ) },
+              { id: 'table', label: 'Таблица', icon: 'table', render: () => (
+                <DataTable columns={[['period', t('Месяц')], ['min', t('Минимум'), (v, r) => `${fmt(v)} · ${t(r.minR)}`], ['avg', t('Средняя'), (v) => fmt(v)], ['max', t('Максимум'), (v, r) => `${fmt(v)} · ${t(r.maxR)}`]]}
+                  rows={[...rows].reverse()} />
+              ) },
+            ]}
+            footer={<><SourceLine source="SIAT" period={rows.at(-1).period} /><Stores pid={pid} /></>}
+          />
+        )
+      }}
+    </Status>
   )
 }
 
@@ -73,7 +83,7 @@ export function Supply({ pid }) {
   const { t } = useT()
   const st = useData('supply')
   return (
-    <Section title={t('Производство и цена')} className="mt-10">
+    <Section title={t('Производство и цена')} className="mt-6">
       <Status state={st} empty={(d) => !d.series[pid]?.length}>
         {(d) => {
           const all = d.series[pid]
@@ -87,11 +97,11 @@ export function Supply({ pid }) {
                   <div className="h-56">
                     <ResponsiveContainer>
                       <BarChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
-                        <CartesianGrid stroke="#DCE2E9" vertical={false} />
-                        <XAxis dataKey="year" tick={AXIS} />
-                        <YAxis tick={AXIS} width={56} tickFormatter={(v) => fmt(v)} />
+                        <CartesianGrid stroke="var(--c-grid)" vertical={false} />
+                        <XAxis dataKey="year" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--c-line)' }} />
+                        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={56} tickFormatter={(v) => fmt(v)} />
                         <Tooltip content={<Tip render={(r) => <><p className="font-medium">{r.year}</p><p>{fmt(r.output, 1)} ({pct(r.output_chg)})</p></>} />} />
-                        <Bar isAnimationActive={false} dataKey="output" fill="#2A8C82" radius={[4, 4, 0, 0]} />
+                        <Bar isAnimationActive={false} dataKey="output" fill="var(--c-s3)" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -101,11 +111,11 @@ export function Supply({ pid }) {
                   <div className="h-56">
                     <ResponsiveContainer>
                       <LineChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
-                        <CartesianGrid stroke="#DCE2E9" vertical={false} />
-                        <XAxis dataKey="year" tick={AXIS} />
-                        <YAxis tick={AXIS} width={64} tickFormatter={(v) => fmt(v)} />
+                        <CartesianGrid stroke="var(--c-grid)" vertical={false} />
+                        <XAxis dataKey="year" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--c-line)' }} />
+                        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={64} tickFormatter={(v) => fmt(v)} />
                         <Tooltip content={<Tip render={(r) => <><p className="font-medium">{r.year}</p><p>{fmt(r.price)}</p></>} />} />
-                        <Line isAnimationActive={false} dataKey="price" stroke="#1F4E8C" strokeWidth={2} dot={{ r: 4 }} />
+                        <Line isAnimationActive={false} dataKey="price" stroke="var(--c-s1)" strokeWidth={2} dot={{ r: 4 }} />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
@@ -132,12 +142,12 @@ export function WeekChart({ d, pid }) {
     <div className="h-72">
       <ResponsiveContainer>
         <ComposedChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
-          <CartesianGrid stroke="#DCE2E9" vertical={false} />
-          <XAxis dataKey="week" tick={AXIS} minTickGap={50} />
-          <YAxis tick={AXIS} width={64} tickFormatter={(v) => fmt(v)} domain={['auto', 'auto']} />
+          <CartesianGrid stroke="var(--c-grid)" vertical={false} />
+          <XAxis dataKey="week" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--c-line)' }} minTickGap={50} />
+          <YAxis tick={AXIS} tickLine={false} axisLine={false} width={64} tickFormatter={(v) => fmt(v)} domain={['auto', 'auto']} />
           <Tooltip content={<Tip render={(r) => <><p className="font-medium">{r.week}</p><p>{t('Республика')}: {fmt(r.p)}</p><p>{t('Регионы')}: {fmt(r.lo)} – {fmt(r.hi)}</p></>} />} />
-          <Area isAnimationActive={false} dataKey="band" stroke="none" fill="#2A8C82" fillOpacity={0.18} />
-          <Line isAnimationActive={false} dataKey="p" stroke="#2A8C82" strokeWidth={2} dot={false} />
+          <Area isAnimationActive={false} dataKey="band" stroke="none" fill="var(--c-s3)" fillOpacity={0.18} />
+          <Line isAnimationActive={false} dataKey="p" stroke="var(--c-s3)" strokeWidth={2} dot={false} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -153,17 +163,17 @@ function Stores({ pid }) {
   const n = Math.max(...d.series.map((r) => r.n_stores || 0))
   const rows = d.series.map((r) => ({ date: r.date, avg: r.avg, band: [r.min, r.max], min: r.min, max: r.max, minS: r.min_store, maxS: r.max_store }))
   return (
-    <div className="mt-8">
+    <div className="mt-6">
       <div className="mb-2 flex flex-wrap items-center gap-3"><h3 className="font-semibold">{t('Магазины: разброс цен по дням')}</h3>{d.is_demo && <DemoBadge />}</div>
       <div className="h-52">
         <ResponsiveContainer>
           <ComposedChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
-            <CartesianGrid stroke="#DCE2E9" vertical={false} />
-            <XAxis dataKey="date" tick={AXIS} minTickGap={50} />
-            <YAxis tick={AXIS} width={72} tickFormatter={(v) => fmt(v)} domain={['auto', 'auto']} />
+            <CartesianGrid stroke="var(--c-grid)" vertical={false} />
+            <XAxis dataKey="date" tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--c-line)' }} minTickGap={50} />
+            <YAxis tick={AXIS} tickLine={false} axisLine={false} width={72} tickFormatter={(v) => fmt(v)} domain={['auto', 'auto']} />
             <Tooltip content={<Tip render={(r) => <><p className="font-medium">{r.date}</p><p>{t('Максимум')}: {fmt(r.max)}, {r.maxS}</p><p>{t('Средняя')}: {fmt(r.avg)}</p><p>{t('Минимум')}: {fmt(r.min)}, {r.minS}</p></>} />} />
-            <Area isAnimationActive={false} dataKey="band" stroke="none" fill="#D9A21B" fillOpacity={0.18} />
-            <Line isAnimationActive={false} dataKey="avg" stroke="#8a6100" strokeWidth={2} dot={false} />
+            <Area isAnimationActive={false} dataKey="band" stroke="none" fill="var(--c-warn)" fillOpacity={0.18} />
+            <Line isAnimationActive={false} dataKey="avg" stroke="var(--c-warn-ink)" strokeWidth={2} dot={false} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
