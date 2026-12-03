@@ -106,6 +106,16 @@ a { text-decoration-thickness: 1px; }
 .recharts-text { fill: var(--c-muted); }
 .recharts-wrapper svg:focus, .recharts-surface:focus { outline: none; }
 
+/* Map motion: regions arrive west to east; the detail card slides in; tab views fade in. */
+@keyframes map-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+.map-region { animation: map-in 520ms cubic-bezier(.2,.7,.2,1) both; transform-box: fill-box; transform-origin: center; }
+.map-region:hover path { filter: brightness(1.06); }
+.map-region:focus { outline: none; }
+.map-region:focus-visible path { stroke: var(--c-ink); stroke-width: 2.5px; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
+.map-detail { animation: rise-in 320ms 220ms cubic-bezier(.2,.7,.2,1) both; }
+.view-in { animation: rise-in 220ms ease-out both; }
+
 /* Print / save as PDF: always the light palette, white paper, no navigation, panels do not split across pages. */
 @media print {
   :root, :root[data-theme="dark"] {

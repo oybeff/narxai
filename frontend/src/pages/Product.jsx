@@ -91,7 +91,7 @@ function ForecastChart({ fc, scenario }) {
   const lastHist = fc.history.length - 1
   const label = (i) => data[Math.round(i)]?.period ?? ''
   return (
-    <div className="h-80">
+    <div className="h-72">
       <ResponsiveContainer>
         <ComposedChart data={data} margin={{ left: 4, right: 8, top: 8 }}>
           <CartesianGrid stroke="var(--c-grid)" vertical={false} />

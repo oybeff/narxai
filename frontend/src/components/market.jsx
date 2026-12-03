@@ -33,7 +33,7 @@ export function Corridor({ pid }) {
         const lo = rows.reduce((x, r) => (r.min < x.min ? r : x))
         const change = (rows.at(-1).avg / rows[0].avg - 1) * 100
         return (
-          <ChartFrame className="mt-6"
+          <ChartFrame className="mt-6" height={400}
             title={t('Коридор цены по регионам')}
             subtitle={t('Линия: средняя цена регионов (в месяце не менее 12 из 14). Полоса: от самой низкой до самой высокой.')}
             views={[
@@ -93,7 +93,7 @@ export function Supply({ pid }) {
             <>
               <div className="grid gap-6 md:grid-cols-2">
                 <div>
-                  <h3 className="mb-2 text-sm font-medium">{t(d.label[pid])}, {t(d.unit[pid])}</h3>
+                  <h3 className="mb-2 text-[15px] font-semibold">{t(d.label[pid])}, {t(d.unit[pid])}</h3>
                   <div className="h-56">
                     <ResponsiveContainer>
                       <BarChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
@@ -107,7 +107,7 @@ export function Supply({ pid }) {
                   </div>
                 </div>
                 <div>
-                  <h3 className="mb-2 text-sm font-medium">{t('Средняя цена за год, сум')}</h3>
+                  <h3 className="mb-2 text-[15px] font-semibold">{t('Средняя цена за год, сум')}</h3>
                   <div className="h-56">
                     <ResponsiveContainer>
                       <LineChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
@@ -164,8 +164,8 @@ function Stores({ pid }) {
   const rows = d.series.map((r) => ({ date: r.date, avg: r.avg, band: [r.min, r.max], min: r.min, max: r.max, minS: r.min_store, maxS: r.max_store }))
   return (
     <div className="mt-6">
-      <div className="mb-2 flex flex-wrap items-center gap-3"><h3 className="font-semibold">{t('Магазины: разброс цен по дням')}</h3>{d.is_demo && <DemoBadge />}</div>
-      <div className="h-52">
+      <div className="mb-2 flex flex-wrap items-center gap-3"><h3 className="text-[15px] font-semibold">{t('Магазины: разброс цен по дням')}</h3>{d.is_demo && <DemoBadge />}</div>
+      <div className="h-56">
         <ResponsiveContainer>
           <ComposedChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
             <CartesianGrid stroke="var(--c-grid)" vertical={false} />

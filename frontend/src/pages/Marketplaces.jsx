@@ -32,7 +32,7 @@ function History({ id }) {
         return (
           <>
             <Legend2 items={[[t('Цена продажи'), 'var(--c-s1)'], [t('Зачёркнутая цена'), 'var(--c-s2)']]} />
-            <div className="h-64">
+            <div className="h-72">
               <ResponsiveContainer>
                 <LineChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
                   <CartesianGrid stroke="var(--c-grid)" vertical={false} />
@@ -74,7 +74,7 @@ function Offers() {
                   { key: 'real_discount_30_pct', label: t('Скидка к минимуму за 30 дней'), fmt: (v) => (v == null ? '—' : `${fmt(v, 1)}%`) },
                   { key: 'verdict', label: t('Что показывает история'), fmt: (v) => <Verdict v={v} />, csv: (v) => t(VERDICT[v]?.[0] ?? v) },
                 ]} />
-              <h3 className="mt-6 mb-1 font-semibold">{t('Маркетплейс {x}', { x: mp[sel.marketplace] })}: {t(sel.item)}</h3>
+              <h3 className="mt-6 mb-1 text-[15px] font-semibold">{t('Маркетплейс {x}', { x: mp[sel.marketplace] })}: {t(sel.item)}</h3>
               <p className="mb-3 text-sm text-muted">{t(sel.scenario)}</p>
               <History id={on} />
               <p className="mt-3 max-w-[75ch] text-sm text-muted">
@@ -116,12 +116,12 @@ function Ads() {
                   </li>
                 ))}
               </ul>
-              <h3 className="mt-6 mb-2 font-semibold">{t('Проверить свой текст рекламы')}</h3>
+              <h3 className="mt-6 mb-2 text-[15px] font-semibold">{t('Проверить свой текст рекламы')}</h3>
               <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3}
-                className="w-full max-w-[75ch] rounded-md border border-line bg-surface p-3 text-sm" placeholder={t('Вставьте текст рекламы кредита или рассрочки')} />
+                className="w-full max-w-[75ch] rounded-lg border border-line bg-surface p-3 text-sm" placeholder={t('Вставьте текст рекламы кредита или рассрочки')} />
               <div className="mt-2">
                 <button onClick={check} disabled={busy || !text.trim()}
-                  className="rounded-md border border-cobalt px-3 py-1.5 text-sm font-medium text-cobalt hover:bg-cobalt-soft disabled:opacity-50">
+                  className="h-9 rounded-lg border border-cobalt/40 px-3.5 text-sm font-medium text-cobalt hover:bg-cobalt-soft disabled:opacity-50">
                   {busy ? t('Проверяем…') : t('Проверить')}
                 </button>
               </div>

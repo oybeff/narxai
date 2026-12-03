@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Icon from './icons.jsx'
 import BORDERS from '../data/uz_regions.topo.json'
 
 /* Shared map of the 14 regions (Islom, I-map): the inspector panel and the overview exhibit use it. */
@@ -23,10 +24,16 @@ const H = 590
 const x = (lon) => (lon - 55.9) * 0.755 * 66 + 6
 const y = (lat) => (45.65 - lat) * 66 + 6
 const SHAPES = BORDERS.objects.regions.geometries
-  .map((g) => ({
-    region: g.id,
-    d: g.arcs.flat(2).map((i) => `M${BORDERS.arcs[i].map(([lon, lat]) => `${x(lon).toFixed(1)},${y(lat).toFixed(1)}`).join('L')}Z`).join(''),
-  }))
+  .map((g) => {
+    const pts = g.arcs.flat(2).flatMap((i) => BORDERS.arcs[i].map(([lon, lat]) => [x(lon), y(lat)]))
+    const xs = pts.map((p) => p[0])
+    const ys = pts.map((p) => p[1])
+    return {
+      region: g.id,
+      d: g.arcs.flat(2).map((i) => `M${BORDERS.arcs[i].map(([lon, lat]) => `${x(lon).toFixed(1)},${y(lat).toFixed(1)}`).join('L')}Z`).join(''),
+      box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
+    }
+  })
   // the city lies inside Tashkent region: draw it last so it is not covered
   .sort((a, b) => (a.region === 'г. Ташкент') - (b.region === 'г. Ташкент'))
 
@@ -45,11 +52,57 @@ export function UzSilhouette({ className = '' }) {
   )
 }
 
-export default function UzMap({ points, fill, label, tip, onPick, picked, t, ariaLabel }) {
+const FULL = [0, 0, W, H]
+const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** The view box that frames one region with some air around it, in the map's own proportions. */
+function fit(region, aside = false) {
+  const s = SHAPES.find((r) => r.region === region)
+  if (!s) return FULL
+  const [x0, y0, x1, y1] = s.box
+  let bw = Math.max((x1 - x0) * 1.5, W * 0.24)
+  let bh = Math.max((y1 - y0) * 1.5, H * 0.24)
+  if (bw / bh > W / H) bh = (bw * H) / W
+  else bw = (bh * W) / H
+  // with the card on the left, the region sits right of centre so the card does not cover it
+  const shift = aside ? bw * 0.22 : 0
+  return [(x0 + x1) / 2 - bw / 2 - shift, (y0 + y1) / 2 - bh / 2, bw, bh]
+}
+
+/** Glide the view box to a target (ease in-out, ~0.7 s); instant when the user asked for less motion. */
+function useViewBox(target) {
+  const [vb, setVb] = useState(target)
+  const cur = useRef(target)
+  const key = target.join(',')
+  useEffect(() => {
+    const from = cur.current
+    if (reduced()) { cur.current = target; setVb(target); return undefined }
+    const t0 = performance.now()
+    let raf
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / 700)
+      const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2
+      const v = from.map((f, i) => f + (target[i] - f) * e)
+      cur.current = v
+      setVb(v)
+      if (k < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  return vb
+}
+
+/**
+ * points: [{ region, ... }]; fill(point) -> colour; label(point) -> number text; tip(point) -> hover text.
+ * Regions without a point are drawn as "no data", never coloured.
+ * zoom: a region name -> the map glides to it, the others step back, `detail` opens beside it.
+ * Colours change with a short transition, so playing frames reads as motion, not flicker.
+ */
+export default function UzMap({ points, fill, label, tip, onPick, picked, t, ariaLabel, zoom, detail, onReset }) {
   const byName = Object.fromEntries(points.map((p) => [p.region, p]))
   const short = (region) => t(region).replace(' область', '').replace('Республика ', '').replace(' viloyati', '').replace(' Respublikasi', '')
-  // labels keep their size on screen (~13 / 10.5 px) whatever the map width; below 480 px they would
-  // collide, so they are hidden and the Таблица view carries the numbers
   const ref = useRef(null)
   const [w, setW] = useState(W)
   useEffect(() => {
@@ -59,48 +112,106 @@ export default function UzMap({ points, fill, label, tip, onPick, picked, t, ari
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const k = W / w
-  const big = Math.max(16, 13.5 * k)
-  const small = Math.max(12, 10.5 * k)
-  const showLabels = w >= 480
+  const zoomed = Boolean(zoom && SHAPES.some((s) => s.region === zoom))
+  const aside = Boolean(detail) && w >= 520
+  const vb = useViewBox(zoomed ? fit(zoom, aside) : FULL)
+  // labels keep their size on screen (~13.5 / 10.5 px) at any width and zoom; below 480 px they would
+  // collide, so only the zoomed region keeps its label and the Таблица view carries the numbers
+  const k = vb[2] / w
+  const big = 13.5 * k
+  const small = 10.5 * k
+  const labelled = points.filter((p) => LABEL_AT[p.region] && (zoomed ? p.region === zoom : w >= 480))
   return (
-    <>
-    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={ariaLabel}>
-      {SHAPES.map(({ region, d }) => {
-        const p = byName[region]
-        const interactive = Boolean(onPick)
-        return (
-          <g key={region} tabIndex={interactive ? 0 : undefined} role={interactive ? 'button' : undefined}
-            className={interactive ? 'cursor-pointer transition-opacity duration-150 hover:opacity-80' : ''}
-            onClick={interactive ? () => onPick(region) : undefined}
-            onKeyDown={interactive ? (e) => e.key === 'Enter' && onPick(region) : undefined}>
-            <title>{p ? tip(p) : `${t(region)}: ${t('нет данных')}`}</title>
-            <path d={d} fill={p ? fill(p) : 'var(--c-grid)'} stroke="var(--c-surface)" strokeWidth="1.5" strokeLinejoin="round" />
-          </g>
-        )
-      })}
-      {/* outline of the chosen region and all labels go on top, and let clicks through to the shapes */}
-      <g pointerEvents="none">
-        {SHAPES.filter((s) => s.region === picked).map((s) => (
-          <path key={s.region} d={s.d} fill="none" stroke="var(--c-ink)" strokeWidth="2.5" strokeLinejoin="round" />
-        ))}
-        {showLabels && points.filter((p) => LABEL_AT[p.region]).map((p) => {
-          const [lon, lat] = LABEL_AT[p.region]
-          const to = LEADER_TO[p.region]
-          // the line stops under or above the two-line label, whichever side the region is on
-          const from = to && y(lat) + (to[1] < lat ? small * 1.5 : -big)
+    <div className="relative">
+      <svg ref={ref} viewBox={vb.map((v) => v.toFixed(2)).join(' ')} className="w-full" role="img" aria-label={ariaLabel}>
+        {SHAPES.map(({ region, d, box }) => {
+          const p = byName[region]
+          const interactive = Boolean(onPick)
+          const away = zoomed && region !== zoom
           return (
-            <g key={p.region} textAnchor="middle" fill="var(--c-ink)" stroke="var(--c-surface)" strokeWidth={3 * Math.min(k, 1.6)} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>
-              {to && <line x1={x(lon)} y1={from} x2={x(to[0])} y2={y(to[1])} stroke="var(--c-muted)" strokeWidth="1" />}
-              <text x={x(lon)} y={y(lat)} fontSize={big} fontWeight="700">{label(p)}</text>
-              <text x={x(lon)} y={y(lat) + small * 1.2} fontSize={small}>{short(p.region)}</text>
+            <g key={region} tabIndex={interactive ? 0 : undefined} role={interactive ? 'button' : undefined}
+              aria-label={interactive ? (p ? tip(p) : t(region)) : undefined}
+              className={`map-region ${interactive ? 'cursor-pointer' : ''}`}
+              style={{ animationDelay: `${Math.round((box[0] / W) * 520)}ms` }}
+              onClick={interactive ? () => onPick(region) : undefined}
+              onKeyDown={interactive ? (e) => e.key === 'Enter' && onPick(region) : undefined}>
+              <title>{p ? tip(p) : `${t(region)}: ${t('нет данных')}`}</title>
+              <path d={d} stroke="var(--c-surface)" strokeWidth="1.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
+                style={{ fill: p ? fill(p) : 'var(--c-grid)', opacity: away ? 0.28 : 1, transition: 'fill 450ms ease, opacity 500ms ease' }} />
             </g>
           )
         })}
-      </g>
-    </svg>
-    {!showLabels && <p className="mt-1 text-xs text-muted">{t('Цифры по регионам — во вкладке «Таблица».')}</p>}
-    </>
+        {/* outline of the chosen region and the labels go on top and let clicks through */}
+        <g pointerEvents="none">
+          {SHAPES.filter((s) => s.region === (zoomed ? zoom : picked)).map((s) => (
+            <path key={s.region} d={s.d} fill="none" stroke="var(--c-ink)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          ))}
+          {labelled.map((p) => {
+            const [lon, lat] = zoomed && LEADER_TO[p.region] ? LEADER_TO[p.region] : LABEL_AT[p.region]
+            const to = !zoomed && LEADER_TO[p.region]
+            const from = to && y(lat) + (to[1] < lat ? small * 1.5 : -big)
+            return (
+              <g key={p.region} textAnchor="middle" fill="var(--c-ink)" stroke="var(--c-surface)" strokeWidth={3 * k} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>
+                {to && <line x1={x(lon)} y1={from} x2={x(to[0])} y2={y(to[1])} stroke="var(--c-muted)" strokeWidth="1" vectorEffect="non-scaling-stroke" />}
+                <text x={x(lon)} y={y(lat)} fontSize={big} fontWeight="700">{label(p)}</text>
+                <text x={x(lon)} y={y(lat) + small * 1.2} fontSize={small}>{short(p.region)}</text>
+              </g>
+            )
+          })}
+        </g>
+      </svg>
+      {zoomed && (detail || onReset) && (
+        <div className={`map-detail rounded-xl ${aside ? 'absolute left-0 top-0 w-[min(280px,100%)]' : 'mt-3'} border border-line bg-surface/95 p-4 shadow-[0_12px_32px_-14px_rgb(15_25_40/0.35)] backdrop-blur-sm`}>
+          {detail}
+          {onReset && (
+            <button type="button" onClick={onReset}
+              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-[13px] font-medium hover:bg-sunken">
+              <Icon name="arrow" size={14} className="rotate-180" />{t('Вся страна')}
+            </button>
+          )}
+        </div>
+      )}
+      {!zoomed && w < 480 && <p className="mt-1 text-xs text-muted">{t('Цифры по регионам — во вкладке «Таблица».')}</p>}
+    </div>
+  )
+}
+
+/**
+ * Play the map through time: ▶ / ❚❚, a slider over the frames, the frame shown in words.
+ * Starts on the last frame (today), so the default view is the static map everyone knows.
+ */
+export function MapPlayer({ frames, at, setAt, t, speed = 750 }) {
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    if (!playing) return undefined
+    const id = setInterval(() => setAt((i) => {
+      if (i >= frames.length - 1) { setPlaying(false); return i }
+      return i + 1
+    }), speed)
+    return () => clearInterval(id)
+  }, [playing, frames.length, setAt, speed])
+  const toggle = () => {
+    if (!playing && at >= frames.length - 1) setAt(0)
+    setPlaying((p) => !p)
+  }
+  return (
+    <div className="mt-3 flex items-center gap-3">
+      <button type="button" onClick={toggle} aria-pressed={playing}
+        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cobalt text-accent-ink hover:opacity-90">
+        <Icon name={playing ? 'pause' : 'play'} size={16} label={playing ? t('Пауза') : t('Проиграть по времени')} />
+      </button>
+      <div className="min-w-0 flex-1">
+        <input type="range" min="0" max={frames.length - 1} value={at} aria-label={t('Период на карте')}
+          aria-valuetext={frames[at]}
+          onChange={(e) => { setPlaying(false); setAt(Number(e.target.value)) }}
+          className="w-full accent-[var(--c-accent)]" />
+        <div className="flex justify-between text-[12px] tabular-nums text-muted">
+          <span>{frames[0]}</span>
+          <span className="font-semibold text-ink">{frames[at]}</span>
+          <span>{frames.at(-1)}</span>
+        </div>
+      </div>
+    </div>
   )
 }
 

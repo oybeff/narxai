@@ -54,6 +54,9 @@ from backend.app.api.stores import router as stores_router  # noqa: E402
 
 app.include_router(stores_router)
 from backend.app.collectors.narxstat import current_basket  # noqa: E402
+from backend.app.api.maps import router as maps_router  # noqa: E402
+
+app.include_router(maps_router)
 
 
 # ---------------------------------------------------------------- data cache

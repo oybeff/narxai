@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Icon from '../components/icons.jsx'
 import { useQueryState } from '../url.js'
 import { SmartTable, StatusChip } from '../components/table.jsx'
 import { Area, CartesianGrid, ComposedChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -6,7 +7,7 @@ import { get, NATIONAL, fmt, pct } from '../api.js'
 import { ChartFrame, DemoBadge, PageHead, Section, Select, SourceLine, StatStrip, Status, useApi } from '../components/ui.jsx'
 import { AXIS } from '../components/ui.jsx'
 import { useT } from '../i18n/index.jsx'
-import UzMap from '../components/UzMap.jsx'
+import UzMap, { MapPlayer } from '../components/UzMap.jsx'
 
 const PART_LABELS = [
   ['c_local', 'Рост сильнее, чем в других регионах'],
@@ -21,6 +22,47 @@ const LEVEL = [
   ['Наблюдать', 'var(--c-warn)'],
   ['Проверить первым', 'var(--c-crit)'],
 ]
+
+const mixFill = (score, threshold) => {
+  const lv = level(score, threshold)
+  return `color-mix(in srgb, ${LEVEL[lv][1]} ${lv === 2 ? 85 : 55}%, var(--c-surface))`
+}
+
+/**
+ * Regions by highest score, playable week by week (4-week window, as in the queue). The last week is
+ * today's map. Clicking a region chooses it for the whole page; the map glides to it and opens its card.
+ */
+function RiskMap({ data, latest, at, setAt, region, setRegion, threshold }) {
+  const { t, pn } = useT()
+  const points = data.regions.filter((r) => r.values[at] != null).map((r) => ({ region: r.region, risk_score: r.values[at], series: r.values }))
+  const zoom = region !== NATIONAL ? region : null
+  const sel = points.find((p) => p.region === zoom)
+  const now = latest.find((p) => p.region === zoom)
+  const isLast = at === data.frames.length - 1
+  return (
+    <div className="mx-auto w-full max-w-[860px]">
+      <UzMap points={points} t={t} picked={zoom} zoom={zoom} ariaLabel={t('Карта регионов по наибольшему баллу')}
+        onPick={(r) => setRegion(r === region ? NATIONAL : r)} onReset={() => setRegion(NATIONAL)}
+        fill={(p) => mixFill(p.risk_score, threshold)} label={(p) => fmt(p.risk_score)}
+        tip={(p) => `${t(p.region)}: ${fmt(p.risk_score)} (${t(LEVEL[level(p.risk_score, threshold)][0])})`}
+        detail={sel && (
+          <>
+            <p className="font-serif text-[18px] font-bold leading-snug">{t(sel.region)}</p>
+            <p className="mt-1 text-[13px] text-muted">{t('Наибольший балл за 4 недели к {d}', { d: data.frames[at] })}</p>
+            <div className="mt-2 flex items-center gap-3">
+              <span className="text-[30px] font-semibold leading-none tabular-nums">{fmt(sel.risk_score)}</span>
+              <LevelChip score={sel.risk_score} threshold={threshold} />
+            </div>
+            {isLast && now && <p className="mt-2 text-[13px]">{t('Сейчас выше всех')}: <b>{pn(now.product_name)}</b></p>}
+            <a href="#queue" className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-cobalt hover:underline">
+              {t('Очередь региона')}<Icon name="arrow" size={14} className="rotate-90" />
+            </a>
+          </>
+        )} />
+      <MapPlayer frames={data.frames} at={at} setAt={setAt} t={t} speed={600} />
+    </div>
+  )
+}
 
 function LevelChip({ score, threshold, withScore }) {
   const { t } = useT()
@@ -49,7 +91,7 @@ function Evidence({ row, threshold }) {
   return (
     <div className="rounded-lg bg-sunken p-4 md:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-lg font-semibold">{pn(row.product_name)}, {t(row.region)}</h3>
+        <h3 className="font-serif text-[19px] font-bold leading-snug">{pn(row.product_name)}, {t(row.region)}</h3>
         <p className="text-sm font-medium">
           <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full" style={{ background: color }} />
           {t(name)}, {t('балл')} {fmt(row.risk_score)}
@@ -64,7 +106,7 @@ function Evidence({ row, threshold }) {
         <Status state={history}>
           {(h) => (
             <div>
-              <div className="h-52">
+              <div className="h-56">
                 <ResponsiveContainer>
                   <LineChart data={h.rows} margin={{ left: 4, right: 8, top: 4 }}>
                     <CartesianGrid stroke="var(--c-grid)" vertical={false} />
@@ -114,6 +156,8 @@ export default function Dashboard() {
   const queue = useApi(() => get('/priceguard/queue', { region, threshold }), [region, threshold])
   const pass = useApi(() => get('/priceguard/passthrough'), [])
   const demo = useApi(() => get('/priceguard/demo'), [])
+  const risk = useApi(() => get('/maps/risk'), [])
+  const [at, setAt] = useState(null) // week on the map; null = the latest
 
   const rows = queue.data?.rows ?? []
   const open = rows.find((r) => `${r.region}|${r.canonical_product_id}` === picked) ?? rows[0]
@@ -144,18 +188,19 @@ export default function Dashboard() {
                 { label: t('Дороже всего'), value: fmt(last.max), note: t(last.max_region) },
               ]} />
 
-              <ChartFrame className="mb-6"
+              <ChartFrame className="mb-6" height={660}
                 title={t('Регионы: что смотреть в первую очередь')}
                 subtitle={t('Наибольший балл за 4 недели, по всем товарам. Нажмите на регион, чтобы открыть его очередь.')}
                 views={[
                   { id: 'map', label: 'Карта', icon: 'map', render: () => (
-                    <div className="mx-auto max-w-[860px]">
-                      <UzMap points={d.map} picked={region} onPick={(r) => { setRegion(r); setPicked('') }} t={t}
-                        ariaLabel={t('Карта регионов по наибольшему баллу')}
-                        fill={(p) => `color-mix(in srgb, ${LEVEL[level(p.risk_score, threshold)][1]} ${level(p.risk_score, threshold) === 2 ? 85 : 55}%, var(--c-surface))`}
-                        label={(p) => fmt(p.risk_score)}
-                        tip={(p) => `${t(p.region)}: ${fmt(p.risk_score)} (${t(LEVEL[level(p.risk_score, threshold)][0])}), ${pn(p.product_name)}`} />
-                    </div>
+                    <Status state={risk} empty={(f) => !f.frames.length}>
+                      {(f) => {
+                        const last = f.frames.length - 1
+                        const cur = at ?? last
+                        return <RiskMap data={f} latest={d.map} at={cur} setAt={(v) => setAt(typeof v === 'function' ? v(cur) : v)}
+                          region={region} setRegion={(r) => { setRegion(r); setPicked('') }} threshold={threshold} />
+                      }}
+                    </Status>
                   ) },
                   { id: 'table', label: 'Таблица', icon: 'table', render: () => (
                     <SmartTable name="regions-score" max="max-h-[420px]" rows={[...d.map].sort((a, b) => b.risk_score - a.risk_score)}
@@ -180,7 +225,7 @@ export default function Dashboard() {
 
               <div className="grid gap-6 lg:grid-cols-2">
                 <Section title={t('Индекс корзины')} note={t(d.region)}>
-                  <div className="h-64">
+                  <div className="h-72">
                     <ResponsiveContainer>
                       <LineChart data={d.index} margin={{ left: 0, right: 8, top: 4 }}>
                         <CartesianGrid stroke="var(--c-grid)" vertical={false} />
@@ -195,7 +240,7 @@ export default function Dashboard() {
                 </Section>
 
                 <Section title={product ? pn(product.product_name) : ''} note={t('минимум, медиана и максимум по регионам')}>
-                  <div className="h-64">
+                  <div className="h-72">
                     <ResponsiveContainer>
                       <ComposedChart data={d.band.map((r) => ({ ...r, range: [r.min, r.max] }))} margin={{ left: 4, right: 8, top: 4 }}>
                         <CartesianGrid stroke="var(--c-grid)" vertical={false} />
@@ -215,7 +260,7 @@ export default function Dashboard() {
         }}
       </Status>
 
-      <Section title={t('Очередь проверки')} note={t('последние 4 недели')} className="mt-6">
+      <Section title={t('Очередь проверки')} note={t('последние 4 недели')} className="mt-6 scroll-mt-32" id="queue">
         <label className="mb-3 flex flex-wrap items-center gap-3 text-sm">
           {t('Порог проверки')}: <b className="tabular-nums">{threshold}</b>
           <input type="range" min="40" max="80" step="5" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="w-56 accent-[var(--c-accent)]" />
@@ -299,7 +344,7 @@ export default function Dashboard() {
                   { key: 'min_price_30d', label: t('Минимум 30 дней'), fmt: (v) => fmt(v) },
                   { key: 'action', label: t('Что проверить'), left: true, wrap: true, fmt: (v) => t(v) },
                 ]} />
-              <h3 className="mb-2 mt-5 text-sm font-semibold">{t('Качество на отложенном периоде тестового стенда')}</h3>
+              <h3 className="mt-6 mb-2 text-[15px] font-semibold">{t('Качество на отложенном периоде тестового стенда')}</h3>
               <SmartTable name="detector-quality" minW={520} rows={d.metrics} toolbar={false}
                 columns={[
                   { key: 'detector', label: t('Метод'), fmt: (v) => t(v) },

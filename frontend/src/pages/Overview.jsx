@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { get, NATIONAL, fmt, pct } from '../api.js'
 import { AXIS, ChartFrame, DataTable, Section, Select, SourceLine, StatStrip, Status, Tip, useApi } from '../components/ui.jsx'
-import UzMap, { SeqLegend, seqColor, UzSilhouette } from '../components/UzMap.jsx'
+import UzMap, { MapPlayer, SeqLegend, seqColor, UzSilhouette } from '../components/UzMap.jsx'
 import { Search } from '../components/Header.jsx'
 import Icon from '../components/icons.jsx'
 import { useQueryState } from '../url.js'
@@ -24,7 +24,7 @@ function useNarrow(px = 640) {
 function IndexLine({ d }) {
   const { t } = useT()
   return (
-    <div className="h-72">
+    <div className="min-h-72 flex-1">
       <ResponsiveContainer>
         <LineChart data={d.series} margin={{ left: 0, right: 12, top: 8 }}>
           <CartesianGrid stroke="var(--c-grid)" vertical={false} />
@@ -55,6 +55,60 @@ function RegionBars({ d, narrow }) {
         </BarChart>
       </ResponsiveContainer>
     </div>
+  )
+}
+
+/** The card that opens beside a region when the map glides to it. */
+function RegionCard({ p, frames, at }) {
+  const { t } = useT()
+  const rows = frames.map((f, i) => ({ f, v: p.series[i] }))
+  return (
+    <>
+      <p className="font-serif text-[18px] font-bold leading-snug">{t(p.region)}</p>
+      <p className="mt-1 text-[13px] text-muted">{t('Рост корзины за 12 месяцев к {p}', { p: frames[at] })}</p>
+      <p className="mt-1 text-[30px] font-semibold leading-none tracking-[-0.02em] tabular-nums">{pct(p.change_pct, 1)}</p>
+      <div className="mt-2 h-14">
+        <ResponsiveContainer>
+          <LineChart data={rows} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
+            <YAxis hide domain={['auto', 'auto']} />
+            <Line isAnimationActive={false} dataKey="v" stroke="var(--c-s1)" strokeWidth={2} dot={false} />
+            <ReferenceDot x={frames[at]} y={p.series[at]} r={4} fill="var(--c-s1)" stroke="var(--c-surface)" strokeWidth={2} ifOverflow="visible" />
+            <XAxis dataKey="f" hide />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="mt-1 text-[12px] text-muted">{t('{a} – {b}, по месяцам', { a: frames[0], b: frames.at(-1) })}</p>
+      <Link to={`/signals?region=${encodeURIComponent(p.region)}`} className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-cobalt hover:underline">
+        {t('Сигналы региона')}<Icon name="arrow" size={14} />
+      </Link>
+    </>
+  )
+}
+
+/**
+ * Where the basket grew most, playable month by month. The colour scale is fixed over all frames,
+ * so a colour means the same number in every month. Clicking a region chooses it for the whole page.
+ */
+function GrowthMap({ data, at, setAt, region, setRegion }) {
+  const { t } = useT()
+  const regs = data.regions.filter((r) => !r.national)
+  const all = regs.flatMap((r) => r.values).filter((v) => v != null)
+  const lo = Math.floor(Math.min(...all))
+  const hi = Math.ceil(Math.max(...all))
+  const points = regs.filter((r) => r.values[at] != null).map((r) => ({ region: r.region, change_pct: r.values[at], series: r.values }))
+  const zoom = region !== NATIONAL ? region : null
+  const sel = points.find((p) => p.region === zoom)
+  return (
+    <>
+      <UzMap points={points} t={t} ariaLabel={t('Карта: рост корзины по регионам')}
+        fill={(p) => seqColor(p.change_pct, lo, hi)} label={(p) => pct(p.change_pct, 1)}
+        tip={(p) => `${t(p.region)}: ${pct(p.change_pct)}`}
+        onPick={(r) => setRegion(r === region ? NATIONAL : r)} picked={zoom} zoom={zoom}
+        onReset={() => setRegion(NATIONAL)}
+        detail={sel && <RegionCard p={sel} frames={data.frames} at={at} />} />
+      <SeqLegend lo={lo} hi={hi} format={(v) => `${fmt(v, 0)}%`} t={t} />
+      <MapPlayer frames={data.frames} at={at} setAt={setAt} t={t} />
+    </>
   )
 }
 
@@ -93,7 +147,9 @@ export function OverviewHero() {
 export default function Overview() {
   const { t, pn } = useT()
   const narrow = useNarrow()
-  const [region] = useQueryState('region', NATIONAL)
+  const [region, setRegion] = useQueryState('region', NATIONAL)
+  const frames = useApi(() => get('/maps/index'), [])
+  const [at, setAt] = useState(null) // frame on the map; null = the latest
   const index = useApi(() => get('/index', { region }), [region])
   const byRegion = useApi(() => get('/index/regions', { months: 12 }), [])
   const signals = useApi(() => get('/anomalies', { months: 3 }), [])
@@ -115,11 +171,11 @@ export default function Overview() {
       ]} />
 
       {/* four columns on a wide screen, as on Our World in Data; a chart takes two so it stays readable */}
-      <div className="grid gap-6 lg:grid-cols-4 lg:items-start">
-      <div className="min-w-0 lg:col-span-2">
+      <div className="grid gap-6 lg:grid-cols-4">
+      <div className="flex min-w-0 flex-col lg:col-span-2">
       <Status state={index} empty={(x) => x.status === 'unavailable'}>
         {(x) => (
-          <ChartFrame
+          <ChartFrame height={480}
             title={t('Индекс цен продуктовой корзины')}
             subtitle={t('Фиксированная корзина на ценах SIAT, {r}. База {p} = 100.', { r: t(region), p: x.base_period })}
             views={[
@@ -139,24 +195,19 @@ export default function Overview() {
       </Status>
       </div>
 
-        <div className="min-w-0 lg:col-span-2">
+        <div className="flex min-w-0 flex-col lg:col-span-2">
         <Status state={byRegion} empty={(x) => !x.length}>
           {(x) => {
-            const vals = x.filter((r) => r.region !== NATIONAL).map((r) => r.change_pct)
-            const lo = Math.floor(Math.min(...vals))
-            const hi = Math.ceil(Math.max(...vals))
             return (
-              <ChartFrame
+              <ChartFrame height={480}
                 title={t('Где корзина подорожала сильнее')}
                 subtitle={t('Изменение стоимости корзины за 12 месяцев, {a} – {b}.', { a: x[0].from, b: x[0].to })}
                 views={[
                   { id: 'map', label: 'Карта', icon: 'map', render: () => (
-                    <>
-                      <UzMap points={x.filter((r) => r.region !== NATIONAL)} t={t} ariaLabel={t('Карта: рост корзины по регионам')}
-                        fill={(p) => seqColor(p.change_pct, lo, hi)} label={(p) => pct(p.change_pct, 1)}
-                        tip={(p) => `${t(p.region)}: ${pct(p.change_pct)}`} />
-                      <SeqLegend lo={lo} hi={hi} format={(v) => `${fmt(v, 0)}%`} t={t} />
-                    </>
+                    <Status state={frames} empty={(f) => !f.frames.length}>
+                      {(f) => <GrowthMap data={f} at={at ?? f.frames.length - 1} setAt={(v) => setAt(typeof v === 'function' ? v(at ?? f.frames.length - 1) : v)}
+                        region={region} setRegion={setRegion} />}
+                    </Status>
                   ) },
                   { id: 'bars', label: 'Столбцы', icon: 'bars', render: () => <RegionBars d={x} narrow={narrow} /> },
                   { id: 'table', label: 'Таблица', icon: 'table', render: () => (
@@ -204,7 +255,7 @@ export default function Overview() {
             <div className="grid gap-6 md:grid-cols-3 lg:grid-cols-1">
               {[['Комитету', x.value.committee], ['Покупателям', x.value.citizens], ['Честному бизнесу', x.value.business]].map(([title, items]) => (
                 <div key={title}>
-                  <h3 className="mb-2 font-semibold">{t(title)}</h3>
+                  <h3 className="mb-2 text-[15px] font-semibold">{t(title)}</h3>
                   <ul className="space-y-2 text-sm leading-relaxed text-ink/85">
                     {items.map((i) => <li key={i}>{t(i)}</li>)}
                   </ul>

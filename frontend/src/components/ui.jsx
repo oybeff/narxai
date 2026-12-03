@@ -47,9 +47,9 @@ export function PageHead({ title, lead, children }) {
 }
 
 /** A panel with a serif title: the unit every page is built from. */
-export function Section({ title, note, children, className = '', aside }) {
+export function Section({ title, note, children, className = '', aside, id }) {
   return (
-    <section className={`rounded-xl border border-line bg-surface p-4 md:p-6 ${className}`}>
+    <section id={id} className={`flex flex-col rounded-xl border border-line bg-surface p-4 md:p-6 break-inside-avoid ${className}`}>
       {(title || note || aside) && (
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
@@ -67,13 +67,15 @@ export function Section({ title, note, children, className = '', aside }) {
 /**
  * A chart as an exhibit, after Our World in Data: title and subtitle, view tabs (line / map / bars / table)
  * switching in place, the source under the chart. `views` = [{ id, label, icon, render }].
+ * `height` (px) is the height of the view area on every tab, so switching tabs never moves the page:
+ * a longer table scrolls inside it. The frame fills its grid cell, so frames side by side end on one line.
  */
-export function ChartFrame({ title, subtitle, views, footer, className = '', controls }) {
+export function ChartFrame({ title, subtitle, views, footer, className = '', controls, height = 300 }) {
   const { t } = useT()
   const [on, setOn] = useState(views[0].id)
   const view = views.find((v) => v.id === on) ?? views[0]
   return (
-    <section className={`flex flex-col rounded-xl border border-line bg-surface p-4 md:p-6 break-inside-avoid ${className}`}>
+    <section className={`flex h-full flex-col rounded-xl border border-line bg-surface p-4 md:p-6 break-inside-avoid ${className}`}>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 max-w-[70ch]">
           <h2 className="font-serif text-[20px] font-bold leading-snug tracking-[-0.01em]">{title}</h2>
@@ -92,8 +94,11 @@ export function ChartFrame({ title, subtitle, views, footer, className = '', con
           ))}
         </div>
       )}
-      <div className="mt-4 min-w-0 flex-1" role="tabpanel">{view.render()}</div>
-      {footer && <div className="mt-3 border-t border-line pt-3">{footer}</div>}
+      <div className="mt-4 flex min-w-0 flex-1 flex-col" role="tabpanel"
+        style={{ minHeight: height, '--view-h': `${height}px` }}>
+        <div key={view.id} className="view-in flex min-h-0 flex-1 flex-col">{view.render()}</div>
+      </div>
+      {footer && <div className="mt-4 border-t border-line pt-3">{footer}</div>}
     </section>
   )
 }
@@ -116,7 +121,7 @@ export function StatStrip({ items }) {
 }
 
 /** The table view of an exhibit: columns = [[key, label, format?]]; sortable and downloadable. */
-export function DataTable({ columns, rows, max = 'max-h-[360px]', name }) {
+export function DataTable({ columns, rows, max = 'max-h-[calc(var(--view-h,400px)-44px)]', name }) {
   return <SmartTable name={name} max={max} rows={rows} columns={columns.map(([key, label, fmt]) => ({ key, label, fmt }))} />
 }
 
@@ -302,7 +307,7 @@ export function TwoLines({ rows, a, b, labelA, labelB, unit = '' }) {
   return (
     <>
       <Legend2 items={[[labelA, 'var(--c-s1)'], [labelB, 'var(--c-s2)']]} />
-      <div className="h-64">
+      <div className="h-72">
         <ResponsiveContainer>
           <LineChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
             <CartesianGrid stroke="var(--c-grid)" vertical={false} />

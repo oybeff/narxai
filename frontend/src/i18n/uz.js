@@ -518,6 +518,16 @@ const UZ = {
   "Скидка не подтверждается историей цены": "Chegirma narx tarixi bilan tasdiqlanmaydi",
   "Есть несоответствия: требует проверки": "Nomuvofiqliklar bor: tekshiruv talab qiladi",
   "В этом регионе нет рядов с баллом выше порога за 4 недели. Понизьте порог или выберите «Республика Узбекистан».": "Bu hududda so'nggi 4 haftada balli chegaradan yuqori qatorlar yo'q. Chegarani pasaytiring yoki «O'zbekiston Respublikasi»ni tanlang.",
+  "{a} – {b}, по месяцам": "{a} – {b}, oylar bo'yicha",
+  "Вся страна": "Butun mamlakat",
+  "Наибольший балл за 4 недели к {d}": "{d} gacha 4 haftadagi eng yuqori ball",
+  "Очередь региона": "Hudud navbati",
+  "Пауза": "Pauza",
+  "Период на карте": "Xaritadagi davr",
+  "Проиграть по времени": "Vaqt bo'yicha ijro etish",
+  "Рост корзины за 12 месяцев к {p}": "{p} gacha 12 oyda savat o'sishi",
+  "Сейчас выше всех": "Hozir eng yuqori",
+  "Сигналы региона": "Hudud signallari",
 }
 
 export default UZ

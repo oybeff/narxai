@@ -128,7 +128,7 @@ export default function Promo() {
             </Section>
 
             {d.detection_metrics && (
-              <p className="mt-8 text-sm text-muted">
+              <p className="mt-6 text-sm text-muted">
                 {t('Проверка детектора на размеченной демо-выборке: фиктивные акции найдены {a} из {b}, честные акции не задеты ({c} из {d}), скачки найдены {e} из {f}. Это проверка логики, а не точность на реальном рынке.', {
                   a: d.detection_metrics.fake_promo.detected, b: d.detection_metrics.fake_promo.true,
                   c: d.detection_metrics.fake_promo.honest_promos_cleared, d: d.detection_metrics.fake_promo.honest_total,

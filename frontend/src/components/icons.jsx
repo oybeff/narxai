@@ -15,6 +15,8 @@ const P = {
   print: <><path d="M7 9V4h10v5" /><rect x="3.5" y="9" width="17" height="8" rx="1.5" /><path d="M7 14h10v6H7z" /></>,
   link: <><path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.8-2.8a4.5 4.5 0 0 0-6.4-6.4L11.5 6" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-2.8 2.8a4.5 4.5 0 0 0 6.4 6.4l1.3-1.2" /></>,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  play: <path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor" />,
+  pause: <><path d="M8.5 5.5v13M15.5 5.5v13" strokeWidth="3" /></>,
 }
 
 export default function Icon({ name, size = 18, className = '', label }) {

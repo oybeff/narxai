@@ -73,7 +73,7 @@ function Inflation() {
                 ))}
               </ul>
               <p className="mt-2 text-sm text-muted">{t('Вклад товара, процентные пункты. Десять самых больших.')}</p>
-              <h3 className="mt-8 mb-2 font-semibold">{t('Наша корзина и официальный ИПЦ на продукты, % за месяц')}</h3>
+              <h3 className="mt-6 mb-2 text-[15px] font-semibold">{t('Наша корзина и официальный ИПЦ на продукты, % за месяц')}</h3>
               <TwoLines rows={d.cpi.map((r) => ({ x: r.date.slice(0, 7), basket: r.basket, cpi: r.food_cpi }))} a="basket" b="cpi"
                 labelA={t('Наша корзина')} labelB={t('ИПЦ на продукты')} unit="%" />
               <p className="mt-2 max-w-[75ch] text-sm text-muted">
