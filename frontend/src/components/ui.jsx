@@ -22,8 +22,9 @@ export function useApi(fn, deps) {
 
 export function Status({ state, empty, emptyText, children }) {
   const { t } = useT()
-  if (state.loading) return <div className="py-6" aria-busy="true"><span className="sr-only">{t('Загружаем данные…')}</span><div className="h-3 w-2/5 animate-pulse rounded bg-sunken" /><div className="mt-3 h-40 animate-pulse rounded-lg bg-sunken" /></div>
-  if (state.error)
+  // a refresh keeps the previous answer on screen (no flash to a skeleton); only the first load shows one
+  if (state.loading && !state.data) return <div className="py-6" aria-busy="true"><span className="sr-only">{t('Загружаем данные…')}</span><div className="h-3 w-2/5 animate-pulse rounded bg-sunken" /><div className="mt-3 h-40 animate-pulse rounded-lg bg-sunken" /></div>
+  if (state.error && !state.loading)
     return (
       <div className="rounded-lg border border-pomegranate/30 bg-pomegranate/5 p-4 text-sm">
         <p className="font-medium text-pomegranate">{t('API не отвечает')}: {state.error.message}</p>

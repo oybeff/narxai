@@ -554,6 +554,7 @@ const UZ = {
   "сила": "kuchi",
   "статья на русском": "maqola rus tilida",
   "NarxStat, еженедельно": "NarxStat, haftalik",
+  "Балл от 0 до 100: насколько необычно ведёт себя цена товара в регионе. Не ниже порога — «Проверить первым», до 20 баллов ниже порога — «Наблюдать». Ниже порог — больше рядов в очереди, выше — только самые сильные.": "Ball 0 dan 100 gacha: hududda mahsulot narxi qanchalik g'ayrioddiy harakat qilayotganini ko'rsatadi. Chegaradan past bo'lmasa — «Birinchi tekshirish», chegaradan 20 balgacha past bo'lsa — «Kuzatish». Chegara past bo'lsa — navbatda ko'proq qator, baland bo'lsa — faqat eng kuchlilari.",
 }
 
 export default UZ

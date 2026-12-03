@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Icon from '../components/icons.jsx'
 import { useQueryState } from '../url.js'
 import { SmartTable, StatusChip } from '../components/table.jsx'
@@ -147,13 +147,22 @@ export default function Dashboard() {
   const [productId, setProductId] = useQueryState('product', 'siat-0036')
   const [region, setRegion] = useQueryState('region', NATIONAL)
   const [thr, setThreshold] = useQueryState('threshold', '60')
-  const threshold = Number(thr) || 60
+  const committed = Number(thr) || 60
+  // the slider moves a local value: colours and levels follow it at once (computed in the browser);
+  // the server is asked once the hand stops for a moment, not on every step
+  const [threshold, setDraft] = useState(committed)
+  useEffect(() => setDraft(committed), [committed])
+  useEffect(() => {
+    if (threshold === committed) return undefined
+    const id = setTimeout(() => setThreshold(threshold), 350)
+    return () => clearTimeout(id)
+  }, [threshold, committed, setThreshold])
   const [picked, setPicked] = useQueryState('open', '')
   const [usd, setUsd] = useState(5)
 
   const meta = useApi(() => get('/priceguard/meta'), [])
-  const data = useApi(() => get('/priceguard/overview', { product_id: productId, region, threshold }), [productId, region, threshold])
-  const queue = useApi(() => get('/priceguard/queue', { region, threshold }), [region, threshold])
+  const data = useApi(() => get('/priceguard/overview', { product_id: productId, region, threshold: committed }), [productId, region, committed])
+  const queue = useApi(() => get('/priceguard/queue', { region, threshold: committed }), [region, committed])
   const pass = useApi(() => get('/priceguard/passthrough'), [])
   const demo = useApi(() => get('/priceguard/demo'), [])
   const risk = useApi(() => get('/maps/risk'), [])
@@ -262,10 +271,14 @@ export default function Dashboard() {
 
       <Section title={t('Очередь проверки')} note={t('последние 4 недели')} className="mt-6 scroll-mt-32" id="queue">
         <label className="mb-3 flex flex-wrap items-center gap-3 text-sm">
-          {t('Порог проверки')}: <b className="tabular-nums">{threshold}</b>
-          <input type="range" min="40" max="80" step="5" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="w-56 accent-[var(--c-accent)]" />
+          {t('Порог проверки')}: <b className="w-6 tabular-nums">{threshold}</b>
+          <input type="range" min="40" max="80" step="1" value={threshold} onChange={(e) => setDraft(Number(e.target.value))}
+            aria-describedby="threshold-help" className="w-56 accent-[var(--c-accent)]" />
           {data.data && <span className="text-muted">{t('выше порога: {a}, под наблюдением: {b}, всего рядов: {c}', { a: data.data.counts.first, b: data.data.counts.watch, c: data.data.counts.series })}</span>}
         </label>
+        <p id="threshold-help" className="-mt-1 mb-3 max-w-[80ch] text-[13px] text-muted">
+          {t('Балл от 0 до 100: насколько необычно ведёт себя цена товара в регионе. Не ниже порога — «Проверить первым», до 20 баллов ниже порога — «Наблюдать». Ниже порог — больше рядов в очереди, выше — только самые сильные.')}
+        </p>
         <Status state={queue} empty={(d) => !d.rows.length}
           emptyText={t('В этом регионе нет рядов с баллом выше порога за 4 недели. Понизьте порог или выберите «Республика Узбекистан».')}>
           {(d) => (
