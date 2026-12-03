@@ -83,11 +83,24 @@ def main() -> None:
     # seasonal label per product, not per series: most of its regional series must be volatile
     seasonal = sig.assign(v=sig["group"] == "volatile").groupby("canonical_id")["v"].mean() >= 0.5
     sig["group"] = sig["canonical_id"].map(seasonal).map({True: "volatile", False: "stable"})
+    # J12: over the episode (week before first_week -> last_week), did the other regions rise at least half as much?
+    pr = w[w["region"] != NATIONAL].pivot_table(index="date", columns=["canonical_id", "region"], values="price").sort_index()
+    def market_wide(r) -> bool:
+        p = pr.get(r["canonical_id"])
+        if p is None or r["region"] not in p or r["first_week"] not in p.index or r["last_week"] not in p.index:
+            return False
+        i = p.index.get_loc(r["first_week"])
+        if i == 0:
+            return False
+        change = p.loc[r["last_week"]] / p.iloc[i - 1] - 1
+        own, others = change[r["region"]], change.drop(r["region"]).dropna().median()
+        return bool(own > 0 and others >= 0.5 * own)
+    sig["scope_label"] = sig.apply(lambda r: "весь рынок" if market_wide(r) else "только этот регион", axis=1)
     sig = sig[(sig["scope"] == "region") & (pd.to_datetime(sig["last_week"]) > last - pd.Timedelta(weeks=26))].sort_values("last_week", ascending=False)
     am = json.loads((ROOT / "analytics/anomaly/output/metrics.json").read_text(encoding="utf-8"))
     test = {r["method"]: r for r in am["regional"] if r["group"] == "stable"}
     dump("weekly", {"names": names, "week": w["date"].max(), "items": records(t.drop(columns="week")), "weeks": list(nat_w.index), "series": series,
-                    "signals": records(sig[["last_week", "region", "canonical_id", "price", "expected", "excess_pct", "strength", "group", "reason_1", "reason_2"]].round(2)),
+                    "signals": records(sig[["first_week", "last_week", "region", "canonical_id", "price", "expected", "excess_pct", "strength", "group", "scope_label", "reason_1", "reason_2"]].round(2)),
                     "checks": {"passed": int(checks["passed"].sum()), "total": len(checks)},
                     "test": {"slow_boost": round(test["boosting"]["ramp4_10"] * 100), "slow_simple": round(test["weekly rise"]["ramp4_10"] * 100),
                              "common_boost": round(am["hard_negative_15pct_in_all_regions"]["boosting"] * 100, 1),

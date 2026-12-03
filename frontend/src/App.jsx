@@ -10,6 +10,7 @@ const Product = lazy(() => import('./pages/Product.jsx'))
 const Signals = lazy(() => import('./pages/Signals.jsx'))
 const Promo = lazy(() => import('./pages/Promo.jsx'))
 const Sources = lazy(() => import('./pages/Sources.jsx'))
+const Marketplaces = lazy(() => import('./pages/Marketplaces.jsx'))
 const Market = lazy(() => import('./pages/Market.jsx'))
 const Weekly = lazy(() => import('./pages/Weekly.jsx'))
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
@@ -23,6 +24,7 @@ const NAV = [
   ['/weekly', 'Неделя'],
   ['/signals', 'Сигналы'],
   ['/promo', 'Проверка акций'],
+  ['/marketplaces', 'Маркетплейсы'],
   ['/sources', 'Источники'],
 ]
 
@@ -78,6 +80,7 @@ export default function App() {
           <Route path="/market" element={<Market />} />
           <Route path="/weekly" element={<Weekly />} />
           <Route path="/signals" element={<Signals />} />
+          <Route path="/marketplaces" element={<Marketplaces />} />
           <Route path="/promo" element={<Promo />} />
           <Route path="/sources" element={<Sources />} />
         </Routes>

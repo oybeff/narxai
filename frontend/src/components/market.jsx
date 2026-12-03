@@ -1,8 +1,8 @@
 // Views over the analytics warehouse (analytics/site/export.py writes src/data/*.json).
 import { useMemo } from 'react'
 import { Area, Bar, BarChart, CartesianGrid, ComposedChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { fmt, pct } from '../api.js'
-import { AXIS, Section, SourceLine, Status, Tip, useApi } from './ui.jsx'
+import { get, fmt, pct } from '../api.js'
+import { AXIS, DemoBadge, Section, SourceLine, Status, Tip, useApi } from './ui.jsx'
 import { useT } from '../i18n/index.jsx'
 
 const load = {
@@ -59,6 +59,7 @@ export function Corridor({ pid }) {
               </div>
               <p className="mt-2 text-sm text-muted">{t('Линия: средняя цена регионов (в месяце не менее 12 из 14). Полоса: от самой низкой до самой высокой.')}</p>
               <SourceLine source="SIAT" period={rows.at(-1).period} />
+              <Stores pid={pid} />
             </>
           )
         }}
@@ -141,4 +142,52 @@ export function WeekChart({ d, pid }) {
       </ResponsiveContainer>
     </div>
   )
+}
+
+/** J7: spread between shops. The shop data are synthetic, so this sits apart and is labelled. */
+function Stores({ pid }) {
+  const { t } = useT()
+  const st = useApi(() => get('/market/corridor', { product_id: pid }), [pid])
+  const d = st.data?.product_id === pid ? st.data.stores : null
+  if (st.loading || !d?.series?.length) return null
+  const n = Math.max(...d.series.map((r) => r.n_stores || 0))
+  const rows = d.series.map((r) => ({ date: r.date, avg: r.avg, band: [r.min, r.max], min: r.min, max: r.max, minS: r.min_store, maxS: r.max_store }))
+  return (
+    <div className="mt-8">
+      <div className="mb-2 flex flex-wrap items-center gap-3"><h3 className="font-semibold">{t('Магазины: разброс цен по дням')}</h3>{d.is_demo && <DemoBadge />}</div>
+      <div className="h-52">
+        <ResponsiveContainer>
+          <ComposedChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
+            <CartesianGrid stroke="#DCE2E9" vertical={false} />
+            <XAxis dataKey="date" tick={AXIS} minTickGap={50} />
+            <YAxis tick={AXIS} width={72} tickFormatter={(v) => fmt(v)} domain={['auto', 'auto']} />
+            <Tooltip content={<Tip render={(r) => <><p className="font-medium">{r.date}</p><p>{t('Максимум')}: {fmt(r.max)}, {r.maxS}</p><p>{t('Средняя')}: {fmt(r.avg)}</p><p>{t('Минимум')}: {fmt(r.min)}, {r.minS}</p></>} />} />
+            <Area isAnimationActive={false} dataKey="band" stroke="none" fill="#D9A21B" fillOpacity={0.18} />
+            <Line isAnimationActive={false} dataKey="avg" stroke="#8a6100" strokeWidth={2} dot={false} />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="mt-2 text-sm text-muted">{d.is_demo ? t('Синтетические цены {n} магазинов, ежедневно. Не смешивать с месячными ценами SIAT выше.', { n }) : t('Цены {n} магазинов, ежедневно. Не смешивать с месячными ценами SIAT выше.', { n })}</p>
+    </div>
+  )
+}
+
+/** API sentences that carry numbers cannot be dictionary keys: translate them by pattern, fall back to t(). */
+const API_PATTERNS = [
+  [/^В Узбекистане рост на ([\d.,]+) п\.п\. (слабее|сильнее), чем у соседей \(в долларах\)$/,
+    (m) => `O'zbekistonda o'sish qo'shnilarnikidan ${m[1]} f.p. ${m[2] === 'слабее' ? 'sekinroq' : 'tezroq'} (dollarda)`],
+  [/^Предупреждение занимает ([\d.,]+)% рекламы \(требуется не менее ([\d.,]+)%\); оценка по доле текста$/,
+    (m) => `Ogohlantirish reklamaning ${m[1]}% ini egallaydi (kamida ${m[2]}% talab qilinadi); matn ulushi bo'yicha baho`],
+  [/^Предупреждение найдено: (.+)$/, (m) => `Ogohlantirish topildi: ${m[1]}`],
+]
+export function useApiText() {
+  const { t, lang } = useT()
+  return (s) => {
+    if (lang !== 'uz' || !s) return t(s)
+    for (const [re, f] of API_PATTERNS) {
+      const m = s.match(re)
+      if (m) return f(m)
+    }
+    return t(s)
+  }
 }

@@ -93,6 +93,7 @@ const VERDICT = {
   fake: ['Фиктивная скидка', 'bg-pomegranate text-white'],
   suspicious: ['Требует проверки', 'bg-saffron text-ink'],
   ok: ['Скидка подтверждена', 'bg-teal text-white'],
+  no_promo: ['Без акции', 'bg-line text-ink'],
 }
 export function Verdict({ v }) {
   const { t } = useT()
