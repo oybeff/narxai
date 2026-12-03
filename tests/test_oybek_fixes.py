@@ -38,9 +38,11 @@ def test_index_reports_basket_source():
 def test_weekly_rows_contract_and_no_imputation():
     d = {"allDates": ["2026-01-07", "2026-01-14", "2026-01-21"],
          "products": [{"productId": 170, "productName": "Kartoshka", "unit": "kg"}],
-         "weeklyHistory": {"170": {"1726": [5000, 0, 5200]}}, "nationalHistory": {"170": [4800, 4810, 0]}}
+         "weeklyHistory": {"170": {"1726": [0, 5000, 0, 5200]}}, "nationalHistory": {"170": [1, 4810, 0]}}
     rows = narxstat.rows_from_dataset(d)
-    assert len(rows) == 4  # zeros = not observed, never filled
+    assert len(rows) == 3  # zeros = not observed, never filled; series[0] is the date offset
+    nat = [r for r in rows if r["region"] == narxstat.NATIONAL]
+    assert [(r["observed_at"], r["price_uzs"]) for r in nat] == [("2026-01-14", 4810.0)]
     assert {r["frequency"] for r in rows} == {"weekly"} and {r["source_id"] for r in rows} == {"narxstat"}
     assert {r["region"] for r in rows} == {"г. Ташкент", narxstat.NATIONAL}
     assert {r["canonical_id"] for r in rows} == {"siat-069"}

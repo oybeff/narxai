@@ -16,7 +16,7 @@
      A3 cost_disclosure  overpayment and total cost are stated (required by a separate resolution)
      A4 zero_claim       "0%", "без переплаты", "foizsiz" next to credit/instalment: check the terms
 
-The data in DEMO_* below is synthetic (is_demo), built for the demo until the collector and the
+The data in DEMO_* below is synthetic (is_demo) with invented names (no real companies), built for the demo until the collector and the
 browser extension exist. Output is evidence for a specialist, never a legal conclusion.
 """
 from __future__ import annotations
@@ -36,15 +36,15 @@ TODAY = date(2026, 12, 2)
 # ---------------------------------------------------------------- demo data
 # (offer id, marketplace, seller, item, scenario, base price)
 DEMO_OFFERS = [
-    ("mp-01", "Uzum Market", "Продавец A", "Смартфон 128 ГБ", "inflated_reference", 400_000),
-    ("mp-02", "Uzum Market", "Продавец B", "Пылесос беспроводной", "honest", 1_250_000),
-    ("mp-03", "Yandex Market", "Продавец C", "Мультиварка 5 л", "pre_promo_hike", 520_000),
-    ("mp-04", "Wildberries", "Продавец D", "Кроссовки беговые", "platform_campaign_hike", 380_000),
-    ("mp-05", "Asaxiy", "Продавец E", "Наушники беспроводные", "omnibus_gap", 300_000),
-    ("mp-06", "Olcha", "Продавец F", "Телевизор 43\"", "honest", 3_400_000),
-    ("mp-07", "Uzum Market", "Продавец G", "Масло подсолнечное 5 л", "honest", 98_000),
-    ("mp-08", "Yandex Market", "Продавец H", "Рис девзира 5 кг", "inflated_reference", 120_000),
-    ("mp-09", "Wildberries", "Продавец I", "Детская куртка", "no_promo", 450_000),
+    ("mp-01", "Маркетплейс А (демо)", "Продавец A", "Смартфон 128 ГБ", "inflated_reference", 400_000),
+    ("mp-02", "Маркетплейс А (демо)", "Продавец B", "Пылесос беспроводной", "honest", 1_250_000),
+    ("mp-03", "Маркетплейс Б (демо)", "Продавец C", "Мультиварка 5 л", "pre_promo_hike", 520_000),
+    ("mp-04", "Маркетплейс В (демо)", "Продавец D", "Кроссовки беговые", "platform_campaign_hike", 380_000),
+    ("mp-05", "Маркетплейс Г (демо)", "Продавец E", "Наушники беспроводные", "omnibus_gap", 300_000),
+    ("mp-06", "Маркетплейс Д (демо)", "Продавец F", "Телевизор 43\"", "honest", 3_400_000),
+    ("mp-07", "Маркетплейс А (демо)", "Продавец G", "Масло подсолнечное 5 л", "honest", 98_000),
+    ("mp-08", "Маркетплейс Б (демо)", "Продавец H", "Рис девзира 5 кг", "inflated_reference", 120_000),
+    ("mp-09", "Маркетплейс В (демо)", "Продавец I", "Детская куртка", "no_promo", 450_000),
 ]
 SCENARIO_RU = {
     "inflated_reference": "Всегда продавался по одной цене, «старая» цена выдумана",
@@ -182,7 +182,7 @@ def check_ad(text: str, warning_area_pct: float | None = None) -> dict:
 
 
 DEMO_ADS = [
-    ("ad-01", "Uzum Nasiya", "ru",
+    ("ad-01", "Сервис рассрочки N (демо)", "ru",
      "Смартфон в рассрочку на 12 месяцев! Ежемесячный платёж от 299 000 сум. Оформление за 5 минут."),
     ("ad-02", "Банк X", "ru",
      "Кредит наличными до 50 000 000 сум под 24% годовых. Переплата за 12 месяцев — 6 600 000 сум, "
@@ -194,7 +194,7 @@ DEMO_ADS = [
     ("ad-04", "Магазин техники Z", "ru",
      "Телевизор без переплаты! Рассрочка 0% на 6 месяцев, итоговая стоимость 3 400 000 сум, переплата 0 сум. "
      "Финансовые риски: невыполнение обязательств по рассрочке может привести к негативным финансовым последствиям."),
-    ("ad-05", "Asaxiy", "ru", "Скидки до 50% на всю бытовую технику до конца недели!"),
+    ("ad-05", "Интернет-магазин Q (демо)", "ru", "Скидки до 50% на всю бытовую технику до конца недели!"),
     ("ad-06", "Автосалон W", "ru",
      "Новый автомобиль в кредит уже сегодня! Первоначальный взнос от 20%, срок до 60 месяцев, решение "
      "за 1 час, бесплатное КАСКО на первый год, зимние шины в подарок и бесплатное техобслуживание "

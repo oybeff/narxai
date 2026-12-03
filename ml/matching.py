@@ -73,8 +73,22 @@ def translit(s: str) -> str:
     return "".join(_CYR2LAT.get(ch, ch) for ch in s)
 
 
+_LAT2CYR = str.maketrans("aceopxykmthb", "асеорхукмтнв")
+_MIXED_RE = re.compile(r"\w+")
+
+
+def _fold_lookalikes(s: str) -> str:
+    """'cгущенное' (Latin 'c' inside a Cyrillic word) -> 'сгущенное'. Only words with both scripts."""
+    def fix(m: re.Match) -> str:
+        w = m.group(0)
+        if re.search(r"[a-z]", w) and re.search(r"[а-яёўқғҳ]", w):
+            return w.translate(_LAT2CYR)
+        return w
+    return _MIXED_RE.sub(fix, s)
+
+
 def _clean(s: str) -> str:
-    s = s.lower().replace("ё", "е")
+    s = _fold_lookalikes(s.lower()).replace("ё", "е")
     s = re.sub(r"[ʻʼ’‘`´]", "'", s)
     d = _dictionary()
     for k, v in sorted(d["abbreviations"].items(), key=lambda kv: -len(kv[0])):

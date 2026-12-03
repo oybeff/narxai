@@ -191,7 +191,27 @@
     "kokos",
     "bodom",
     "soya",
-    "quyultirilgan"
+    "quyultirilgan",
+    "тушен",
+    "консерв",
+    "konserv",
+    "корм",
+    "мушук",
+    "mushuk",
+    "чипла",
+    "chipla",
+    "пиширилган",
+    "pishirilgan",
+    "қовурилган",
+    "qovurilgan",
+    "edp",
+    "парфюм",
+    "реплика",
+    "нусхаси",
+    "лопата",
+    "белкурак",
+    "нож ",
+    "пичоқ"
   ],
   "processed_forms": {
     "siat-0004": [
@@ -230,5 +250,5 @@
   "mass_as_volume": [
     "siat-027"
   ],
-  "_comment_rules": "other_product_markers: a word that makes the item a different product (chips with onion flavour is not onion) - a candidate is skipped unless its alias has the word too. processed_forms: raw products that must not absorb their processed forms (wheat vs flour). mass_as_volume: liquids sold by weight (milk 1000 g ~ 1 l)."
+  "_comment_rules": "other_product_markers: a word that makes the item a different product (chips with onion flavour is not onion) - a candidate is skipped unless its alias has the word too. processed_forms: raw products that must not absorb their processed forms (wheat vs flour). mass_as_volume: liquids sold by weight (milk 1000 g ~ 1 l). Markers also cover canned / cooked meat, pet food and non-food goods (perfume, kitchen tools) - J11 holdout (olcha.uz)."
 }

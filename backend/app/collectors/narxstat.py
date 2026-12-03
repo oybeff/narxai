@@ -135,7 +135,10 @@ def rows_from_dataset(d: dict) -> list[dict]:
     def add(code: int, region: str, series: list) -> None:
         name_uz, unit = names.get(code, (str(code), ""))
         cid = PRODUCT_MAP[code]
-        for day, v in zip(dates, series):
+        # compact series: [offset, v0, v1, ...] -> v0 belongs to dates[offset]
+        if not series:
+            return
+        for day, v in zip(dates[int(series[0] or 0):], series[1:]):
             if not v:  # 0 / null = not observed that week; never imputed
                 continue
             rows.append({"source_id": "narxstat", "source_url": SOURCE_URL, "collected_at": collected,
