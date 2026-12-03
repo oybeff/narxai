@@ -106,7 +106,7 @@ function Ads() {
           const adv = letters(d.ads.map((a) => a.advertiser))
           return (
             <>
-              <p className="mb-3 max-w-[75ch] text-sm text-muted">{t('Проверка по закону: {l}. Предупреждение о рисках должно занимать не менее {p}% площади.', { l: d.law, p: fmt(d.min_warning_share_pct) })}</p>
+              <p className="mb-3 max-w-[75ch] text-sm text-muted">{t('Проверка по закону: {l}. Предупреждение о рисках должно занимать не менее {p}% площади.', { l: t(d.law), p: fmt(d.min_warning_share_pct) })}</p>
               <ul className="space-y-4">
                 {d.ads.map((a) => (
                   <li key={a.id} className="border-b border-line pb-4">

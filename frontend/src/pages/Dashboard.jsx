@@ -235,7 +235,7 @@ export default function Dashboard() {
                   { key: 'current_price', label: t('Цена, сум'), fmt: (v) => fmt(v) },
                   { key: 'change_4w_pct', label: t('4 недели'), fmt: (v) => pct(v) },
                   { key: 'risk_score', label: t('Балл'), fmt: (v) => <LevelChip score={v} threshold={threshold} withScore /> },
-                  { key: 'reasons', label: t('Причины'), left: true, wrap: true, sort: false, fmt: (v) => <span className="text-muted">{v}</span> },
+                  { key: 'reasons', label: t('Причины'), left: true, wrap: true, sort: false, fmt: (v) => <span className="text-muted">{String(v ?? '').split('; ').map((r) => t(r)).join('; ')}</span>, csv: (v) => String(v ?? '').split('; ').map((r) => t(r)).join('; ') },
                 ]} />
               <p className="mt-2 text-xs text-muted">{t(d.disclaimer)}</p>
               {open && <div className="mt-4" id="evidence"><Evidence row={open} threshold={threshold} /></div>}
