@@ -57,15 +57,15 @@ function Group({ label, items, open, setOpen }) {
         <Icon name="chevron" size={15} className={`text-white/60 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
       {isOpen && (
-        <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-[320px] rounded-xl border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(15_25_40/0.28)]"
+        <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-[260px] rounded-xl border border-line bg-surface p-1 shadow-[0_12px_32px_-12px_rgb(15_25_40/0.28)]"
           onKeyDown={(e) => e.key === 'Escape' && setOpen(null)}>
           {items.map(([to, name, note]) => (
             <NavLink key={to} to={to} onClick={() => setOpen(null)}
-              className={({ isActive }) => `block rounded-lg px-3 py-2.5 ${isActive ? 'bg-cobalt-soft' : 'hover:bg-sunken'}`}>
+              className={({ isActive }) => `block rounded-lg px-3 py-2 ${isActive ? 'bg-cobalt-soft' : 'hover:bg-sunken'}`}>
               {({ isActive }) => (
                 <>
-                  <span className={`block text-[15px] ${isActive ? 'font-semibold text-cobalt' : 'font-medium text-ink'}`}>{t(name)}</span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-muted">{t(note)}</span>
+                  <span className={`block text-[14px] ${isActive ? 'font-semibold text-cobalt' : 'font-medium text-ink'}`}>{t(name)}</span>
+                  <span className="block text-[12px] leading-snug text-muted">{t(note)}</span>
                 </>
               )}
             </NavLink>
@@ -159,18 +159,23 @@ function copyText(text) {
 function PageActions() {
   const { t } = useT()
   const [copied, setCopied] = useState(false)
-  const btn = 'inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-[14px] font-medium text-white/85 hover:bg-white/10 hover:text-white'
+  // icon buttons: a text label wrapped into three lines in Uzbek; the name lives in title and for screen readers
+  const btn = 'grid h-9 w-9 place-items-center rounded-md text-white/85 hover:bg-white/10 hover:text-white'
   return (
     <div className="flex items-center gap-0.5">
       <button type="button" className={btn} onClick={() => window.print()} title={t('Печать / PDF')}>
-        <Icon name="print" size={17} /><span className="hidden 2xl:inline">{t('Печать / PDF')}</span>
-        <span className="sr-only 2xl:hidden">{t('Печать / PDF')}</span>
+        <Icon name="print" size={17} label={t('Печать / PDF')} />
       </button>
-      <button type="button" className={btn} aria-live="polite" title={copied ? t('Ссылка скопирована') : t('Ссылка с фильтрами')}
-        onClick={() => copyText(window.location.href).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) })}>
-        <Icon name={copied ? 'check' : 'link'} size={17} />
-        <span className={copied ? '' : 'sr-only'}>{copied ? t('Ссылка скопирована') : t('Ссылка с фильтрами')}</span>
-      </button>
+      <span className="relative">
+        <button type="button" className={btn} title={t('Ссылка с фильтрами')}
+          onClick={() => copyText(window.location.href).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) })}>
+          <Icon name={copied ? 'check' : 'link'} size={17} label={t('Ссылка с фильтрами')} />
+        </button>
+        {/* visible confirmation under the icon; announced to screen readers too */}
+        <span aria-live="polite" className={`pointer-events-none absolute right-0 top-[calc(100%+10px)] z-40 whitespace-nowrap rounded-md bg-ink px-2.5 py-1 text-[12px] font-medium text-surface shadow transition-opacity duration-150 ${copied ? 'opacity-100' : 'opacity-0'}`}>
+          {copied ? t('Ссылка скопирована') : ''}
+        </span>
+      </span>
     </div>
   )
 }

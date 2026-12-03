@@ -543,6 +543,17 @@ const UZ = {
   "World Bank, ЦБ РУз, SIAT": "World Bank, O'zR Markaziy banki, SIAT",
   "ЗРУ-1187 от 10.11.2026 (ст. 43 Закона «О рекламе»)": "O'RQ-1187, 10.11.2026 («Reklama to'g'risida»gi Qonunning 43-moddasi)",
   "Реклама не о кредите, займе или рассрочке — требования ЗРУ-1187 не применяются": "Reklama kredit, qarz yoki bo'lib to'lash haqida emas — O'RQ-1187 talablari qo'llanmaydi",
+  "Возможные причины из новостей": "Yangiliklardagi ehtimoliy sabablar",
+  "Как отбираются сигналы": "Signallar qanday tanlanadi",
+  "Карточка сигнала: PDF": "Signal kartochkasi: PDF",
+  "Порядок": "Tartib",
+  "Разложение неустойчиво: сверьте исходные цены": "Tahlil barqaror emas: dastlabki narxlarni solishtiring",
+  "Сила сигнала — во сколько раз отклонение больше обычного разброса этого ряда.": "Signal kuchi — og'ish ushbu qatorning odatiy tarqoqligidan necha marta katta ekanini ko'rsatadi.",
+  "Сначала новые": "Avval yangilari",
+  "Сначала самые сильные": "Avval eng kuchlilari",
+  "сила": "kuchi",
+  "статья на русском": "maqola rus tilida",
+  "NarxStat, еженедельно": "NarxStat, haftalik",
 }
 
 export default UZ

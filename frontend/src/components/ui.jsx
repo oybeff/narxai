@@ -178,18 +178,20 @@ export function Verdict({ v }) {
 
 /** Explanation from the local LLM, streamed word by word; validated on the server before it is kept. */
 export function Explain({ kind, facts }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [text, setText] = useState('')
   const [meta, setMeta] = useState(null)
   const [news, setNews] = useState(null)
   const [state, setState] = useState('idle') // idle | streaming | done | error
+  // an explanation is written in one language: switching the interface language asks again
+  useEffect(() => { setState('idle'); setText(''); setMeta(null); setNews(null) }, [lang])
   async function ask() {
     setState('streaming')
     setText('')
     setMeta(null)
     try {
       const r = await fetch(`${import.meta.env.VITE_API_BASE || ''}/api/explain/stream`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, facts }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, facts, lang }),
       })
       if (!r.ok || !r.body) throw new Error(`${r.status}`)
       const reader = r.body.getReader()
@@ -239,7 +241,8 @@ export function Explain({ kind, facts }) {
         })
   return (
     <div className="mt-3 rounded-lg bg-cobalt-soft p-4 text-sm leading-relaxed" aria-live="polite">
-      <p className="whitespace-pre-line">{text || '…'}</p>
+      {/* while streaming, a model sometimes starts by echoing the facts as JSON; the server replaces it at the end */}
+      <p className="whitespace-pre-line">{!text || (!meta && /^\s*[{[]/.test(text)) ? t('Модель пишет объяснение…') : text}</p>
       {news && news.length > 0 && (
         <div className="mt-3 border-t border-line pt-2">
           <p className="text-xs font-medium text-muted">{t('Новости за период — гипотезы для проверки, не доказанная причина')}</p>
@@ -260,7 +263,7 @@ export function Export({ s }) {
   return (
     <span className="flex items-center gap-3">
       <a className="text-cobalt underline underline-offset-4" href={`${base}&format=html`} target="_blank" rel="noreferrer">
-        {t('Скачать карточку (печать в PDF)')}
+        {t('Карточка сигнала: PDF')}
       </a>
       <a className="text-cobalt underline underline-offset-4" href={`${base}&format=csv`}>CSV</a>
     </span>
