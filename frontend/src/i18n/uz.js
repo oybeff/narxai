@@ -2,7 +2,7 @@
 // A key that is missing here is shown in Russian, so a new string never leaves a blank.
 const UZ = {
   // inspector dashboard
-  'Панель инспектора': 'Inspektor paneli',
+  'Центр проверок': 'Tekshiruv markazi',
   'Рост сильнее, чем в других регионах': "Boshqa hududlardan kuchliroq o'sish",
   'Необычно быстрый рост за 4 недели': "4 haftada g'ayrioddiy tez o'sish",
   'Наценка к другим регионам выше обычной': 'Boshqa hududlarga nisbatan ustama odatdagidan yuqori',

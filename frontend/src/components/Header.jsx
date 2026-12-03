@@ -14,7 +14,7 @@ import { useApi } from './ui.jsx'
  */
 export const NAV = [
   ['Обзор', '/'],
-  ['Панель инспектора', '/dashboard'],
+  ['Центр проверок', '/dashboard'],
   ['Сигналы', '/signals'],
   ['Карточка товара', '/product'],
   ['Цены и рынок', [

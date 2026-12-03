@@ -174,7 +174,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHead title={t('Панель инспектора')} lead={t('Где цены ведут себя необычно и с чего начать проверку. Балл — повод проверить, не вывод о нарушении.')}>
+      <PageHead title={t('Центр проверок')} lead={t('Где цены ведут себя необычно и с чего начать проверку. Балл — повод проверить, не вывод о нарушении.')}>
         {meta.data && (
           <>
             <Select label={t('Товар')} value={productId} onChange={setProductId}
