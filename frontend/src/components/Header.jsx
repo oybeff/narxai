@@ -64,7 +64,7 @@ function Group({ label, items, open, setOpen }) {
               className={({ isActive }) => `block rounded-lg px-3 py-2.5 ${isActive ? 'bg-cobalt-soft' : 'hover:bg-sunken'}`}>
               {({ isActive }) => (
                 <>
-                  <span className={`block text-[15px] ${isActive ? 'font-semibold text-cobalt' : 'font-medium'}`}>{t(name)}</span>
+                  <span className={`block text-[15px] ${isActive ? 'font-semibold text-cobalt' : 'font-medium text-ink'}`}>{t(name)}</span>
                   <span className="mt-0.5 block text-[13px] leading-snug text-muted">{t(note)}</span>
                 </>
               )}
