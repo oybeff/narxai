@@ -7,7 +7,6 @@ This router serves the same signals with a stable id, from a table built by
 from __future__ import annotations
 
 import csv
-import inspect
 import io
 import json
 from datetime import datetime, timezone
@@ -257,7 +256,7 @@ def _export_html(c: dict, explanation: str) -> str:
     if "verdict" in shown:
         shown["verdict"] = t["verdicts"].get(shown["verdict"], shown["verdict"])
     facts_rows = "".join(f"<tr><td>{escape(label)}</td><td>{_fmt(v)}</td></tr>"
-                         for label, v in ex.humanize(shown).items())
+                         for label, v in ex.humanize(shown, c["lang"]).items())
     if c["frequency_note"]:  # store signal: no monthly series, no factor model (different frequency)
         series_html = f"<h2>{escape(t['history'])}</h2><p>{escape(c['frequency_note'])}</p>"
     else:
@@ -316,17 +315,13 @@ th {{ background: #f0f0f0; }}
 
 
 def _explanation(c: dict, con) -> str:
-    """Plain-language text from ml.explain. Its wording and the names of the evidence fields are
-    Russian today; `lang` is forwarded as soon as ml/explain.py takes it (Ойбек's module), so the
-    card switches to Uzbek without a change here."""
+    """Plain-language text from ml.explain, in the card's language."""
     out = c["signal"]
     # same facts as the card on the Signals page (+ news) -> the pre-computed, validated text is reused
     from backend.app.main import _enrich  # lazy: main.py imports this router
 
     facts = _enrich(out["type"], out, con)
-    if "lang" in inspect.signature(ex.explain).parameters:
-        return ex.explain(out["type"], facts, con, lang=c["lang"])["text"]
-    return ex.explain(out["type"], facts, con)["text"]
+    return ex.explain(out["type"], facts, con, lang=c["lang"])["text"]
 
 
 @router.get("/{signal_id}/export")
