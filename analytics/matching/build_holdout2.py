@@ -78,13 +78,20 @@ LABELS = {
 }
 
 
+# Reviewed 2026-12-03, all rows re-read. Titles that lost the word saying the meat is canned are dropped:
+# the name alone cannot tell them from fresh beef, so they would test the source, not the matcher.
+EXCLUDE = {"Мол гўшти ансор ҳалол 125 гр", "Мол гўшти, 338 г"}
+NOTE_FIX = {"Қовурилган мол гўшти Барс премиум, 325 г": "olcha.uz uz; canned beef sold as 'fried beef'"}
+
+
 def build(tsv: Path) -> None:
     rows = []
     with tsv.open(encoding="utf-8") as f:
         for slug, lang, title in csv.reader(f, delimiter="\t"):
-            if slug in LABELS and title.strip():
+            name = html.unescape(title).strip()
+            if slug in LABELS and name and name not in EXCLUDE:
                 cid, label, note = LABELS[slug]
-                rows.append([html.unescape(title).strip(), cid, label, f"olcha.uz {lang}; {note}"])
+                rows.append([name, cid, label, NOTE_FIX.get(name, f"olcha.uz {lang}; {note}")])
     seen, unique = set(), []
     for r in rows:  # some Uzbek pages repeat the Russian title: keep one copy
         if r[0] not in seen:

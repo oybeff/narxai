@@ -1,12 +1,12 @@
 {
-  "n": 96,
+  "n": 94,
   "tp": 13,
-  "fp": 31,
+  "fp": 29,
   "fn": 1,
   "tn": 51,
-  "precision": 0.295,
+  "precision": 0.31,
   "recall": 0.929,
-  "f1": 0.448,
+  "f1": 0.464,
   "errors": [
     {
       "raw": "Cгущенное цельное молоко Рогачевъ, с сахаром 8.5%, 270 г",
@@ -163,20 +163,6 @@
       }
     },
     {
-      "raw": "Мол гўшти ансор ҳалол 125 гр",
-      "canonical_id": "siat-017",
-      "label": 0,
-      "got": {
-        "canonical_id": "siat-017",
-        "score": 100.0,
-        "status": "match",
-        "reason": "best alias 'mol go'shti'",
-        "candidate": "siat-017",
-        "unit_class": "mass",
-        "qty_base": 125.0
-      }
-    },
-    {
       "raw": "Говядина тушеная Барс высший сорт, 325 г",
       "canonical_id": "siat-017",
       "label": 0,
@@ -213,20 +199,6 @@
         "score": 100.0,
         "status": "match",
         "reason": "best alias 'govyadina'",
-        "candidate": "siat-017",
-        "unit_class": "mass",
-        "qty_base": 338.0
-      }
-    },
-    {
-      "raw": "Мол гўшти, 338 г",
-      "canonical_id": "siat-017",
-      "label": 0,
-      "got": {
-        "canonical_id": "siat-017",
-        "score": 100.0,
-        "status": "match",
-        "reason": "best alias 'mol go'shti'",
         "candidate": "siat-017",
         "unit_class": "mass",
         "qty_base": 338.0
