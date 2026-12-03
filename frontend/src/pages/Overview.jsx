@@ -150,7 +150,7 @@ export default function Overview() {
                     <li key={`${x.type}-${x.product_id}-${x.region}`}>
                       <Link to={`/product?pid=${x.product_id}&region=${encodeURIComponent(x.region)}`}
                         className="flex items-baseline justify-between gap-3 py-2.5 text-sm hover:text-cobalt">
-                        <span className="min-w-0 truncate">{pn(x.name)}, {t(x.region)}</span>
+                        <span className="min-w-0">{pn(x.name)}, {t(x.region)}</span>
                         <span className="shrink-0 tabular-nums text-muted">{x.period}</span>
                       </Link>
                     </li>
