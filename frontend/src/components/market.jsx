@@ -15,8 +15,14 @@ const load = {
 export const useData = (name) => useApi(load[name], [name])
 
 export function useName(names) {
-  const { lang } = useT()
-  return (pid) => (names?.[pid] ? (lang === 'uz' ? names[pid].uz : names[pid].ru) : pid)
+  const { lang, pn } = useT()
+  return (pid) => {
+    const v = names?.[pid]
+    if (!v) return pid
+    if (lang !== 'uz') return v.ru
+    // some rows carry the Russian name in `uz`: take the Uzbek one from the product list
+    return v.uz && v.uz !== v.ru ? v.uz : pn(v.ru)
+  }
 }
 
 /** J7: regional price corridor. */

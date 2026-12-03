@@ -528,6 +528,21 @@ const UZ = {
   "Рост корзины за 12 месяцев к {p}": "{p} gacha 12 oyda savat o'sishi",
   "Сейчас выше всех": "Hozir eng yuqori",
   "Сигналы региона": "Hudud signallari",
+  "наценка к другим регионам выше обычной": "boshqa hududlarga nisbatan ustama odatdagidan yuqori",
+  "необычно быстрый рост за 4 недели": "4 haftada g'ayrioddiy tez o'sish",
+  "несколько повышений подряд": "ketma-ket bir necha marta qimmatlash",
+  "NarxStat (narx.stat.uz), еженедельные средние цены по региону": "NarxStat (narx.stat.uz), hudud bo'yicha haftalik o'rtacha narxlar",
+  "Региональные фиксированные эффекты, помесячные данные SIAT с 2019 г., ошибки кластеризованы по месяцам. Связь статистическая, не доказательство причины.": "Hududiy fiksirlangan effektlar, 2019-yildan SIAT oylik ma'lumotlari, xatolar oylar bo'yicha klasterlangan. Bog'liqlik statistik, sabab isboti emas.",
+  "Магазины, акции и события вымышлены. Качество измерено на тестовом стенде, а не на рынке; правило 30 дней повторяет то, как заложены случаи, поэтому его оценка высока по построению.": "Do'konlar, aksiyalar va hodisalar to'qib chiqarilgan. Sifat bozorda emas, sinov stendida o'lchangan; 30 kunlik qoida holatlar qanday kiritilganini takrorlaydi, shuning uchun uning bahosi tuzilishiga ko'ra yuqori.",
+  "Правила (скидка + синхронность)": "Qoidalar (chegirma + bir vaqtdalik)",
+  "Правило 30 дней": "30 kunlik qoida",
+  "Правило синхронности": "Bir vaqtdalik qoidasi",
+  "все случаи, отложенный период": "barcha holatlar, ajratilgan davr",
+  "только синхронное повышение": "faqat bir vaqtda qimmatlash",
+  "только фиктивные скидки": "faqat soxta chegirmalar",
+  "World Bank, ЦБ РУз, SIAT": "World Bank, O'zR Markaziy banki, SIAT",
+  "ЗРУ-1187 от 10.11.2026 (ст. 43 Закона «О рекламе»)": "O'RQ-1187, 10.11.2026 («Reklama to'g'risida»gi Qonunning 43-moddasi)",
+  "Реклама не о кредите, займе или рассрочке — требования ЗРУ-1187 не применяются": "Reklama kredit, qarz yoki bo'lib to'lash haqida emas — O'RQ-1187 talablari qo'llanmaydi",
 }
 
 export default UZ
